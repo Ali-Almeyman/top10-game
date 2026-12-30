@@ -395,16 +395,16 @@ window.App = (function () {
                 : '';
 
             return `
-              <article class="category-card ${isSelected ? 'is-selected' : ''}" data-cat-id="${cat.id}">
+              <article class="category-card ${isSelected ? 'is-selected' : ''}" data-cat-id="${cat.id}" data-has-games="${total > 0 ? '1' : '0'}">
                 ${isSelected ? `<span class="selected-check-badge">✓ #${selIdx + 1}</span>` : deleteBtn}
                 <div class="card-body">
                   <div class="card-info">
                     <h3 class="card-title">${cat.name}</h3>
                     <div class="card-meta">
                       <span aria-hidden="true">🎮</span>
-                      <span>${total} لعبة متاحة</span>
+                      <span>${total > 0 ? `${total} لعبة متاحة` : 'قريباً (بانتظار الأسئلة)'}</span>
                     </div>
-                    <span class="played-pill ${pillClass}">باقي ${remaining} / ${total}</span>
+                    <span class="played-pill ${pillClass}">${total > 0 ? `باقي ${remaining} / ${total}` : 'قريباً'}</span>
                     ${resetBtnHTML}
                   </div>
                   <div class="card-icon-wrap">
@@ -553,7 +553,9 @@ window.App = (function () {
     }
 
     const allVisibleCards = Array.from(document.querySelectorAll('#sectionsContainer .category-card[data-cat-id]'));
-    if (allVisibleCards.length < MAX_SELECTION) {
+    const playableVisibleCards = allVisibleCards.filter((c) => c.getAttribute('data-has-games') !== '0');
+    const candidateCards = playableVisibleCards.length >= MAX_SELECTION ? playableVisibleCards : allVisibleCards;
+    if (candidateCards.length < MAX_SELECTION) {
       toast('⚠️ يرجى مسح البحث لتتوفر 6 فئات على الأقل للاختيار العشوائي');
       return;
     }
@@ -570,7 +572,7 @@ window.App = (function () {
         return;
       }
 
-      const poolCards = allVisibleCards.filter(
+      const poolCards = candidateCards.filter(
         (c) => !selectedCategoryIds.includes(c.getAttribute('data-cat-id'))
       );
       if (!poolCards.length) {

@@ -140,7 +140,8 @@ window.CATEGORY_SECTIONS = [
       { id: 'dragon-ball', name: 'دراغون بول', icon: 'assets/icons/dragonball.png', totalGames: 20, keywords: ['دراغون بول', 'غوكو', 'فيجيتا', 'dragon ball'] },
       { id: 'aot', name: 'هجوم العمالقة', icon: 'assets/icons/aot.png', totalGames: 20, keywords: ['هجوم العمالقة', 'إيرين', 'ليفاي', 'aot', 'عمالقة'] },
       { id: 'conan', name: 'المحقق كونان', icon: 'assets/icons/conan.png', totalGames: 20, keywords: ['كونان', 'سينشي', 'المنظمة السوداء', 'المحقق'] },
-      { id: 'silent-anime', name: 'ولا كلمة أنمي', icon: 'assets/icons/charades.png', totalGames: 20, excludedModes: ['seen_jeem'], keywords: ['ولا كلمة أنمي', 'ولا كلمة', 'أنمي', 'تمثيل', 'صامت'] }
+      { id: 'silent-anime', name: 'ولا كلمة أنمي', icon: 'assets/icons/charades.png', totalGames: 20, excludedModes: ['seen_jeem'], keywords: ['ولا كلمة أنمي', 'ولا كلمة', 'أنمي', 'تمثيل', 'صامت'] },
+      { id: 'huroof-anime', name: 'حروف أنمي', icon: 'assets/icons/huroof_anime.png', totalGames: 20, excludedModes: ['top10', 'charades'], keywords: ['حروف', 'حروف أنمي', 'أنمي', 'حرف', 'سؤال وجواب'] }
     ]
   },
   {
@@ -152,7 +153,8 @@ window.CATEGORY_SECTIONS = [
       { id: 'marvel', name: 'عالم مارفل', icon: 'assets/icons/marvel.png', totalGames: 20, keywords: ['مارفل', 'أفنجرز', 'آيرون مان', 'سبايدرمان', 'marvel'] },
       { id: 'dc', name: 'عالم دي سي (DC)', icon: 'assets/icons/dc.png', totalGames: 20, keywords: ['دي سي', 'باتمان', 'سوبرمان', 'جوكر', 'dc'] },
       { id: 'foreign-series', name: 'مسلسلات أجنبية', icon: 'assets/icons/foreign_series.png', totalGames: 20, keywords: ['مسلسلات أجنبية', 'بريكنغ باد', 'صراع العروش', 'أفلام'] },
-      { id: 'gulf-series', name: 'مسلسلات خليجية', icon: 'assets/icons/gulf_series.png', totalGames: 20, keywords: ['مسلسلات خليجية', 'طاش ما طاش', 'شباب البومب', 'درب الزلق'] }
+      { id: 'gulf-series', name: 'مسلسلات خليجية', icon: 'assets/icons/gulf_series.png', totalGames: 20, keywords: ['مسلسلات خليجية', 'طاش ما طاش', 'شباب البومب', 'درب الزلق'] },
+      { id: 'huroof-series', name: 'حروف مسلسلات', icon: 'assets/icons/huroof_series.png', totalGames: 20, excludedModes: ['top10', 'charades'], keywords: ['حروف', 'حروف مسلسلات', 'مسلسلات', 'أفلام', 'حرف'] }
     ]
   },
   {
@@ -178,7 +180,10 @@ window.CATEGORY_SECTIONS = [
       { id: 'gta-series', name: 'سلسلة GTA', icon: 'assets/icons/gta.png', totalGames: 20, keywords: ['gta', 'قراند', 'روكستار', 'سان أندرياس'] },
       { id: 'cars', name: 'عالم السيارات', icon: 'assets/icons/cars.png', totalGames: 20, keywords: ['سيارات', 'تويوتا', 'مرسيدس', 'فيراري', 'بورش'] },
       { id: 'tech', name: 'تكنولوجيا وتقنية', icon: 'assets/icons/tech.png', totalGames: 20, keywords: ['تكنولوجيا', 'تقنية', 'آبل', 'ذكاء اصطناعي', 'برمجة'] },
-      { id: 'general-knowledge', name: 'معلومات عامة', icon: 'assets/icons/general_info.png', totalGames: 20, keywords: ['معلومات عامة', 'ثقافة', 'علوم', 'متنوع'] }
+      { id: 'general-knowledge', name: 'معلومات عامة', icon: 'assets/icons/general_info.png', totalGames: 20, keywords: ['معلومات عامة', 'ثقافة', 'علوم', 'متنوع'] },
+      { id: 'huroof', name: 'حروف', icon: 'assets/icons/huroof.png', totalGames: 20, excludedModes: ['top10', 'charades'], keywords: ['حروف', 'حروف مع علوف', 'حرف', 'خلية', 'سؤال وجواب'] },
+      { id: 'huroof-cars', name: 'حروف سيارات', icon: 'assets/icons/huroof_cars.png', totalGames: 20, excludedModes: ['top10', 'charades'], keywords: ['حروف', 'حروف سيارات', 'سيارات', 'حرف'] },
+      { id: 'huroof-general', name: 'حروف معلومات عامة', icon: 'assets/icons/huroof_general.png', totalGames: 20, excludedModes: ['top10', 'charades'], keywords: ['حروف', 'حروف معلومات عامة', 'معلومات عامة', 'ثقافة', 'حرف'] }
     ]
   }
 ];

@@ -2332,6 +2332,73 @@ button, input, textarea, select {
   object-fit: contain;
 }
 
+/* Huroof Hexagonal Glowing Letter Cell (Seen Jeem questions with `letter` field) */
+.huroof-letter-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@keyframes huroofHexGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px rgba(245, 183, 49, 0.85)) drop-shadow(0 4px 0 #11372F);
+    transform: translateY(0);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(245, 183, 49, 1)) drop-shadow(0 5px 0 #11372F);
+    transform: translateY(-2px);
+  }
+}
+
+.huroof-hex-glow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: huroofHexGlow 2.1s ease-in-out infinite;
+}
+
+.huroof-hex-frame {
+  width: 86px;
+  height: 96px;
+  background: var(--ink);
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.huroof-hex-inner {
+  width: 74px;
+  height: 84px;
+  background: linear-gradient(145deg, #FFE484 0%, #F5B731 58%, #E29B12 100%);
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.huroof-hex-char {
+  font-size: 2.35rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+
+.huroof-letter-caption {
+  background: #FFFDF7;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 14px;
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
 /* ==================== MODE 3: CHARADES (ولا كلمة + QR CODE) ==================== */
 .charades-stage {
   display: grid;

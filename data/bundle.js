@@ -6674,6 +6674,11 @@ window.PREGENERATED_DATA = {
         ]
       }
     ],
+    "huroof-anime": [],
+    "huroof-cars": [],
+    "huroof-general": [],
+    "huroof-series": [],
+    "huroof": [],
     "islamic-history": [
       {
         "id": "islamic-history-sj-1",

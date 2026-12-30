@@ -3,10 +3,16 @@
   "description": "Registry of question-bank quality standards and recurring error rules enforced automatically by scripts/validate_banks.py.",
   "schema_rules": {
     "expected_categories_count": 49,
+    "expected_files_per_mode": {
+      "top10": 49,
+      "seen_jeem": 54,
+      "charades": 49
+    },
     "seen_jeem": {
       "questions_per_game": 6,
       "required_points_order": [200, 200, 400, 400, 600, 600],
-      "excluded_categories": ["silent-anime"]
+      "excluded_categories": ["silent-anime"],
+      "huroof_categories": ["huroof", "huroof-anime", "huroof-cars", "huroof-series", "huroof-general"]
     },
     "top10": {
       "items_per_game": 10,
@@ -21,7 +27,14 @@
       "cards_per_game": 6
     },
     "assets": {
-      "official_icon_count": 60,
+      "official_icon_count": 65,
+      "huroof_icons": [
+        "huroof.png",
+        "huroof_anime.png",
+        "huroof_cars.png",
+        "huroof_series.png",
+        "huroof_general.png"
+      ],
       "max_icon_size_kb": 300
     }
   },

@@ -147,6 +147,22 @@ window.SeenJeemMode = (function () {
         </div>
 
         <div class="top10-question-banner" style="padding:20px 18px;">
+          ${
+            q.letter && String(q.letter).trim()
+              ? `
+                <div class="huroof-letter-stage" aria-label="حرف الإجابة">
+                  <div class="huroof-hex-glow">
+                    <div class="huroof-hex-frame">
+                      <div class="huroof-hex-inner">
+                        <span class="huroof-hex-char">${String(q.letter).trim()}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="huroof-letter-caption">الإجابة تبدأ بحرف: <strong>(${String(q.letter).trim()})</strong></div>
+                </div>
+              `
+              : ''
+          }
           <div class="top10-q-title" style="font-size:1.38rem;">${q.question}</div>
           ${
             q.question_image

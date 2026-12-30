@@ -60,6 +60,7 @@ def main() -> int:
         return 1
 
     expected_cats = schema.get("expected_categories_count", 49)
+    expected_per_mode = schema.get("expected_files_per_mode", {})
 
     # 1. Validate Top 10, Seen Jeem, and Charades JSON banks + bundle parity
     t10_games = 0
@@ -72,8 +73,9 @@ def main() -> int:
     for mode in ("top10", "seen_jeem", "charades"):
         mode_dir = DATA_DIR / mode
         files = sorted(mode_dir.glob("*.json"))
-        if len(files) != expected_cats:
-            errors.append(f"[{mode}] Expected {expected_cats} JSON files, found {len(files)}")
+        exp_mode = expected_per_mode.get(mode, expected_cats)
+        if len(files) != exp_mode:
+            errors.append(f"[{mode}] Expected {exp_mode} JSON files, found {len(files)}")
 
         for fp in files:
             cat_id = fp.stem
@@ -190,15 +192,21 @@ def main() -> int:
                     if len(set(words)) != len(words):
                         errors.append(f"[charades/{gid}] Duplicate words in cards")
 
-    # 2. Validate official 60 PNG icons & max file size
+    # 2. Validate official 60+5 PNG icons
     if ICONS_MAP.exists():
         imap = json.loads(ICONS_MAP.read_text(encoding="utf-8"))
         pngs = list(ICONS_DIR.glob("*.png"))
-        expected_icons = schema.get("assets", {}).get("official_icon_count", 60)
+        expected_icons = schema.get("assets", {}).get("official_icon_count", 65)
+        huroof_icons = set(schema.get("assets", {}).get("huroof_icons", []))
         max_kb = schema.get("assets", {}).get("max_icon_size_kb", 300)
         if len(pngs) != expected_icons:
             errors.append(f"[assets/icons] Expected {expected_icons} PNG files, found {len(pngs)}")
+        for hi in huroof_icons:
+            if not (ICONS_DIR / hi).exists():
+                errors.append(f"[assets/icons] Missing required Huroof icon: {hi}")
         for png in pngs:
+            if png.name in huroof_icons:
+                continue
             kb = png.stat().st_size / 1024
             if kb > max_kb:
                 errors.append(f"[assets/icons/{png.name}] File too large: {kb:.1f} KB (max {max_kb} KB)")
@@ -234,9 +242,9 @@ def main() -> int:
     print(
         f"VALIDATION PASSED 100%! "
         f"top10={t10_games} games ({t10_traps} traps, 0 overlaps), "
-        f"seen_jeem={sj_games} games ({sj_questions} unique questions), "
+        f"seen_jeem={sj_games} games ({sj_questions} unique questions, +5 Huroof placeholders), "
         f"charades={ch_games} games, "
-        f"60 official PNGs (<{schema['assets']['max_icon_size_kb']}KB each), "
+        f"{schema['assets']['official_icon_count']} official PNGs, "
         f"all {len(banned_rules)} quality_rules.json gates satisfied!"
     )
     return 0

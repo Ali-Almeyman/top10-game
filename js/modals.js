@@ -282,19 +282,22 @@ window.Modals = (function () {
 
     const rowsHTML = cats
       .map((cat) => {
-        const sjExcluded = Array.isArray(cat.excludedModes) && cat.excludedModes.includes('seen_jeem');
-        const t1 = window.DataLoader.getActualGameCount('top10', cat.id);
+        const ex = Array.isArray(cat.excludedModes) ? cat.excludedModes : [];
+        const t10Excluded = ex.includes('top10');
+        const sjExcluded = ex.includes('seen_jeem');
+        const chExcluded = ex.includes('charades');
+        const t1 = t10Excluded ? 0 : window.DataLoader.getActualGameCount('top10', cat.id);
         const t2 = sjExcluded ? 0 : window.DataLoader.getActualGameCount('seen_jeem', cat.id);
-        const t3 = window.DataLoader.getActualGameCount('charades', cat.id);
-        const r1 = Math.max(0, t1 - window.StorageService.getPlayedCount('top10', cat.id, email));
+        const t3 = chExcluded ? 0 : window.DataLoader.getActualGameCount('charades', cat.id);
+        const r1 = t10Excluded ? 0 : Math.max(0, t1 - window.StorageService.getPlayedCount('top10', cat.id, email));
         const r2 = sjExcluded ? 0 : Math.max(0, t2 - window.StorageService.getPlayedCount('seen_jeem', cat.id, email));
-        const r3 = Math.max(0, t3 - window.StorageService.getPlayedCount('charades', cat.id, email));
+        const r3 = chExcluded ? 0 : Math.max(0, t3 - window.StorageService.getPlayedCount('charades', cat.id, email));
         return `
           <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px;align-items:center;padding:7px 10px;background:#FFFDF7;border:2px solid #11372F;border-radius:9px;font-weight:800;font-size:0.84rem;">
             <span>${cat.name}</span>
-            <span style="text-align:center;">🏆 باقي ${r1}/${t1}</span>
+            <span style="text-align:center;">${t10Excluded ? '—' : `🏆 باقي ${r1}/${t1}`}</span>
             <span style="text-align:center;">${sjExcluded ? '—' : `💬 باقي ${r2}/${t2}`}</span>
-            <span style="text-align:center;">🤫 باقي ${r3}/${t3}</span>
+            <span style="text-align:center;">${chExcluded ? '—' : `🤫 باقي ${r3}/${t3}`}</span>
           </div>
         `;
       })
