@@ -57,8 +57,8 @@
       "order": 4,
       "id": "other_sports",
       "title": "رياضات أخرى",
-      "status": "pending",
-      "completedAt": null,
+      "status": "done",
+      "completedAt": "2026-12-30",
       "categories": [
         "nba",
         "wrestling",
@@ -67,7 +67,7 @@
         "tennis",
         "padel"
       ],
-      "notes": ""
+      "notes": "Upgraded all 7 Other Sports Seen Jeem games across 6 categories (42 unique questions: zero trivialities, 200 medium / 400 advanced / 600 historical, updated 2025/26 incl. OKC Thunder 2025 NBA title, Lando Norris 2025 F1 title, John Cena 17 WWE titles, Six Kings Slam, Premier Padel) and audited all 7 Top 10 games (fixed F1 GP wins with Jackie Stewart #9 & Fangio/Norris traps, Open Era Tennis Grand Slams with Alcaraz #9, NBA Durant #5, single-entity #10 slots, 0 overlap across 42 traps 3x-200 & 3x-300)."
     },
     {
       "order": 5,
