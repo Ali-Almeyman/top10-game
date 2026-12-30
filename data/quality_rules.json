@@ -1,6 +1,39 @@
 {
-  "version": "1.0",
-  "description": "Registry of question-bank quality standards and recurring error rules enforced automatically by scripts/validate_banks.py.",
+  "version": "1.1",
+  "description": "Registry of question-bank quality standards, mandatory style/difficulty reference benchmarks, and recurring error rules enforced automatically by scripts/validate_banks.py.",
+  "reference_benchmarks": {
+    "mandatory_before_generation": true,
+    "general_principles": [
+      "أي أسئلة أو قوائم جديدة يجب أن تشابه روح وطريقة صياغة المرجع الرسمي من حيث أسلوب الطرح، طول السؤال، ذكاء التمويه، وجو الاستراحة التنافسي.",
+      "يُمنع تماماً توليد أسئلة مدرسية جامدة، أو مكررة، أو سطحية، أو خارجة عن روح المرجع.",
+      "المرجع هو نموذج تدريب ومعايرة (Style & Difficulty Benchmark) لتوليد أسئلة جديدة بمعلومات جديدة، ويُمنع النسخ الحرفي منه إلا بطلب صريح من المستخدم."
+    ],
+    "seen_jeem_and_huroof": {
+      "reference_file": "data/references/seen_jeem_reference.json",
+      "applies_to_modes": ["seen_jeem"],
+      "applies_to_categories": "all_seen_jeem_and_huroof",
+      "strict_isolation": "يُستخدم لوضع «سؤال وجواب» وفئات «حروف» فقط — لا يُخلط مع «توب 10».",
+      "difficulty_scale": {
+        "200": "سهل ومباشر ومشهور بروح تنافسية (بدون صياغة مدرسية جامدة).",
+        "400": "متوسط ويحتاج ذاكرة جيدة أو تفصيلاً دقيقاً.",
+        "600": "صعب وإحصائي أو معلومة نادرة/محنّكة."
+      },
+      "huroof_rule": {
+        "require_letter_field": true,
+        "answer_starts_with_letter": true,
+        "ignore_definite_article_al": true,
+        "note": "في فئات حروف الخمس يجب وجود حقل letter وأن تبدأ الإجابة بنفس الحرف بوضوح مع تجاهل «الـ» التعريف."
+      }
+    },
+    "top10": {
+      "reference_file": "data/references/top10_reference.json",
+      "applies_to_modes": ["top10"],
+      "strict_isolation": "يُستخدم لوضع «توب 10» فقط — لا يُخلط مع «سؤال وجواب» أو «حروف».",
+      "scoring_scale": "نقاط تصاعدية من 100 (المركز 1 / الأسهل) إلى 1000 (المركز 10 / الأصعب).",
+      "traps_guidance": "فخوخ ذكية وقريبة جداً من القائمة وغير متقاطعة مع الإجابات العشر (في المرجع 3 فخوخ لكل قائمة، وفي ملفات الإنتاج تتبع مخطط forbidden_words بخصم -200 / -300).",
+      "aliases_rule": "تضمين المرادفات الشائعة بالفصحى واللهجة الخليجية في حقل aliases لكل إجابة لمنع أي جدل تحكيمي."
+    }
+  },
   "schema_rules": {
     "expected_categories_count": 49,
     "expected_files_per_mode": {

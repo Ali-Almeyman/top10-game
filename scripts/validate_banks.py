@@ -52,6 +52,25 @@ def main() -> int:
     rules = json.loads(RULES_PATH.read_text(encoding="utf-8"))
     schema = rules.get("schema_rules", {})
     banned_rules = rules.get("banned_content_rules", [])
+    ref_benchmarks = rules.get("reference_benchmarks", {})
+
+    # 0. Validate mandatory reference benchmark declarations & any present files
+    if not ref_benchmarks.get("mandatory_before_generation"):
+        errors.append("[data/quality_rules.json] Missing mandatory reference_benchmarks configuration")
+    else:
+        for ref_key in ("seen_jeem_and_huroof", "top10"):
+            ref_rel = ref_benchmarks.get(ref_key, {}).get("reference_file", "")
+            if not ref_rel:
+                errors.append(f"[data/quality_rules.json] Missing reference_file for {ref_key}")
+                continue
+            ref_path = ROOT / ref_rel
+            if ref_path.exists():
+                try:
+                    json.loads(ref_path.read_text(encoding="utf-8"))
+                except Exception as exc:
+                    errors.append(f"[{ref_rel}] Invalid reference JSON: {exc}")
+            else:
+                warnings.append(f"Reference file not yet present on disk: {ref_rel}")
 
     try:
         bundle = load_bundle()
@@ -149,6 +168,22 @@ def main() -> int:
 
                         if not q_text or not a_text:
                             errors.append(f"[seen_jeem/{gid}/{q.get('id')}] Empty question or answer")
+
+                        # Enforce Huroof letter rule whenever a Huroof category has populated questions
+                        if cat_id in schema.get("seen_jeem", {}).get("huroof_categories", []):
+                            letter = str(q.get("letter", "")).strip()
+                            if not letter:
+                                errors.append(f"[seen_jeem/{gid}/{q.get('id')}] Huroof question missing required 'letter' field")
+                            else:
+                                ans_clean = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", a_text).strip()
+                                ans_no_al = re.sub(r"^(ال|أل|إل)", "", ans_clean).strip()
+                                norm_letter = re.sub(r"[أإآٱ]", "ا", letter[0])
+                                norm_first = re.sub(r"[أإآٱ]", "ا", ans_no_al[0]) if ans_no_al else ""
+                                norm_raw_first = re.sub(r"[أإآٱ]", "ا", ans_clean[0]) if ans_clean else ""
+                                if norm_letter not in (norm_first, norm_raw_first):
+                                    errors.append(
+                                        f"[seen_jeem/{gid}/{q.get('id')}] Huroof answer '{a_text}' does not start with letter '{letter}'"
+                                    )
 
                         # Duplicate check across all seen_jeem categories
                         qk = norm_ar(q_text)

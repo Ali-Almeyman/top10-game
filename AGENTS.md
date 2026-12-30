@@ -34,3 +34,22 @@ Always follow these strict rules when working on this repository (`https://githu
 - Preserve the Arabic RTL Neo-Brutalist identity: warm cream (`#F8F5EA`), outer teal (`#2D9481`), deep emerald ink (`#11372F`) thick borders and solid offset shadows, and active gold (`#F5B731`).
 - Keep email-only sign-in storing played game history permanently under `localStorage` key `played_games_${email}` without ever auto-resetting.
 - Keep pre-generated local JSON question banks under `data/top10/`, `data/seen_jeem/`, and `data/charades/`, synced with `data/bundle.js` (for `file://` fallback) and `scripts/generate_all.js`.
+
+## 6. Mandatory Question-Generation Reference Benchmarks (Style & Difficulty)
+Before generating, editing, or expanding ANY question bank in any category, you MUST read and calibrate strictly against the two official benchmark files in `data/references/` (also codified in `data/quality_rules.json` under `reference_benchmarks`):
+
+1. **Style & Quality Standard (Benchmark — Not Verbatim Copy):**
+   - Every new question or list MUST closely match the spirit, phrasing, concise length, clever misdirection, and competitive Saudi/Gulf Estiraha atmosphere of these reference files.
+   - **Strictly forbidden:** stiff textbook/school-style questions, repetitive/recycled templates, overly trivial filler, or content detached from the benchmark's playful competitive tone.
+   - Treat both files as a **Style & Difficulty Benchmark**: inspire original, fresh questions and facts at the exact same standard — **never copy items verbatim** from the references unless the user explicitly asks you to.
+
+2. **Strict Separation Between Modes:**
+   - **«سؤال وجواب» (`data/seen_jeem/*.json`) & «حروف» (`data/seen_jeem/huroof*.json`) ONLY** → Consult `data/references/seen_jeem_reference.json` exclusively:
+     - **200 pts:** Easy, direct, and well-known (still fun and competitive, never dry textbook trivia).
+     - **400 pts:** Medium difficulty requiring solid memory or a specific detail.
+     - **600 pts:** Hard, statistical, or a rare/savvy deep-cut fact.
+     - **Huroof categories (`huroof*`):** MUST include a `"letter"` field, and the canonical `"answer"` MUST clearly start with that exact letter (ignoring leading definite article «الـ»).
+   - **«توب 10» (`data/top10/*.json`) ONLY** → Consult `data/references/top10_reference.json` exclusively:
+     - Strictly ascending difficulty & points from **100** (Rank 1 — easiest) to **1000** (Rank 10 — hardest).
+     - Include smart, tempting, close-call **traps** that never overlap the 10 answers (aligning with the production `forbidden_words` schema in `data/quality_rules.json`).
+     - Include common Modern Standard Arabic + Gulf/Saudi colloquial **`aliases`** on every answer to eliminate referee disputes.
