@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>شاشة الحكم السرية — توب 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --outer-teal: #2D9481;
+      --cream: #F8F5EA;
+      --card: #FFFDF7;
+      --ink: #11372F;
+      --ink-muted: #2B534A;
+      --gold: #F5B731;
+      --red: #E05242;
+      --red-dark: #B42318;
+      --blue: #4282E8;
+      --emerald-soft: #D3F2E7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      background: var(--outer-teal);
+      color: var(--ink);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .ref-shell {
+      width: 100%;
+      max-width: 560px;
+      background: var(--cream);
+      border: 3.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 5px 6px 0 rgba(17, 55, 47, 0.32);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ref-header {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 4px 0 var(--ink);
+      padding: 13px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .secret-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto;
+      background: var(--ink);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+    .match-title {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .teams-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .team-chip {
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 13px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+    .team-chip.blue { background: var(--blue); }
+    .team-chip.red  { background: var(--red); }
+
+    /* Quick 6-Round Navigation Tabs */
+    .rounds-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .round-tab {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      box-shadow: 2px 3px 0 var(--ink);
+      padding: 7px 6px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+    .round-tab.active {
+      background: var(--gold);
+      transform: translateY(-1px);
+    }
+    .round-tab-top {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .round-tab-top img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+    .round-tab-name {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .round-tab-prog {
+      font-size: 0.68rem;
+      font-weight: 900;
+      background: rgba(17, 55, 47, 0.1);
+      padding: 0 7px;
+      border-radius: 999px;
+    }
+
+    /* Active Round Question Box */
+    .question-box {
+      background: linear-gradient(135deg, #FFF7DE 0%, #FFE494 100%);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 4px 0 var(--ink);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .q-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 11px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+    .q-cat-pill img { width: 22px; height: 22px; object-fit: contain; }
+    .q-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.4;
+    }
+    .q-sub {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* 10 Correct Answers Checklist */
+    .answers-card {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 3px 4px 0 var(--ink);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #E5E1D4;
+    }
+    .section-bar-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+    }
+    .mini-reset-btn {
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .ans-row {
+      width: 100%;
+      background: #FAF7EE;
+      border: 2.5px solid var(--ink);
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: right;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+    .ans-row.checked {
+      background: var(--emerald-soft);
+      opacity: 0.82;
+    }
+    .ans-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .ans-row.checked .ans-check {
+      background: #2D9481;
+      color: #FFFFFF;
+    }
+    .ans-rank {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .ans-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .ans-name {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .ans-row.checked .ans-name {
+      text-decoration: line-through;
+    }
+    .ans-stat {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .ans-pts {
+      background: var(--ink);
+      color: var(--gold);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ans-pts.high {
+      background: #D94838;
+      color: #FFFFFF;
+    }
+
+    /* Prominent Red Forbidden Words Trap Box */
+    .trap-box {
+      background: #FFE5E2;
+      border: 3.5px solid var(--red-dark);
+      border-radius: 15px;
+      box-shadow: 4px 5px 0 var(--ink);
+      overflow: hidden;
+    }
+    .trap-box-header {
+      background: linear-gradient(135deg, #D93829 0%, #B42318 100%);
+      color: #FFFFFF;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid var(--ink);
+    }
+    .trap-box-title {
+      font-size: 1.02rem;
+      font-weight: 900;
+    }
+    .trap-penalty-tag {
+      background: var(--gold);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 1px 10px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+    .trap-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trap-item {
+      background: #FFFFFF;
+      border: 2.5px solid var(--red-dark);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 2px 2px 0 rgba(180, 35, 24, 0.25);
+    }
+    .trap-word {
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: var(--red-dark);
+    }
+    .trap-note {
+      background: #FFE5E2;
+      color: var(--red-dark);
+      border: 1.5px solid var(--red-dark);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .trap-empty-notice {
+      background: #FFF7DE;
+      border: 2.5px dashed var(--ink);
+      border-radius: 11px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .error-card {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 26px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="ref-shell" id="refShell">
+    <div class="error-card">
+      <div style="font-size:2.2rem;">⏳</div>
+      <div style="font-weight:900;">جاري تحميل جولات الحكم...</div>
+    </div>
+  </main>
+
+  <script src="data/bundle.js"></script>
+  <script src="js/categories.js"></script>
+  <script>
+    (function () {
+      function decodeB64Url(str) {
+        try {
+          const pad = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+          const bin = atob(pad);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return JSON.parse(new TextDecoder().decode(bytes));
+        } catch (_) {
+          return {};
+        }
+      }
+
+      const shell = document.getElementById('refShell');
+      const params = new URLSearchParams(window.location.search);
+      const compactMeta = params.get('m') ? decodeB64Url(params.get('m')) : {};
+      const matchTitle = compactMeta.t || params.get('t') || 'تحدي الاستراحة';
+      const blueTeam = compactMeta.b || params.get('b') || 'الفريق الأزرق';
+      const redTeam = compactMeta.r || params.get('r') || 'الفريق الأحمر';
+      const defaultPenalty = (compactMeta.p || params.get('p')) === '300' || compactMeta.p === 300 ? 300 : 200;
+      const gParam = (params.get('g') || '').trim();
+
+      const builtinList = window.BUILTIN_CATEGORIES || [];
+      const catMap = {};
+      builtinList.forEach((c) => {
+        catMap[c.id] = c;
+      });
+
+      const CHECK_STORE_KEY = 'top10_ref_checks_' + window.location.search;
+      let checkedMap = {};
+      try {
+        checkedMap = JSON.parse(sessionStorage.getItem(CHECK_STORE_KEY) || '{}') || {};
+      } catch (_) {
+        checkedMap = {};
+      }
+
+      function saveChecks() {
+        try {
+          sessionStorage.setItem(CHECK_STORE_KEY, JSON.stringify(checkedMap));
+        } catch (_) {}
+      }
+
+      async function loadTop10Category(catId) {
+        if (window.location.protocol !== 'file:') {
+          try {
+            const res = await fetch(`data/top10/${encodeURIComponent(catId)}.json`, { cache: 'no-store' });
+            if (res.ok) {
+              const doc = await res.json();
+              return Array.isArray(doc) ? doc : (doc.games || []);
+            }
+          } catch (_) {}
+        }
+        const bundled = window.PREGENERATED_DATA?.top10?.[catId];
+        return Array.isArray(bundled) ? bundled : (bundled?.games || []);
+      }
+
+      async function init() {
+        if (!gParam) {
+          shell.innerHTML = `
+            <div class="error-card">
+              <div style="font-size:2.6rem;">🧑‍⚖️⚠️</div>
+              <h1 style="font-size:1.25rem;font-weight:900;">رابط شاشة الحكم غير مكتمل</h1>
+              <p style="font-size:0.9rem;font-weight:700;color:#2B534A;">
+                امسح «باركود الحكم» الذي يظهر في وضع توب 10 قبل الجولة الأولى أو من زر «📱 باركود الحكم» بالأعلى.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const pairs = gParam
+          .split(',')
+          .map((seg) => seg.trim())
+          .filter(Boolean)
+          .map((seg) => {
+            const [catTok, idxStr] = seg.split(':');
+            const numIdx = /^\d+$/.test(catTok) ? Number(catTok) : -1;
+            const resolvedId = numIdx >= 0 && builtinList[numIdx] ? builtinList[numIdx].id : catTok;
+            return { catId: resolvedId, gameIndex: Math.max(0, Number(idxStr) || 0) };
+          });
+
+        const rounds = [];
+        for (const p of pairs) {
+          const games = await loadTop10Category(p.catId);
+          const game = games[p.gameIndex] || games[0] || null;
+          if (!game) continue;
+          const meta = catMap[p.catId] || { id: p.catId, name: p.catId, icon: null };
+          rounds.push({ cat: meta, game, gameIndex: p.gameIndex });
+        }
+
+        if (!rounds.length) {
+          shell.innerHTML = `
+            <div class="error-card">
+              <div style="font-size:2.6rem;">⚠️</div>
+              <h1 style="font-size:1.25rem;font-weight:900;">تعذر تحميل بيانات الجولات</h1>
+              <p style="font-size:0.88rem;font-weight:700;color:#2B534A;">تأكد من اتصال الإنترنت أو مسح الباركود مجدداً.</p>
+            </div>
+          `;
+          return;
+        }
+
+        let currentIdx = 0;
+
+        function getCheckedSet(rIdx) {
+          const arr = checkedMap[rIdx];
+          return new Set(Array.isArray(arr) ? arr : []);
+        }
+
+        function toggleRankCheck(rIdx, rank) {
+          const set = getCheckedSet(rIdx);
+          if (set.has(rank)) set.delete(rank);
+          else set.add(rank);
+          checkedMap[rIdx] = Array.from(set);
+          saveChecks();
+          render();
+        }
+
+        function render() {
+          const r = rounds[currentIdx];
+          const checkedSet = getCheckedSet(currentIdx);
+          const items = (r.game.items || []).slice(0, 10);
+          const traps = Array.isArray(r.game.forbidden_words) ? r.game.forbidden_words : [];
+
+          const navHTML = rounds
+            .map((rd, idx) => {
+              const cnt = getCheckedSet(idx).size;
+              return `
+                <button type="button" class="round-tab ${idx === currentIdx ? 'active' : ''}" data-ref-tab="${idx}">
+                  <span class="round-tab-top">
+                    ${rd.cat.icon ? `<img src="${rd.cat.icon}" alt="" style="object-fit: contain" />` : ''}
+                    <span>جولة ${idx + 1}</span>
+                  </span>
+                  <span class="round-tab-name">${rd.cat.name}</span>
+                  <span class="round-tab-prog">${cnt}/10</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          const answersHTML = items
+            .map((it, i) => {
+              const rank = it.rank || i + 1;
+              const pts = rank * 100;
+              const isChecked = checkedSet.has(rank);
+              return `
+                <button type="button" class="ans-row ${isChecked ? 'checked' : ''}" data-toggle-rank="${rank}">
+                  <span class="ans-check" aria-hidden="true">${isChecked ? '✓' : ''}</span>
+                  <span class="ans-rank">${rank}</span>
+                  <div class="ans-body">
+                    <div class="ans-name">${it.answer}</div>
+                    ${it.stat ? `<div class="ans-stat">${it.stat}</div>` : ''}
+                  </div>
+                  <span class="ans-pts ${pts >= 800 ? 'high' : ''}">${pts} نقطة</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          const trapsHTML = traps.length
+            ? traps
+                .map(
+                  (tr) => `
+                    <div class="trap-item">
+                      <span class="trap-word">🚫 ${tr.name}</span>
+                      ${tr.note ? `<span class="trap-note">${tr.note}</span>` : ''}
+                    </div>
+                  `
+                )
+                .join('')
+            : `<div class="trap-empty-notice">
+                 ⚠️ لم تُعبّأ كلمات محظورة (فخ) لهذه الجولة بعد.<br>
+                 يمكنك إكمال الجولة بدون فخ أو تشغيل <code>scripts/add_forbidden_words.js</code> لاحقاً.
+               </div>`;
+
+          shell.innerHTML = `
+            <header class="ref-header">
+              <span class="secret-badge">🧑‍⚖️ شاشة الحكم السرية — لا تُرِها للفرق!</span>
+              <h1 class="match-title">${matchTitle}</h1>
+              <div class="teams-row">
+                <span class="team-chip blue">🔵 ${blueTeam}</span>
+                <span style="font-weight:900;">ضد</span>
+                <span class="team-chip red">🔴 ${redTeam}</span>
+              </div>
+            </header>
+
+            <nav class="rounds-nav" aria-label="التنقل بين الجولات">
+              ${navHTML}
+            </nav>
+
+            <section class="question-box">
+              <div class="q-head-row">
+                <span class="q-cat-pill">
+                  ${r.cat.icon ? `<img src="${r.cat.icon}" alt="${r.cat.name}" style="object-fit: contain" />` : ''}
+                  <span>جولة ${currentIdx + 1} / ${rounds.length}: ${r.cat.name}</span>
+                </span>
+                <span class="q-cat-pill" style="background:#11372F;color:#F5B731;">تم كشف ${checkedSet.size} / 10</span>
+              </div>
+              <h2 class="q-title">${r.game.title}</h2>
+              ${r.game.subtitle ? `<div class="q-sub">${r.game.subtitle}</div>` : ''}
+            </section>
+
+            <section class="answers-card">
+              <div class="section-bar">
+                <span class="section-bar-title">✅ الإجابات الـ 10 الصحيحة (اضغط لوضع علامة ✓)</span>
+                <button type="button" class="mini-reset-btn" id="resetChecksBtn">تصفير ✓</button>
+              </div>
+              ${answersHTML}
+            </section>
+
+            <section class="trap-box">
+              <div class="trap-box-header">
+                <span class="trap-box-title">🚫 الكلمات المحظورة (الفخ — خصم 200 / 300)</span>
+                <span class="trap-penalty-tag">الافتراضي: -${defaultPenalty}</span>
+              </div>
+              <div class="trap-list">${trapsHTML}</div>
+            </section>
+          `;
+
+          shell.querySelectorAll('[data-ref-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              currentIdx = Number(btn.getAttribute('data-ref-tab'));
+              render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          });
+
+          shell.querySelectorAll('[data-toggle-rank]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              toggleRankCheck(currentIdx, Number(btn.getAttribute('data-toggle-rank')));
+            });
+          });
+
+          shell.querySelector('#resetChecksBtn')?.addEventListener('click', () => {
+            checkedMap[currentIdx] = [];
+            saveChecks();
+            render();
+          });
+        }
+
+        render();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

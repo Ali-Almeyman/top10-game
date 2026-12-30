@@ -21,7 +21,8 @@ window.StorageService = (function () {
     top10TimerSec: 60,
     seenJeemTimerSec: 45,
     charadesTimerSec: 60,
-    top10PointsMode: 'fixed', // 'fixed' (100 each) or 'ranked' (rank * 20)
+    forbiddenPenalty: 200, // 200 or 300 default trap deduction in Top 10
+    allowNegativeScore: false, // allow going below 0 on trap deductions
     soundEnabled: true,
     qrBaseUrl: '' // Optional custom LAN URL e.g. http://192.168.1.5:8000
   };
@@ -192,9 +193,12 @@ window.StorageService = (function () {
   }
 
   function saveScores(scores) {
+    const allowNeg = !!getSettings().allowNegativeScore;
+    const rawBlue = Number(scores.blue) || 0;
+    const rawRed = Number(scores.red) || 0;
     const clean = {
-      blue: Math.max(0, Number(scores.blue) || 0),
-      red: Math.max(0, Number(scores.red) || 0)
+      blue: allowNeg ? rawBlue : Math.max(0, rawBlue),
+      red: allowNeg ? rawRed : Math.max(0, rawRed)
     };
     localStorage.setItem(SCORES_KEY, JSON.stringify(clean));
     return clean;
@@ -202,8 +206,15 @@ window.StorageService = (function () {
 
   function addScore(team, delta) {
     const current = getScores();
-    if (team === 'blue') current.blue = Math.max(0, current.blue + delta);
-    if (team === 'red') current.red = Math.max(0, current.red + delta);
+    const allowNeg = !!getSettings().allowNegativeScore;
+    if (team === 'blue') {
+      const next = current.blue + delta;
+      current.blue = allowNeg ? next : Math.max(0, next);
+    }
+    if (team === 'red') {
+      const next = current.red + delta;
+      current.red = allowNeg ? next : Math.max(0, next);
+    }
     return saveScores(current);
   }
 

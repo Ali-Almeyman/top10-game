@@ -1870,10 +1870,146 @@ button, input, textarea, select {
   border: 2px solid var(--ink);
   border-radius: 9px;
   padding: 4px 10px;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 900;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.slot-pts-badge.tier-mid {
+  background: #FFF0BE;
+}
+
+.slot-pts-badge.tier-high {
+  background: linear-gradient(135deg, #F5B731 0%, #FF9F1C 100%);
+  color: var(--ink);
+  box-shadow: 1px 2px 0 var(--ink);
+}
+
+/* Top 10 Setup Trap Settings & In-Game Forbidden Word Controls */
+.setup-trap-panel {
+  background: #FFF4F2;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  flex: 1 1 320px;
+}
+
+.trap-controls-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  background: #FFE5E2;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 5px 10px;
+  box-shadow: 2px 3px 0 var(--ink);
+}
+
+.trap-controls-label {
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #9E1F14;
+  white-space: nowrap;
+}
+
+.btn-trap-penalty {
+  border: 2.5px solid var(--ink);
+  border-radius: 9px;
+  background: var(--red-team);
+  color: #FFFFFF;
+  padding: 5px 12px;
+  font-size: 0.86rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.btn-trap-penalty:hover:not(:disabled) {
+  background: #C42B1C;
+  transform: translateY(-1px);
+}
+
+.btn-trap-penalty:active:not(:disabled) {
+  transform: translate(1px, 2px);
+  box-shadow: none;
+}
+
+.btn-trap-penalty.is-default {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.btn-trap-penalty:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Dramatic Trap Screen Shake + Red Alert Banner */
+@keyframes trapShake {
+  0%, 100% { transform: translateX(0); }
+  12% { transform: translateX(-10px) rotate(-0.4deg); }
+  25% { transform: translateX(10px) rotate(0.4deg); }
+  38% { transform: translateX(-8px) rotate(-0.3deg); }
+  52% { transform: translateX(8px) rotate(0.3deg); }
+  68% { transform: translateX(-4px); }
+  84% { transform: translateX(4px); }
+}
+
+.app-shell.trap-shake {
+  animation: trapShake 0.55s ease-in-out;
+  box-shadow: 0 0 0 5px #E05242, 0 10px 0 rgba(17, 55, 47, 0.35);
+}
+
+.trap-alert-banner {
+  background: linear-gradient(135deg, #D93829 0%, #B32318 100%);
+  color: #FFFFFF;
+  border: 3.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 5px 0 var(--ink);
+  padding: 13px 18px;
+  text-align: center;
+  font-size: 1.08rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  animation: modalPop 0.18s ease-out;
+}
+
+/* Referee Pre-Match QR Screen */
+.referee-qr-stage {
+  background: var(--card-bg);
+  border: 3.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 5px 6px 0 var(--ink);
+  padding: 24px 22px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.referee-rounds-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.referee-actions-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
 }
 
 .slot-owner-controls {
@@ -2058,6 +2194,22 @@ button, input, textarea, select {
   font-size: 0.75rem;
   font-weight: 800;
   opacity: 0.85;
+}
+
+.sj-qa-img-wrap {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.sj-qa-img {
+  max-width: 100%;
+  max-height: 240px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 3px 4px 0 var(--ink);
+  background: #FFFFFF;
+  object-fit: contain;
 }
 
 /* ==================== MODE 3: CHARADES (ولا كلمة + QR CODE) ==================== */

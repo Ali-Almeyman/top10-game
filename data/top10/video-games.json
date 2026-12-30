@@ -58,6 +58,20 @@
           "answer": "ذا ويتشر 3 (The Witcher 3)",
           "stat": "50+ مليون نسخة"
         }
+      ],
+      "forbidden_words": [
+        {
+          "name": "فورتنايت (Fortnite)",
+          "note": "فخ شهير — مجانية لا تُحتسب في المبيعات!"
+        },
+        {
+          "name": "كول أوف ديوتي (Call of Duty)",
+          "note": "فخ شهير — سلسلة وليست لعبة مفردة"
+        },
+        {
+          "name": "فيفا (FIFA / EA FC)",
+          "note": "فخ شهير — أجزاء سنوية منفصلة"
+        }
       ]
     },
     {
@@ -114,6 +128,20 @@
           "rank": 10,
           "answer": "يتيم كوس (Orphan of Kos)",
           "stat": "Bloodborne"
+        }
+      ],
+      "forbidden_words": [
+        {
+          "name": "ميدير التنين (Darkeater Midir)",
+          "note": "المركز 11 — Dark Souls III"
+        },
+        {
+          "name": "مليكيث النصل الأسود",
+          "note": "المركز 12 — Elden Ring"
+        },
+        {
+          "name": "جيرمان الصياد الأول",
+          "note": "المركز 13 — Bloodborne"
         }
       ]
     }

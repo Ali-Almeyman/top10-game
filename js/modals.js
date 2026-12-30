@@ -219,13 +219,18 @@ window.Modals = (function () {
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">🏆 نظام النقاط في توب 10</label>
-            <select class="form-select" id="setTop10Pts">
-              <option value="fixed" ${s.top10PointsMode === 'fixed' ? 'selected' : ''}>ثابت (100 نقطة لكل خانة)</option>
-              <option value="ranked" ${s.top10PointsMode === 'ranked' ? 'selected' : ''}>تصاعدي حسب الترتيب (#1=20 إلى #10=200)</option>
+            <label class="form-label">🚫 خصم الكلمة المحظورة الافتراضي (توب 10)</label>
+            <select class="form-select" id="setForbiddenPenalty">
+              <option value="200" ${s.forbiddenPenalty !== 300 ? 'selected' : ''}>-200 نقطة</option>
+              <option value="300" ${s.forbiddenPenalty === 300 ? 'selected' : ''}>-300 نقطة</option>
             </select>
           </div>
         </div>
+
+        <label style="display:flex;align-items:center;gap:10px;font-weight:900;cursor:pointer;">
+          <input type="checkbox" id="setAllowNeg" ${s.allowNegativeScore ? 'checked' : ''} style="width:20px;height:20px;" />
+          <span>➖ السماح بنزول النقاط تحت الصفر (سالب) عند الوقوع في فخ الكلمات المحظورة</span>
+        </label>
 
         <div class="form-group">
           <label class="form-label">📱 رابط الشبكة المحلية لباركود ولا كلمة (اختياري)</label>
@@ -250,7 +255,8 @@ window.Modals = (function () {
             top10TimerSec: Number(dialog.querySelector('#setTop10Time').value) || 60,
             seenJeemTimerSec: Number(dialog.querySelector('#setSjTime').value) || 45,
             charadesTimerSec: Number(dialog.querySelector('#setChTime').value) || 60,
-            top10PointsMode: dialog.querySelector('#setTop10Pts').value,
+            forbiddenPenalty: Number(dialog.querySelector('#setForbiddenPenalty').value) === 300 ? 300 : 200,
+            allowNegativeScore: dialog.querySelector('#setAllowNeg').checked,
             qrBaseUrl: dialog.querySelector('#setQrBase').value.trim(),
             soundEnabled: dialog.querySelector('#setSound').checked
           });
@@ -365,11 +371,10 @@ window.Modals = (function () {
       wide: true,
       bodyHTML: `
         <div class="info-box" style="background:#FFF3CC;">
-          <strong>🏆 1. وضع توب 10 (الوضع الأساسي):</strong><br>
-          • اختر أي فئة ليظهر سؤال قائمة من 10 إجابات مخفية (من 1 إلى 10).<br>
-          • يتناوب الفريقان الأزرق والأحمر في ذكر الإجابات الصحيحة قبل انتهاء المؤقت.<br>
-          • عند ذكر إجابة صحيحة يضغط المقدم على الخانة لتنكشف بالاسم والرقم/الإحصائية وتُحتسب النقاط فوراً.<br>
-          • يمكنك استخدام زر «إجابة خاطئة» لتحويل الدور، أو «كشف الكل» في نهاية الجولة.
+          <strong>🏆 1. وضع توب 10 (النقاط العكسية + الكلمات المحظورة + باركود الحكم):</strong><br>
+          • <strong>النقاط العكسية:</strong> المركز 1 = 100 نقطة، المركز 2 = 200... حتى المركز 10 = <strong>1000 نقطة</strong> (وُتضاعف عند دبل ×2)!<br>
+          • <strong>باركود الحكم السري:</strong> قبل الجولة 1 يمسح الحكم الباركود بجواله لتفتح صفحة <code>referee.html</code> بكل إجابات الجولات الـ 6 والكلمات المحظورة.<br>
+          • <strong>الكلمات المحظورة (الفخ):</strong> إذا ذكر الفريق كلمة من الفخ (المراكز 11–13) يضغط الحكم/المقدم زر «🚫 كلمة محظورة» لخصم 200 أو 300 نقطة وتحويل الدور!
         </div>
 
         <div class="info-box" style="background:#E4F6EF;">

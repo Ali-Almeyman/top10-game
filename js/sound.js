@@ -66,6 +66,13 @@ window.SoundFX = (function () {
       tone(440, 0.09, 'sine', 0.13, 0);
       tone(660, 0.12, 'sine', 0.13, 0.08);
       tone(880, 0.18, 'sine', 0.14, 0.16);
+    },
+    trap() {
+      // Dramatic descending alarm siren + heavy bass thud for Forbidden Word trap
+      tone(480, 0.13, 'sawtooth', 0.17, 0);
+      tone(340, 0.15, 'sawtooth', 0.18, 0.11);
+      tone(210, 0.18, 'sawtooth', 0.19, 0.23);
+      tone(115, 0.42, 'square', 0.17, 0.36);
     }
   };
 })();

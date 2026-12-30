@@ -18,6 +18,8 @@ window.App = (function () {
   let setupDraft = {
     matchTitle: 'تحدي الاستراحة',
     roundTimerSec: 60,
+    forbiddenPenalty: 200,
+    allowNegativeScore: false,
     enabledLifelines: {
       double: true,
       pit: true,
@@ -559,7 +561,7 @@ window.App = (function () {
     const subtitle = document.getElementById('brandSubtitle');
     if (subtitle) subtitle.textContent = modeMeta.subtitle;
 
-    // Sync default timer in draft to active mode's saved preference
+    // Sync default timer & trap settings in draft to active mode's saved preference
     const s = window.StorageService.getSettings();
     setupDraft.roundTimerSec =
       mode === 'top10'
@@ -567,6 +569,8 @@ window.App = (function () {
         : mode === 'seen_jeem'
           ? s.seenJeemTimerSec || 45
           : s.charadesTimerSec || 60;
+    setupDraft.forbiddenPenalty = s.forbiddenPenalty === 300 ? 300 : 200;
+    setupDraft.allowNegativeScore = !!s.allowNegativeScore;
 
     renderSections();
   }
@@ -673,12 +677,19 @@ window.App = (function () {
           ${
             activeMode === 'top10'
               ? `
-                <div>
-                  <div class="form-label" style="margin-bottom:6px;">🏆 نظام النقاط في توب 10:</div>
-                  <select class="form-select" id="setupTop10Pts">
-                    <option value="fixed" ${settings.top10PointsMode === 'fixed' ? 'selected' : ''}>ثابت (100 نقطة لكل إجابة)</option>
-                    <option value="ranked" ${settings.top10PointsMode === 'ranked' ? 'selected' : ''}>تصاعدي حسب الترتيب (#1=20 حتى #10=200)</option>
-                  </select>
+                <div class="setup-trap-panel">
+                  <div class="form-label" style="margin-bottom:6px;">🚫 خصم الكلمة المحظورة (الفخ) ونظام النقاط:</div>
+                  <div class="timer-pills-row" style="margin-bottom:8px;">
+                    <button type="button" class="timer-choice-btn ${setupDraft.forbiddenPenalty === 200 ? 'active' : ''}" data-setup-penalty="200">🚫 -200 نقطة</button>
+                    <button type="button" class="timer-choice-btn ${setupDraft.forbiddenPenalty === 300 ? 'active' : ''}" data-setup-penalty="300">🚫 -300 نقطة</button>
+                  </div>
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:0.86rem;cursor:pointer;">
+                    <input type="checkbox" id="setupAllowNeg" ${setupDraft.allowNegativeScore ? 'checked' : ''} style="width:18px;height:18px;" />
+                    <span>السماح بنزول النقاط تحت الصفر (سالب) عند الوقوع في الفخ</span>
+                  </label>
+                  <div style="margin-top:6px;font-size:0.82rem;font-weight:800;color:#2B534A;">
+                    🏆 نظام النقاط العكسي مفعّل تلقائياً: المركز 1 = 100 نقطة حتى المركز 10 = 1000 نقطة (+ باركود الحكم السري قبل الجولة 1).
+                  </div>
                 </div>
               `
               : ''
@@ -717,18 +728,33 @@ window.App = (function () {
       });
     });
 
+    root.querySelectorAll('[data-setup-penalty]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setupDraft.forbiddenPenalty = Number(btn.getAttribute('data-setup-penalty')) === 300 ? 300 : 200;
+        setupDraft.matchTitle = root.querySelector('#setupMatchTitle')?.value.trim() || 'تحدي الاستراحة';
+        window.SoundFX.click();
+        renderSetupScreen();
+      });
+    });
+
+    root.querySelector('#setupAllowNeg')?.addEventListener('change', (e) => {
+      setupDraft.allowNegativeScore = !!e.target.checked;
+    });
+
     root.querySelector('#setupLaunchMatchBtn')?.addEventListener('click', () => {
       const matchTitle = root.querySelector('#setupMatchTitle')?.value.trim() || 'تحدي الاستراحة';
       const blueTeamName = root.querySelector('#setupBlueName')?.value.trim() || 'الفريق الأزرق';
       const redTeamName = root.querySelector('#setupRedName')?.value.trim() || 'الفريق الأحمر';
-      const top10PtsEl = root.querySelector('#setupTop10Pts');
+      const allowNegEl = root.querySelector('#setupAllowNeg');
 
       setupDraft.matchTitle = matchTitle;
+      if (allowNegEl) setupDraft.allowNegativeScore = !!allowNegEl.checked;
 
       const settingsUpdate = { blueTeamName, redTeamName };
       if (activeMode === 'top10') {
         settingsUpdate.top10TimerSec = setupDraft.roundTimerSec;
-        if (top10PtsEl) settingsUpdate.top10PointsMode = top10PtsEl.value;
+        settingsUpdate.forbiddenPenalty = setupDraft.forbiddenPenalty;
+        settingsUpdate.allowNegativeScore = setupDraft.allowNegativeScore;
       } else if (activeMode === 'seen_jeem') {
         settingsUpdate.seenJeemTimerSec = setupDraft.roundTimerSec;
       } else {
@@ -748,6 +774,8 @@ window.App = (function () {
         blueTeamName,
         redTeamName,
         roundTimerSec: setupDraft.roundTimerSec,
+        forbiddenPenalty: setupDraft.forbiddenPenalty,
+        allowNegativeScore: setupDraft.allowNegativeScore,
         enabledLifelines: { ...setupDraft.enabledLifelines }
       };
 
