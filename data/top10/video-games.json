@@ -1,0 +1,121 @@
+{
+  "mode": "top10",
+  "categoryId": "video-games",
+  "targetGames": 20,
+  "games": [
+    {
+      "id": "video-games-t10-1",
+      "title": "أكثر 10 ألعاب فيديو مبيعاً في التاريخ",
+      "subtitle": "أرقام المبيعات العالمية عبر جميع المنصات",
+      "items": [
+        {
+          "rank": 1,
+          "answer": "ماينكرافت (Minecraft)",
+          "stat": "300+ مليون نسخة"
+        },
+        {
+          "rank": 2,
+          "answer": "غراند ثيفت أوتو 5 (GTA V)",
+          "stat": "200+ مليون نسخة"
+        },
+        {
+          "rank": 3,
+          "answer": "تتريس (Tetris)",
+          "stat": "100+ مليون نسخة"
+        },
+        {
+          "rank": 4,
+          "answer": "وي سبورتس (Wii Sports)",
+          "stat": "82.9 مليون نسخة"
+        },
+        {
+          "rank": 5,
+          "answer": "ببجي (PUBG)",
+          "stat": "75 مليون نسخة"
+        },
+        {
+          "rank": 6,
+          "answer": "ماريو كارت 8 ديلوكس",
+          "stat": "70+ مليون نسخة"
+        },
+        {
+          "rank": 7,
+          "answer": "ريد ديد ريدمبشن 2",
+          "stat": "65+ مليون نسخة"
+        },
+        {
+          "rank": 8,
+          "answer": "سكايرم (Skyrim)",
+          "stat": "60 مليون نسخة"
+        },
+        {
+          "rank": 9,
+          "answer": "سوبر ماريو برذرز",
+          "stat": "58 مليون نسخة"
+        },
+        {
+          "rank": 10,
+          "answer": "ذا ويتشر 3 (The Witcher 3)",
+          "stat": "50+ مليون نسخة"
+        }
+      ]
+    },
+    {
+      "id": "video-games-t10-2",
+      "title": "أشهر 10 زعماء في ألعاب السولز وإلدن رينغ (FromSoftware)",
+      "subtitle": "أصعب وأشهر المواجهات في ألعاب ميازاكي",
+      "items": [
+        {
+          "rank": 1,
+          "answer": "مالينيا، نصل ميكيلا",
+          "stat": "Elden Ring"
+        },
+        {
+          "rank": 2,
+          "answer": "إيشين، قديس السيف",
+          "stat": "Sekiro"
+        },
+        {
+          "rank": 3,
+          "answer": "الجنرال رادان (Starscourge)",
+          "stat": "Elden Ring"
+        },
+        {
+          "rank": 4,
+          "answer": "عبد الفارس غايل",
+          "stat": "Dark Souls III"
+        },
+        {
+          "rank": 5,
+          "answer": "أورنستين وسموغ",
+          "stat": "Dark Souls"
+        },
+        {
+          "rank": 6,
+          "answer": "ليدي ماريا من برج الساعة",
+          "stat": "Bloodborne"
+        },
+        {
+          "rank": 7,
+          "answer": "لودفيغ الملعون",
+          "stat": "Bloodborne"
+        },
+        {
+          "rank": 8,
+          "answer": "أرتورياس السائر في الهاوية",
+          "stat": "Dark Souls"
+        },
+        {
+          "rank": 9,
+          "answer": "الملك المجهول (Nameless King)",
+          "stat": "Dark Souls III"
+        },
+        {
+          "rank": 10,
+          "answer": "يتيم كوس (Orphan of Kos)",
+          "stat": "Bloodborne"
+        }
+      ]
+    }
+  ]
+}

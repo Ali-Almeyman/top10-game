@@ -1,0 +1,521 @@
+/**
+ * modals.js
+ * Neo-Brutalist modal manager + all platform dialogs:
+ *  - Email-only Login / Switch Account (preserves `played_games_${email}` permanently)
+ *  - Team Score & Name Editor
+ *  - Game Settings Modal
+ *  - Statistics Modal (per-email breakdown across all 3 modes & 12 categories)
+ *  - How to Play Modal (interactive guide for all 3 modes)
+ *  - Add Custom Category Modal
+ */
+window.Modals = (function () {
+  let currentOnClose = null;
+
+  function open({ title, bodyHTML, footerHTML = '', wide = false, onMount = null, onClose = null }) {
+    const backdrop = document.getElementById('modalBackdrop');
+    const dialog = document.getElementById('modalDialog');
+    if (!backdrop || !dialog) return;
+
+    currentOnClose = onClose;
+    dialog.className = wide ? 'modal-dialog modal-wide' : 'modal-dialog';
+    dialog.innerHTML = `
+      <div class="modal-header">
+        <h3 class="modal-title">${title}</h3>
+        <button type="button" class="modal-close" id="modalCloseX" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">${bodyHTML}</div>
+      ${footerHTML ? `<div class="modal-footer">${footerHTML}</div>` : ''}
+    `;
+
+    backdrop.hidden = false;
+    dialog.querySelector('#modalCloseX')?.addEventListener('click', close);
+
+    if (typeof onMount === 'function') onMount(dialog);
+  }
+
+  function close() {
+    const backdrop = document.getElementById('modalBackdrop');
+    if (backdrop) backdrop.hidden = true;
+    if (typeof currentOnClose === 'function') {
+      const fn = currentOnClose;
+      currentOnClose = null;
+      fn();
+    }
+  }
+
+  // Close when clicking backdrop outside dialog or pressing Escape
+  document.addEventListener('click', (e) => {
+    const backdrop = document.getElementById('modalBackdrop');
+    if (backdrop && !backdrop.hidden && e.target === backdrop) {
+      close();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    const backdrop = document.getElementById('modalBackdrop');
+    if (e.key === 'Escape' && backdrop && !backdrop.hidden) {
+      close();
+    }
+  });
+
+  // ==================== 1. EMAIL LOGIN / SWITCH MODAL ====================
+  function openAccountModal() {
+    const currentEmail = window.StorageService.getCurrentEmail();
+    const knownEmails = window.StorageService.getAllKnownEmails();
+
+    const savedListHTML = knownEmails
+      .map((em) => {
+        const rec = window.StorageService.getPlayedRecord(em);
+        const total =
+          Object.values(rec.top10).reduce((s, a) => s + a.length, 0) +
+          Object.values(rec.seen_jeem).reduce((s, a) => s + a.length, 0) +
+          Object.values(rec.charades).reduce((s, a) => s + a.length, 0);
+        const isActive = em === currentEmail;
+        return `
+          <button type="button" class="nb-btn nb-btn-sm ${isActive ? 'nb-btn-gold' : 'nb-btn-cream'}" data-switch-email="${em}" style="justify-content:space-between;width:100%;">
+            <span style="direction:ltr;">${em}</span>
+            <span>${isActive ? '✅ الحساب النشط' : `لُعب ${total}`}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    open({
+      title: '👤 الدخول بالإيميل وسجل الألعاب الدائم',
+      bodyHTML: `
+        <div class="info-box">
+          يتم حفظ جميع الألعاب التي لعبتها بشكل دائم لكل إيميل في المفتاح <code>played_games_${currentEmail}</code> <strong>بدون تصفير أبداً</strong> لضمان عدم تكرار الأسئلة عند العودة لاحقاً!
+        </div>
+        <form id="emailLoginForm" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="emailInput">أدخل إيميلك (بدون كلمة مرور):</label>
+            <input type="email" id="emailInput" class="form-input" style="direction:ltr;text-align:left;" value="${currentEmail}" required placeholder="name@example.com" />
+          </div>
+          <button type="submit" class="nb-btn nb-btn-gold">حفظ وتفعيل الحساب ✓</button>
+        </form>
+        <div class="form-group">
+          <div class="form-label">الحسابات المحفوظة على هذا الجهاز:</div>
+          <div style="display:flex;flex-direction:column;gap:7px;">${savedListHTML}</div>
+        </div>
+      `,
+      onMount(dialog) {
+        dialog.querySelector('#emailLoginForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = dialog.querySelector('#emailInput')?.value.trim();
+          if (window.StorageService.setCurrentEmail(val)) {
+            window.SoundFX.reveal();
+            close();
+            window.App.refreshAll();
+            window.App.toast(`👤 تم تسجيل الدخول بحساب: ${val}`);
+          } else {
+            window.App.toast('⚠️ يرجى إدخال إيميل صحيح');
+          }
+        });
+        dialog.querySelectorAll('[data-switch-email]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const em = btn.getAttribute('data-switch-email');
+            window.StorageService.setCurrentEmail(em);
+            window.SoundFX.click();
+            close();
+            window.App.refreshAll();
+            window.App.toast(`👤 تم التبديل إلى: ${em}`);
+          });
+        });
+      }
+    });
+  }
+
+  // ==================== 2. TEAM SCORE & NAME QUICK MODAL ====================
+  function openTeamEditorModal() {
+    const settings = window.StorageService.getSettings();
+    const scores = window.StorageService.getScores();
+
+    open({
+      title: '🏅 إدارة الفريقين والنقاط',
+      bodyHTML: `
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">🔴 اسم الفريق الأحمر</label>
+            <input type="text" class="form-input" id="editRedName" value="${settings.redTeamName}" />
+            <label class="form-label" style="margin-top:6px;">نقاط الأحمر</label>
+            <input type="number" class="form-input" id="editRedScore" value="${scores.red}" min="0" step="50" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">🔵 اسم الفريق الأزرق</label>
+            <input type="text" class="form-input" id="editBlueName" value="${settings.blueTeamName}" />
+            <label class="form-label" style="margin-top:6px;">نقاط الأزرق</label>
+            <input type="number" class="form-input" id="editBlueScore" value="${scores.blue}" min="0" step="50" />
+          </div>
+        </div>
+        <div class="info-box">
+          ملاحظة: تصفير نقاط الجلسة الحالية يعيد عدّاد الفريقين إلى 0 فقط، ولا يمس سجل الألعاب الملعوبة المحفوظ لكل إيميل.
+        </div>
+      `,
+      footerHTML: `
+        <button type="button" class="nb-btn nb-btn-red nb-btn-sm" id="resetScoresOnlyBtn">تصفير نقاط الجلسة</button>
+        <button type="button" class="nb-btn nb-btn-gold" id="saveTeamsBtn">حفظ التعديلات ✓</button>
+      `,
+      onMount(dialog) {
+        dialog.querySelector('#resetScoresOnlyBtn')?.addEventListener('click', () => {
+          dialog.querySelector('#editRedScore').value = 0;
+          dialog.querySelector('#editBlueScore').value = 0;
+          window.SoundFX.click();
+        });
+        dialog.querySelector('#saveTeamsBtn')?.addEventListener('click', () => {
+          window.StorageService.saveSettings({
+            redTeamName: dialog.querySelector('#editRedName').value.trim() || 'الفريق الأحمر',
+            blueTeamName: dialog.querySelector('#editBlueName').value.trim() || 'الفريق الأزرق'
+          });
+          window.StorageService.saveScores({
+            red: Number(dialog.querySelector('#editRedScore').value) || 0,
+            blue: Number(dialog.querySelector('#editBlueScore').value) || 0
+          });
+          window.SoundFX.reveal();
+          close();
+          window.App.refreshScoreboard();
+          window.App.toast('✅ تم تحديث أسماء ونقاط الفريقين');
+        });
+      }
+    });
+  }
+
+  // ==================== 3. GAME SETTINGS MODAL ====================
+  function openSettingsModal() {
+    const s = window.StorageService.getSettings();
+
+    open({
+      title: '⚙️ إعدادات اللعبة',
+      bodyHTML: `
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">🔴 اسم الفريق الأحمر</label>
+            <input type="text" class="form-input" id="setRedName" value="${s.redTeamName}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">🔵 اسم الفريق الأزرق</label>
+            <input type="text" class="form-input" id="setBlueName" value="${s.blueTeamName}" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">⏱️ مؤقت جولة توب 10 (بالثواني)</label>
+            <select class="form-select" id="setTop10Time">
+              ${[30, 45, 60, 90, 120].map((v) => `<option value="${v}" ${s.top10TimerSec === v ? 'selected' : ''}>${v} ثانية</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">⏱️ مؤقت سؤال س ج (بالثواني)</label>
+            <select class="form-select" id="setSjTime">
+              ${[30, 45, 60, 90].map((v) => `<option value="${v}" ${s.seenJeemTimerSec === v ? 'selected' : ''}>${v} ثانية</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">⏱️ مؤقت التمثيل في ولا كلمة</label>
+            <select class="form-select" id="setChTime">
+              ${[45, 60, 90, 120].map((v) => `<option value="${v}" ${s.charadesTimerSec === v ? 'selected' : ''}>${v} ثانية</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">🏆 نظام النقاط في توب 10</label>
+            <select class="form-select" id="setTop10Pts">
+              <option value="fixed" ${s.top10PointsMode === 'fixed' ? 'selected' : ''}>ثابت (100 نقطة لكل خانة)</option>
+              <option value="ranked" ${s.top10PointsMode === 'ranked' ? 'selected' : ''}>تصاعدي حسب الترتيب (#1=20 إلى #10=200)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📱 رابط الشبكة المحلية لباركود ولا كلمة (اختياري)</label>
+          <input type="text" class="form-input" style="direction:ltr;text-align:left;" id="setQrBase" value="${s.qrBaseUrl || ''}" placeholder="مثال: http://192.168.1.10:8000" />
+        </div>
+
+        <label style="display:flex;align-items:center;gap:10px;font-weight:900;cursor:pointer;">
+          <input type="checkbox" id="setSound" ${s.soundEnabled ? 'checked' : ''} style="width:20px;height:20px;" />
+          <span>🔊 تفعيل المؤثرات الصوتية</span>
+        </label>
+      `,
+      footerHTML: `
+        <button type="button" class="nb-btn nb-btn-cream" id="cancelSetBtn">إلغاء</button>
+        <button type="button" class="nb-btn nb-btn-gold" id="saveSetBtn">حفظ الإعدادات ✓</button>
+      `,
+      onMount(dialog) {
+        dialog.querySelector('#cancelSetBtn')?.addEventListener('click', close);
+        dialog.querySelector('#saveSetBtn')?.addEventListener('click', () => {
+          window.StorageService.saveSettings({
+            redTeamName: dialog.querySelector('#setRedName').value.trim() || 'الفريق الأحمر',
+            blueTeamName: dialog.querySelector('#setBlueName').value.trim() || 'الفريق الأزرق',
+            top10TimerSec: Number(dialog.querySelector('#setTop10Time').value) || 60,
+            seenJeemTimerSec: Number(dialog.querySelector('#setSjTime').value) || 45,
+            charadesTimerSec: Number(dialog.querySelector('#setChTime').value) || 60,
+            top10PointsMode: dialog.querySelector('#setTop10Pts').value,
+            qrBaseUrl: dialog.querySelector('#setQrBase').value.trim(),
+            soundEnabled: dialog.querySelector('#setSound').checked
+          });
+          window.SoundFX.reveal();
+          close();
+          window.App.refreshScoreboard();
+          window.App.toast('⚙️ تم حفظ إعدادات اللعبة بنجاح');
+        });
+      }
+    });
+  }
+
+  // ==================== 4. STATISTICS MODAL ====================
+  function openStatsModal() {
+    const email = window.StorageService.getCurrentEmail();
+    const rec = window.StorageService.getPlayedRecord(email);
+    const cats = window.DataLoader.getAllCategories();
+
+    const countMode = (m) => Object.values(rec[m] || {}).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+    const t10Count = countMode('top10');
+    const sjCount = countMode('seen_jeem');
+    const chCount = countMode('charades');
+
+    const rowsHTML = cats
+      .map((cat) => {
+        const c1 = window.StorageService.getPlayedCount('top10', cat.id, email);
+        const c2 = window.StorageService.getPlayedCount('seen_jeem', cat.id, email);
+        const c3 = window.StorageService.getPlayedCount('charades', cat.id, email);
+        const total = cat.totalGames || 20;
+        return `
+          <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px;align-items:center;padding:7px 10px;background:#FFFDF7;border:2px solid #11372F;border-radius:9px;font-weight:800;font-size:0.84rem;">
+            <span>${cat.name}</span>
+            <span style="text-align:center;">🏆 ${c1}/${total}</span>
+            <span style="text-align:center;">💬 ${c2}/${total}</span>
+            <span style="text-align:center;">🤫 ${c3}/${total}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    const recentHTML = rec.stats.history.length
+      ? rec.stats.history
+          .slice(0, 6)
+          .map((h) => {
+            const modeName = window.GAME_MODES[h.mode]?.name || h.mode;
+            const wBadge = h.winner === 'blue' ? '🔵 فوز الأزرق' : h.winner === 'red' ? '🔴 فوز الأحمر' : '🤝 تعادل';
+            return `<div style="display:flex;justify-content:space-between;padding:6px 10px;background:#FFFDF7;border:2px solid #11372F;border-radius:8px;font-size:0.82rem;font-weight:800;">
+              <span>[${modeName}] ${h.categoryName} — ${h.gameTitle}</span>
+              <span>${wBadge}</span>
+            </div>`;
+          })
+          .join('')
+      : `<div style="text-align:center;color:#5D756F;font-weight:800;padding:10px;">لم تُسجّل مباريات مكتملة بعد لهذا الحساب.</div>`;
+
+    open({
+      title: `📊 الإحصائيات الدائمة — ${email}`,
+      wide: true,
+      bodyHTML: `
+        <div class="stats-summary-grid">
+          <div class="stat-kpi">
+            <div class="stat-kpi-val">${t10Count}</div>
+            <div class="stat-kpi-lbl">🏆 توب 10</div>
+          </div>
+          <div class="stat-kpi">
+            <div class="stat-kpi-val">${sjCount}</div>
+            <div class="stat-kpi-lbl">💬 س ج</div>
+          </div>
+          <div class="stat-kpi">
+            <div class="stat-kpi-val">${chCount}</div>
+            <div class="stat-kpi-lbl">🤫 ولا كلمة</div>
+          </div>
+          <div class="stat-kpi" style="background:#FFF7DE;">
+            <div class="stat-kpi-val">${rec.stats.redWins} : ${rec.stats.blueWins}</div>
+            <div class="stat-kpi-lbl">🔴 انتصارات 🔵</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">تقدم الفئات (لُعبت من 20 — بدون تصفير):</div>
+          <div style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;">${rowsHTML}</div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label">آخر الجولات المسجلة:</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">${recentHTML}</div>
+        </div>
+      `,
+      footerHTML: `
+        <button type="button" class="nb-btn nb-btn-teal nb-btn-sm" id="exportStatsBtn">⬇️ تصدير سجل الحساب JSON</button>
+        <button type="button" class="nb-btn nb-btn-gold" id="closeStatsBtn">إغلاق</button>
+      `,
+      onMount(dialog) {
+        dialog.querySelector('#closeStatsBtn')?.addEventListener('click', close);
+        dialog.querySelector('#exportStatsBtn')?.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(rec, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `played_games_${email.replace(/[^a-z0-9]/gi, '_')}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          window.App.toast('📥 تم تصدير سجل الإحصائيات');
+        });
+      }
+    });
+  }
+
+  // ==================== 5. HOW TO PLAY MODAL ====================
+  function openHowToPlayModal() {
+    open({
+      title: '❓ كيف نلعب؟ — دليل الأوضاع الثلاثة',
+      wide: true,
+      bodyHTML: `
+        <div class="info-box" style="background:#FFF3CC;">
+          <strong>🏆 1. وضع توب 10 (الوضع الأساسي):</strong><br>
+          • اختر أي فئة ليظهر سؤال قائمة من 10 إجابات مخفية (من 1 إلى 10).<br>
+          • يتناوب الفريقان الأزرق والأحمر في ذكر الإجابات الصحيحة قبل انتهاء المؤقت.<br>
+          • عند ذكر إجابة صحيحة يضغط المقدم على الخانة لتنكشف بالاسم والرقم/الإحصائية وتُحتسب النقاط فوراً.<br>
+          • يمكنك استخدام زر «إجابة خاطئة» لتحويل الدور، أو «كشف الكل» في نهاية الجولة.
+        </div>
+
+        <div class="info-box" style="background:#E4F6EF;">
+          <strong>💬 2. وضع س ج — أسئلة وأجوبة (200 / 400 / 600):</strong><br>
+          • العب فئة واحدة مباشرة أو اضغط «دمج فئات متعددة» لبناء لوحة من 2 إلى 6 فئات.<br>
+          • لكل فريق 3 وسائل مساعدة (مرة واحدة): <strong>×2 دبل النقاط</strong>، <strong>📞 اتصال بصديق (+30ث)</strong>، و<strong>🕳️ الحفرة</strong> (تخصم نصف قيمة السؤال من الخصم عند الإجابة الصحيحة).
+        </div>
+
+        <div class="info-box" style="background:#E8F1FF;">
+          <strong>🤫 3. وضع ولا كلمة (التمثيل الصامت بالباركود QR):</strong><br>
+          • يظهر باركود محلي فوري على الشاشة الرئيسية لكل بطاقة.<br>
+          • يمسح الممثل الباركود بجواله لتفتح صفحة <code>reveal.html</code> السرية وتعرض الكلمة له وحده!<br>
+          • يشغّل المقدم المؤقت ويبدأ التمثيل بدون أي كلام حتى يخمّن فريقه الإجابة.
+        </div>
+      `,
+      footerHTML: `<button type="button" class="nb-btn nb-btn-gold" id="closeHelpBtn">فهمت، لنبدأ اللعب! 🎮</button>`,
+      onMount(dialog) {
+        dialog.querySelector('#closeHelpBtn')?.addEventListener('click', close);
+      }
+    });
+  }
+
+  // ==================== 6. ADD CUSTOM CATEGORY MODAL ====================
+  function openAddCustomCategoryModal() {
+    open({
+      title: '➕ إضافة فئة مخصصة جديدة',
+      wide: true,
+      bodyHTML: `
+        <form id="customCatForm" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">اسم الفئة</label>
+              <input type="text" class="form-input" id="custName" required placeholder="مثال: مسلسلات عربية" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">أيقونة (إيموجي) ولون الخلفية</label>
+              <div style="display:flex;gap:8px;">
+                <input type="text" class="form-input" id="custEmoji" value="🎬" style="width:70px;text-align:center;font-size:1.3rem;" maxlength="4" />
+                <input type="color" class="form-input" id="custColor" value="#F5B731" style="width:70px;padding:4px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">🏆 عنوان لعبة «توب 10» الأولى في هذه الفئة</label>
+            <input type="text" class="form-input" id="custTop10Title" required placeholder="مثال: أشهر 10 مسلسلات خليجية" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">أدخل 10 إجابات (سطر لكل إجابة — يمكنك إضافة الإحصائية بعد علامة | مثل: الاسم | 2020)</label>
+            <textarea class="form-textarea" id="custTop10Items" rows="6" required placeholder="1. الإجابة الأولى | إحصائية&#10;2. الإجابة الثانية | إحصائية&#10;..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">🤫 كلمات «ولا كلمة» (اختياري — 6 سطور)</label>
+            <textarea class="form-textarea" id="custCharades" rows="3" placeholder="كلمة 1&#10;كلمة 2&#10;..."></textarea>
+          </div>
+        </form>
+      `,
+      footerHTML: `
+        <button type="button" class="nb-btn nb-btn-cream" id="cancelCustBtn">إلغاء</button>
+        <button type="button" class="nb-btn nb-btn-gold" id="saveCustBtn">إضافة الفئة للمنصة ✓</button>
+      `,
+      onMount(dialog) {
+        dialog.querySelector('#cancelCustBtn')?.addEventListener('click', close);
+        dialog.querySelector('#saveCustBtn')?.addEventListener('click', () => {
+          const name = dialog.querySelector('#custName').value.trim();
+          const emoji = dialog.querySelector('#custEmoji').value.trim() || '⭐';
+          const color = dialog.querySelector('#custColor').value || '#F5B731';
+          const t10Title = dialog.querySelector('#custTop10Title').value.trim();
+          const lines = dialog
+            .querySelector('#custTop10Items')
+            .value.split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean);
+
+          if (!name || !t10Title || lines.length < 3) {
+            window.App.toast('⚠️ يرجى كتابة اسم الفئة وعنوان توب 10 و3 إجابات على الأقل');
+            return;
+          }
+
+          const items = [];
+          for (let i = 0; i < 10; i++) {
+            const raw = lines[i] || `إجابة رقم ${i + 1}`;
+            const [ans, stat] = raw.split('|').map((s) => s.trim());
+            items.push({
+              rank: i + 1,
+              answer: ans.replace(/^\d+[\.\-\)]\s*/, ''),
+              stat: stat || `#${i + 1}`
+            });
+          }
+
+          const charLines = dialog
+            .querySelector('#custCharades')
+            .value.split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean);
+          const chCards = (charLines.length ? charLines : items.slice(0, 6).map((x) => x.answer)).slice(0, 6).map((w, idx) => ({
+            id: `c-${idx + 1}`,
+            word: w,
+            hint: name,
+            difficulty: idx >= 4 ? 'صعب' : 'متوسط'
+          }));
+
+          const sjQuestions = [200, 200, 400, 400, 600, 600].map((pts, idx) => ({
+            id: `q-${idx + 1}`,
+            points: pts,
+            question: `في قائمة «${t10Title}»، ما هي الإجابة صاحبة المركز رقم ${idx + 1}؟`,
+            answer: items[idx]?.answer || '-',
+            hint: items[idx]?.stat || ''
+          }));
+
+          const id = 'custom-' + Date.now();
+          window.StorageService.addCustomCategory({
+            id,
+            name,
+            custom: true,
+            emoji,
+            color,
+            totalGames: 1,
+            keywords: [name],
+            games: {
+              top10: [{ id: `${id}-t10-1`, title: t10Title, subtitle: 'فئة مخصصة', items }],
+              seen_jeem: [{ id: `${id}-sj-1`, title: `تحدي ${name}`, questions: sjQuestions }],
+              charades: [{ id: `${id}-ch-1`, title: `تمثيل ${name}`, cards: chCards }]
+            }
+          });
+
+          window.DataLoader.invalidateCache();
+          window.SoundFX.win();
+          close();
+          window.App.refreshAll();
+          window.App.toast(`✨ تمت إضافة فئة «${name}» بنجاح!`);
+        });
+      }
+    });
+  }
+
+  return {
+    open,
+    close,
+    openAccountModal,
+    openTeamEditorModal,
+    openSettingsModal,
+    openStatsModal,
+    openHowToPlayModal,
+    openAddCustomCategoryModal
+  };
+})();

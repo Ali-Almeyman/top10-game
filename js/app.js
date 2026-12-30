@@ -1,0 +1,952 @@
+/**
+ * app.js
+ * Complete 4-Screen Platform Controller:
+ *  Screen 1 (`homeView`): 3 Official PNG Mode Cards (NO team scorecards)
+ *  Screen 2 (`lobbyView`): 8 Collapsible Sections + 6-Category Toggle Picker + Preserved Random-Pick Animation (NO team scorecards)
+ *  Screen 3 (`setupView`): Match Title, Team Names, Lifelines, Round Timer, 6-Category Summary (NO team scorecards)
+ *  Screen 4 (`gameView`): Active 6-Category Match — Team Scorecards appear ONLY HERE!
+ */
+window.App = (function () {
+  const MAX_SELECTION = 6;
+  let activeMode = 'top10';
+  let searchQuery = '';
+  let isPickingRandom = false;
+  let selectedCategoryIds = []; // ordered array of up to 6 category IDs
+  const collapsedSections = new Set(); // section IDs currently collapsed
+
+  // Draft setup config persisted across Screen 2 <-> Screen 3 edits
+  let setupDraft = {
+    matchTitle: 'تحدي الاستراحة',
+    roundTimerSec: 60,
+    enabledLifelines: {
+      double: true,
+      pit: true,
+      call: true,
+      two_answers: true
+    }
+  };
+
+  function toast(message) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  function renderCatIconHTML(cat, size = 'card') {
+    if (cat.icon) {
+      const cls = size === 'card' ? 'card-icon' : '';
+      return `<img class="${cls}" src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" loading="lazy" />`;
+    }
+    if (size === 'card') {
+      return `<div class="category-emoji-medallion" style="background:${cat.color || '#F5B731'};">${cat.emoji || '⭐'}</div>`;
+    }
+    if (size === 'dock') {
+      return `<span style="font-size:1.15rem;flex-shrink:0;">${cat.emoji || '⭐'}</span>`;
+    }
+    return `<div style="width:46px;height:46px;border-radius:11px;border:2.5px solid #11372F;background:${cat.color || '#F5B731'};display:flex;align-items:center;justify-content:center;font-size:1.5rem;">${cat.emoji || '⭐'}</div>`;
+  }
+
+  function refreshAccountHeader() {
+    const email = window.StorageService.getCurrentEmail();
+    const label = document.getElementById('accountLabel');
+    const btn = document.getElementById('accountBtn');
+    if (label) label.textContent = window.StorageService.getDisplayEmail(email);
+    if (btn) btn.title = `الحساب النشط: ${email} — اضغط للتبديل`;
+  }
+
+  function refreshScoreboard() {
+    const settings = window.StorageService.getSettings();
+    const scores = window.StorageService.getScores();
+    const redName = document.getElementById('redTeamName');
+    const blueName = document.getElementById('blueTeamName');
+    const redScore = document.getElementById('redTeamScore');
+    const blueScore = document.getElementById('blueTeamScore');
+
+    if (redName) redName.textContent = `${settings.redTeamName}:`;
+    if (blueName) blueName.textContent = `${settings.blueTeamName}:`;
+    if (redScore) redScore.textContent = scores.red;
+    if (blueScore) blueScore.textContent = scores.blue;
+  }
+
+  function setHeaderActiveTurn(team) {
+    const redCard = document.getElementById('redTeamCard');
+    const blueCard = document.getElementById('blueTeamCard');
+    const redBadge = document.getElementById('redTurnBadge');
+    const blueBadge = document.getElementById('blueTurnBadge');
+    if (!redCard || !blueCard) return;
+
+    redCard.classList.toggle('active-turn', team === 'red');
+    blueCard.classList.toggle('active-turn', team === 'blue');
+    if (redBadge) redBadge.hidden = team !== 'red';
+    if (blueBadge) blueBadge.hidden = team !== 'blue';
+  }
+
+  function updateVersionFooter() {
+    const cats = window.DataLoader.getAllCategories();
+    const totalPerMode = cats.reduce((sum, c) => sum + (c.totalGames || 20), 0);
+    const pill = document.getElementById('versionPill');
+    if (pill) {
+      pill.textContent = `الإصدار 1.0 — ${cats.length} فئة (${totalPerMode} لعبة لكل وضع)`;
+    }
+  }
+
+  // ==================== SCREEN 1: HOME / LANDING ====================
+  function renderHomeModeCards() {
+    const grid = document.getElementById('modesHubGrid');
+    if (!grid) return;
+
+    const email = window.StorageService.getCurrentEmail();
+    const cats = window.DataLoader.getAllCategories();
+    const totalPerMode = cats.reduce((sum, c) => sum + (c.totalGames || 20), 0);
+    const order = ['top10', 'seen_jeem', 'charades'];
+
+    grid.innerHTML = order
+      .map((modeKey) => {
+        const m = window.GAME_MODES[modeKey];
+        const playedTotal = cats.reduce(
+          (sum, c) => sum + window.StorageService.getPlayedCount(modeKey, c.id, email),
+          0
+        );
+        const pillClass = playedTotal >= totalPerMode ? 'completed' : playedTotal > 0 ? 'has-progress' : '';
+        const isFeatured = modeKey === 'top10';
+
+        return `
+          <article class="mode-hub-card ${isFeatured ? 'featured' : ''}" data-enter-mode="${modeKey}">
+            <div class="mode-hub-artwork">
+              <span class="mode-hub-badge">${m.badge}</span>
+              <img class="mode-hub-img" src="${m.image}" alt="${m.name}" style="object-fit: contain" />
+            </div>
+            <div class="mode-hub-body">
+              <h2 class="mode-hub-title">${m.name}</h2>
+              <p class="mode-hub-desc">${m.description}</p>
+              <div class="mode-hub-stats">
+                <span class="played-pill">🎮 ${cats.length} فئة جاهزة</span>
+                <span class="played-pill ${pillClass}">لُعبت ${playedTotal}</span>
+              </div>
+            </div>
+            <button type="button" class="mode-hub-cta" data-enter-mode-btn="${modeKey}">
+              <span>ابدأ وضع ${m.name}</span>
+              <span class="play-tri" aria-hidden="true">▶</span>
+            </button>
+          </article>
+        `;
+      })
+      .join('');
+
+    grid.querySelectorAll('[data-enter-mode]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const mode = card.getAttribute('data-enter-mode');
+        window.SoundFX.click();
+        showLobbyView(mode);
+      });
+    });
+  }
+
+  // ==================== SCREEN 2: COLLAPSIBLE 8-SECTION 6-CATEGORY PICKER ====================
+  function getOrganizedSections() {
+    const sections = window.CATEGORY_SECTIONS.map((sec) => ({
+      ...sec,
+      categories: sec.categories.slice()
+    }));
+    const customCats = window.StorageService.getCustomCategories();
+    if (customCats.length) {
+      sections.unshift({
+        id: 'custom',
+        title: 'فئاتك المخصصة',
+        emoji: '⭐',
+        defaultOpen: true,
+        categories: customCats
+      });
+    }
+    return sections;
+  }
+
+  function categoryMatchesSearch(cat, q) {
+    if (!q) return true;
+    if (cat.name.toLowerCase().includes(q)) return true;
+    if (Array.isArray(cat.keywords) && cat.keywords.some((kw) => kw.toLowerCase().includes(q))) return true;
+    return false;
+  }
+
+  function toggleCategorySelection(catId) {
+    const existingIdx = selectedCategoryIds.indexOf(catId);
+    if (existingIdx !== -1) {
+      selectedCategoryIds.splice(existingIdx, 1);
+      window.SoundFX.click();
+    } else {
+      if (selectedCategoryIds.length >= MAX_SELECTION) {
+        window.SoundFX.wrong();
+        toast('⚠️ تم اختيار 6 فئات بالفعل — أزل فئة أو اضغط «اذهب إلى إعداد اللعبة»');
+        return;
+      }
+      selectedCategoryIds.push(catId);
+      window.SoundFX.reveal();
+      if (selectedCategoryIds.length === MAX_SELECTION) {
+        toast('🎉 اكتمل اختيار 6 فئات (6/6)! اضغط «اذهب إلى إعداد اللعبة» بالأسفل');
+      }
+    }
+    updateSelectionVisualsOnly();
+  }
+
+  function renderSectionJumpBar(sections) {
+    const bar = document.getElementById('sectionJumpBar');
+    if (!bar) return;
+
+    bar.innerHTML = sections
+      .map((sec) => {
+        const selCount = sec.categories.filter((c) => selectedCategoryIds.includes(c.id)).length;
+        return `
+          <button type="button" class="section-jump-pill ${selCount > 0 ? 'has-sel' : ''}" data-jump-sec="${sec.id}">
+            <span>${sec.emoji}</span>
+            <span>${sec.title}</span>
+            ${selCount > 0 ? `<span style="background:#11372F;color:#F5B731;border-radius:999px;padding:0 6px;font-size:0.74rem;">${selCount}</span>` : ''}
+          </button>
+        `;
+      })
+      .join('');
+
+    bar.querySelectorAll('[data-jump-sec]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const secId = btn.getAttribute('data-jump-sec');
+        collapsedSections.delete(secId);
+        renderSections();
+        const el = document.getElementById(`sec-${secId}`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.SoundFX.click();
+      });
+    });
+  }
+
+  function renderSelectionDock() {
+    const countBadge = document.getElementById('dockCountBadge');
+    const slotsEl = document.getElementById('dockSlots');
+    const proceedBtn = document.getElementById('goToSetupBtn');
+    const n = selectedCategoryIds.length;
+
+    if (countBadge) {
+      countBadge.textContent = `${n} / ${MAX_SELECTION}`;
+      countBadge.classList.toggle('ready', n === MAX_SELECTION);
+    }
+
+    if (slotsEl) {
+      let html = '';
+      for (let i = 0; i < MAX_SELECTION; i++) {
+        const teamCls = i < 3 ? 'team1-slot' : 'team2-slot';
+        const teamHint = i < 3 ? `فريق 1 — ${i + 1}` : `فريق 2 — ${i - 2}`;
+        const catId = selectedCategoryIds[i];
+        const cat = catId ? window.DataLoader.getCategoryById(catId) : null;
+
+        if (cat) {
+          html += `
+            <div class="dock-slot filled ${teamCls}">
+              <div class="dock-slot-info" title="${cat.name}">
+                ${renderCatIconHTML(cat, 'dock')}
+                <span class="dock-slot-name">${cat.name}</span>
+              </div>
+              <button type="button" class="dock-slot-remove" data-remove-cat="${cat.id}" aria-label="إزالة ${cat.name}">×</button>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="dock-slot ${teamCls}">
+              <span>${teamHint}</span>
+            </div>
+          `;
+        }
+      }
+      slotsEl.innerHTML = html;
+
+      slotsEl.querySelectorAll('[data-remove-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleCategorySelection(btn.getAttribute('data-remove-cat'));
+        });
+      });
+    }
+
+    if (proceedBtn) {
+      const ready = n === MAX_SELECTION;
+      proceedBtn.disabled = !ready;
+      proceedBtn.textContent = ready
+        ? 'تم اختيار جميع الفئات (6/6) — اذهب إلى إعداد اللعبة ◀'
+        : `اختر ${MAX_SELECTION - n} فئات متبقية للمتابعة إلى إعداد اللعبة (${n}/${MAX_SELECTION})`;
+    }
+  }
+
+  function renderSections() {
+    const container = document.getElementById('sectionsContainer');
+    const emptyState = document.getElementById('emptySearchState');
+    const toggleAllBtn = document.getElementById('toggleAllSectionsBtn');
+    if (!container) return;
+
+    const allSections = getOrganizedSections();
+    const q = searchQuery.trim().toLowerCase();
+    const email = window.StorageService.getCurrentEmail();
+
+    const visibleSections = allSections
+      .map((sec) => ({
+        ...sec,
+        categories: sec.categories.filter((cat) => categoryMatchesSearch(cat, q))
+      }))
+      .filter((sec) => sec.categories.length > 0);
+
+    renderSectionJumpBar(allSections);
+
+    if (!visibleSections.length) {
+      container.innerHTML = '';
+      if (emptyState) emptyState.hidden = false;
+      renderSelectionDock();
+      return;
+    }
+    if (emptyState) emptyState.hidden = true;
+
+    const allCollapsed = visibleSections.every((s) => collapsedSections.has(s.id));
+    if (toggleAllBtn) {
+      toggleAllBtn.textContent = allCollapsed ? '📂 فتح كل الأقسام' : '📁 طي كل الأقسام';
+    }
+
+    container.innerHTML = visibleSections
+      .map((sec) => {
+        // Auto-expand when user is actively searching
+        const isCollapsed = !q && collapsedSections.has(sec.id);
+        const selectedInSec = sec.categories.filter((c) => selectedCategoryIds.includes(c.id)).length;
+
+        const cardsHTML = sec.categories
+          .map((cat) => {
+            const total = cat.totalGames || 20;
+            const played = window.StorageService.getPlayedCount(activeMode, cat.id, email);
+            const pillClass = played >= total ? 'completed' : played > 0 ? 'has-progress' : '';
+            const selIdx = selectedCategoryIds.indexOf(cat.id);
+            const isSelected = selIdx !== -1;
+
+            const deleteBtn = cat.custom
+              ? `<button type="button" class="custom-delete-btn" data-del-cat="${cat.id}" title="حذف الفئة المخصصة">✕</button>`
+              : '';
+
+            return `
+              <article class="category-card ${isSelected ? 'is-selected' : ''}" data-cat-id="${cat.id}">
+                ${isSelected ? `<span class="selected-check-badge">✓ #${selIdx + 1}</span>` : deleteBtn}
+                <div class="card-body">
+                  <div class="card-info">
+                    <h3 class="card-title">${cat.name}</h3>
+                    <div class="card-meta">
+                      <span aria-hidden="true">🎮</span>
+                      <span>${total} لعبة متوفرة</span>
+                    </div>
+                    <span class="played-pill ${pillClass}">لُعبت ${played}/${total}</span>
+                  </div>
+                  <div class="card-icon-wrap">
+                    ${renderCatIconHTML(cat, 'card')}
+                  </div>
+                </div>
+                <div class="card-play-btn">
+                  <span>${isSelected ? '✓ تم الاختيار' : 'اختر الفئة +'}</span>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="cat-section ${isCollapsed ? 'collapsed' : ''}" id="sec-${sec.id}">
+            <button type="button" class="cat-section-header" data-toggle-sec="${sec.id}">
+              <span class="cat-section-title-group">
+                <span style="font-size:1.35rem;">${sec.emoji}</span>
+                <span>${sec.title}</span>
+              </span>
+              <span class="cat-section-badges">
+                ${selectedInSec > 0 ? `<span class="played-pill" style="background:#F5B731;border:2px solid #11372F;">✓ مختار ${selectedInSec}</span>` : ''}
+                <span class="played-pill">${sec.categories.length} فئات</span>
+                <span style="font-size:1rem;font-weight:900;">${isCollapsed ? '◂' : '▾'}</span>
+              </span>
+            </button>
+            <div class="cat-section-grid">${cardsHTML}</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    // Bind collapse/expand section headers
+    container.querySelectorAll('[data-toggle-sec]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const secId = btn.getAttribute('data-toggle-sec');
+        if (collapsedSections.has(secId)) collapsedSections.delete(secId);
+        else collapsedSections.add(secId);
+        window.SoundFX.click();
+        renderSections();
+      });
+    });
+
+    // Bind card toggle selection (NO instant game launch!)
+    container.querySelectorAll('.category-card[data-cat-id]').forEach((card) => {
+      card.addEventListener('click', () => {
+        if (isPickingRandom) return;
+        const catId = card.getAttribute('data-cat-id');
+        toggleCategorySelection(catId);
+      });
+    });
+
+    // Bind custom delete
+    container.querySelectorAll('[data-del-cat]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const catId = btn.getAttribute('data-del-cat');
+        selectedCategoryIds = selectedCategoryIds.filter((id) => id !== catId);
+        window.StorageService.removeCustomCategory(catId);
+        window.DataLoader.invalidateCache();
+        refreshAll();
+        toast('🗑️ تم حذف الفئة المخصصة');
+      });
+    });
+
+    renderSelectionDock();
+  }
+
+  // Fast DOM sync on selection toggle without losing scroll position or breaking random animation
+  function updateSelectionVisualsOnly() {
+    document.querySelectorAll('.category-card[data-cat-id]').forEach((card) => {
+      const id = card.getAttribute('data-cat-id');
+      const selIdx = selectedCategoryIds.indexOf(id);
+      const isSel = selIdx !== -1;
+      card.classList.toggle('is-selected', isSel);
+
+      let badge = card.querySelector('.selected-check-badge');
+      if (isSel) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'selected-check-badge';
+          card.prepend(badge);
+        }
+        badge.textContent = `✓ #${selIdx + 1}`;
+      } else if (badge) {
+        badge.remove();
+      }
+
+      const btnSpan = card.querySelector('.card-play-btn span');
+      if (btnSpan) btnSpan.textContent = isSel ? '✓ تم الاختيار' : 'اختر الفئة +';
+    });
+
+    // Update section selected counts & jump pills & sticky dock
+    const sections = getOrganizedSections();
+    renderSectionJumpBar(sections);
+    sections.forEach((sec) => {
+      const secEl = document.getElementById(`sec-${sec.id}`);
+      if (!secEl) return;
+      const selCount = sec.categories.filter((c) => selectedCategoryIds.includes(c.id)).length;
+      const badgesWrap = secEl.querySelector('.cat-section-badges');
+      if (badgesWrap) {
+        const isCol = secEl.classList.contains('collapsed');
+        const visibleCards = secEl.querySelectorAll('.category-card').length;
+        badgesWrap.innerHTML = `
+          ${selCount > 0 ? `<span class="played-pill" style="background:#F5B731;border:2px solid #11372F;">✓ مختار ${selCount}</span>` : ''}
+          <span class="played-pill">${visibleCards} فئات</span>
+          <span style="font-size:1rem;font-weight:900;">${isCol ? '◂' : '▾'}</span>
+        `;
+      }
+    });
+    renderSelectionDock();
+  }
+
+  /**
+   * PRESERVED RANDOM PICK SLOT-MACHINE ANIMATION:
+   * Keeps the exact `.random-highlight` 90ms highlight ticks & SoundFX.tick()/reveal(),
+   * now filling all remaining empty slots up to 6 categories (or re-rolling all 6 if already 6/6)!
+   */
+  function pickRandomCategories() {
+    if (isPickingRandom) return;
+
+    // Ensure all sections are open so every candidate card visibly participates in the animation
+    if (collapsedSections.size > 0) {
+      collapsedSections.clear();
+      renderSections();
+    }
+
+    // If 6/6 already full, clear to re-roll a fresh random set of 6
+    if (selectedCategoryIds.length >= MAX_SELECTION) {
+      selectedCategoryIds = [];
+      updateSelectionVisualsOnly();
+    }
+
+    const allVisibleCards = Array.from(document.querySelectorAll('#sectionsContainer .category-card[data-cat-id]'));
+    if (allVisibleCards.length < MAX_SELECTION) {
+      toast('⚠️ يرجى مسح البحث لتتوفر 6 فئات على الأقل للاختيار العشوائي');
+      return;
+    }
+
+    isPickingRandom = true;
+    window.SoundFX.click();
+
+    function animateNextSlot() {
+      if (selectedCategoryIds.length >= MAX_SELECTION) {
+        allVisibleCards.forEach((c) => c.classList.remove('random-highlight'));
+        isPickingRandom = false;
+        window.SoundFX.win();
+        toast('🎲 تم اختيار 6 فئات عشوائياً بنجاح! انتقل الآن إلى إعداد اللعبة');
+        return;
+      }
+
+      const poolCards = allVisibleCards.filter(
+        (c) => !selectedCategoryIds.includes(c.getAttribute('data-cat-id'))
+      );
+      if (!poolCards.length) {
+        isPickingRandom = false;
+        return;
+      }
+
+      let ticks = 0;
+      const totalTicks = 7; // crisp slot-machine sweep per slot
+      let lastIdx = -1;
+
+      const interval = setInterval(() => {
+        allVisibleCards.forEach((c) => c.classList.remove('random-highlight'));
+        let idx = Math.floor(Math.random() * poolCards.length);
+        if (poolCards.length > 1 && idx === lastIdx) idx = (idx + 1) % poolCards.length;
+        lastIdx = idx;
+
+        const targetCard = poolCards[idx];
+        targetCard?.classList.add('random-highlight');
+        window.SoundFX.tick();
+        ticks++;
+
+        if (ticks >= totalTicks) {
+          clearInterval(interval);
+          const chosenId = targetCard.getAttribute('data-cat-id');
+          selectedCategoryIds.push(chosenId);
+          window.SoundFX.reveal();
+          updateSelectionVisualsOnly();
+
+          setTimeout(() => {
+            targetCard?.classList.remove('random-highlight');
+            animateNextSlot();
+          }, 180);
+        }
+      }, 90);
+    }
+
+    animateNextSlot();
+  }
+
+  function setMode(mode) {
+    if (!window.GAME_MODES[mode]) return;
+    activeMode = mode;
+
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      const isMatch = tab.getAttribute('data-mode') === mode;
+      tab.classList.toggle('active', isMatch);
+      tab.setAttribute('aria-selected', String(isMatch));
+    });
+
+    const modeMeta = window.GAME_MODES[mode];
+    const subtitle = document.getElementById('brandSubtitle');
+    if (subtitle) subtitle.textContent = modeMeta.subtitle;
+
+    // Sync default timer in draft to active mode's saved preference
+    const s = window.StorageService.getSettings();
+    setupDraft.roundTimerSec =
+      mode === 'top10'
+        ? s.top10TimerSec || 60
+        : mode === 'seen_jeem'
+          ? s.seenJeemTimerSec || 45
+          : s.charadesTimerSec || 60;
+
+    renderSections();
+  }
+
+  // ==================== SCREEN 3: GAME SETUP SCREEN ====================
+  function renderSetupScreen() {
+    const root = document.getElementById('setupView');
+    if (!root) return;
+
+    const settings = window.StorageService.getSettings();
+    const modeMeta = window.GAME_MODES[activeMode];
+    const chosenCats = selectedCategoryIds
+      .map((id) => window.DataLoader.getCategoryById(id))
+      .filter(Boolean);
+
+    const summaryHTML = chosenCats
+      .map((cat, i) => {
+        const cls = i < 3 ? 't1' : 't2';
+        const teamTag = i < 3 ? 'فريق 1' : 'فريق 2';
+        return `
+          <div class="setup-cat-chip ${cls}">
+            <span style="font-size:0.7rem;font-weight:900;opacity:0.75;">${teamTag} • #${i + 1}</span>
+            ${renderCatIconHTML(cat, 'setup')}
+            <span class="setup-cat-chip-name">${cat.name}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    const lifelinesHTML = window.LIFELINE_CATALOG.map((lf) => {
+      const enabled = !!setupDraft.enabledLifelines[lf.id];
+      return `
+        <button type="button" class="lifeline-toggle-card ${enabled ? 'enabled' : ''}" data-setup-life="${lf.id}">
+          <div class="lifeline-toggle-top">
+            <span>${lf.icon} ${lf.name}</span>
+            <span>${enabled ? '✅ مفعّل' : '⛔ معطّل'}</span>
+          </div>
+          <div class="lifeline-toggle-desc">${lf.desc}</div>
+        </button>
+      `;
+    }).join('');
+
+    const timerOptions = [30, 45, 60, 90];
+    const timerHTML = timerOptions
+      .map(
+        (sec) => `
+          <button type="button" class="timer-choice-btn ${setupDraft.roundTimerSec === sec ? 'active' : ''}" data-setup-timer="${sec}">
+            ⏱️ ${sec} ثانية
+          </button>
+        `
+      )
+      .join('');
+
+    root.innerHTML = `
+      <!-- 1. Selected 6 Categories Summary -->
+      <section class="setup-card">
+        <div class="setup-card-header">
+          <div class="setup-card-title">
+            <img src="${modeMeta.image}" alt="${modeMeta.name}" style="width:42px;height:28px;object-fit:contain;" />
+            <span>إعداد مباراة «${modeMeta.name}» — الفئات الـ 6 المختارة</span>
+          </div>
+          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="setupEditCatsBtn">✏️ تعديل الفئات</button>
+        </div>
+        <div class="setup-selected-grid">${summaryHTML}</div>
+      </section>
+
+      <!-- 2. Match Name + Two Team Names -->
+      <section class="setup-card">
+        <div class="setup-card-header">
+          <div class="setup-card-title">🏷️ اسم الجلسة وأسماء الفريقين</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="setupMatchTitle">اسم اللعبة / الجلسة</label>
+          <input type="text" id="setupMatchTitle" class="form-input" value="${setupDraft.matchTitle}" placeholder="مثال: تحدي شباب الاستراحة" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="setup-team-box blue-box">
+            <label class="form-label" for="setupBlueName">🔵 اسم الفريق الأول (فئات 1 - 3)</label>
+            <input type="text" id="setupBlueName" class="form-input" value="${settings.blueTeamName}" placeholder="الفريق الأزرق" />
+          </div>
+          <div class="setup-team-box red-box">
+            <label class="form-label" for="setupRedName">🔴 اسم الفريق الثاني (فئات 4 - 6)</label>
+            <input type="text" id="setupRedName" class="form-input" value="${settings.redTeamName}" placeholder="الفريق الأحمر" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Lifelines + Round Timer -->
+      <section class="setup-card">
+        <div class="setup-card-header">
+          <div class="setup-card-title">⚡ وسائل المساعدة المتاحة لكل فريق ووقت الجولة</div>
+        </div>
+
+        <div class="lifelines-toggle-grid">${lifelinesHTML}</div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:6px;">
+          <div>
+            <div class="form-label" style="margin-bottom:6px;">⏱️ وقت الجولة / السؤال:</div>
+            <div class="timer-pills-row">${timerHTML}</div>
+          </div>
+
+          ${
+            activeMode === 'top10'
+              ? `
+                <div>
+                  <div class="form-label" style="margin-bottom:6px;">🏆 نظام النقاط في توب 10:</div>
+                  <select class="form-select" id="setupTop10Pts">
+                    <option value="fixed" ${settings.top10PointsMode === 'fixed' ? 'selected' : ''}>ثابت (100 نقطة لكل إجابة)</option>
+                    <option value="ranked" ${settings.top10PointsMode === 'ranked' ? 'selected' : ''}>تصاعدي حسب الترتيب (#1=20 حتى #10=200)</option>
+                  </select>
+                </div>
+              `
+              : ''
+          }
+        </div>
+      </section>
+
+      <!-- 4. Launch Match CTA -->
+      <button type="button" class="setup-start-btn" id="setupLaunchMatchBtn">
+        ابدأ اللعب ▶
+      </button>
+    `;
+
+    root.querySelector('#setupEditCatsBtn')?.addEventListener('click', () => {
+      setupDraft.matchTitle = root.querySelector('#setupMatchTitle')?.value.trim() || 'تحدي الاستراحة';
+      window.SoundFX.click();
+      showLobbyView(activeMode);
+    });
+
+    root.querySelectorAll('[data-setup-life]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-setup-life');
+        setupDraft.enabledLifelines[key] = !setupDraft.enabledLifelines[key];
+        setupDraft.matchTitle = root.querySelector('#setupMatchTitle')?.value.trim() || 'تحدي الاستراحة';
+        window.SoundFX.click();
+        renderSetupScreen();
+      });
+    });
+
+    root.querySelectorAll('[data-setup-timer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setupDraft.roundTimerSec = Number(btn.getAttribute('data-setup-timer')) || 60;
+        setupDraft.matchTitle = root.querySelector('#setupMatchTitle')?.value.trim() || 'تحدي الاستراحة';
+        window.SoundFX.click();
+        renderSetupScreen();
+      });
+    });
+
+    root.querySelector('#setupLaunchMatchBtn')?.addEventListener('click', () => {
+      const matchTitle = root.querySelector('#setupMatchTitle')?.value.trim() || 'تحدي الاستراحة';
+      const blueTeamName = root.querySelector('#setupBlueName')?.value.trim() || 'الفريق الأزرق';
+      const redTeamName = root.querySelector('#setupRedName')?.value.trim() || 'الفريق الأحمر';
+      const top10PtsEl = root.querySelector('#setupTop10Pts');
+
+      setupDraft.matchTitle = matchTitle;
+
+      const settingsUpdate = { blueTeamName, redTeamName };
+      if (activeMode === 'top10') {
+        settingsUpdate.top10TimerSec = setupDraft.roundTimerSec;
+        if (top10PtsEl) settingsUpdate.top10PointsMode = top10PtsEl.value;
+      } else if (activeMode === 'seen_jeem') {
+        settingsUpdate.seenJeemTimerSec = setupDraft.roundTimerSec;
+      } else {
+        settingsUpdate.charadesTimerSec = setupDraft.roundTimerSec;
+      }
+
+      window.StorageService.saveSettings(settingsUpdate);
+      // Fresh match starts cleanly at 0 - 0 (permanent played_games_${email} is NEVER touched!)
+      window.StorageService.saveScores({ blue: 0, red: 0 });
+      refreshScoreboard();
+      window.SoundFX.win();
+
+      const matchConfig = {
+        mode: activeMode,
+        matchTitle,
+        categoryIds: selectedCategoryIds.slice(0, MAX_SELECTION),
+        blueTeamName,
+        redTeamName,
+        roundTimerSec: setupDraft.roundTimerSec,
+        enabledLifelines: { ...setupDraft.enabledLifelines }
+      };
+
+      launchConfiguredMatch(matchConfig);
+    });
+  }
+
+  function launchConfiguredMatch(matchConfig) {
+    if (matchConfig.mode === 'top10') {
+      window.Top10Mode.startMatch(matchConfig);
+    } else if (matchConfig.mode === 'seen_jeem') {
+      window.SeenJeemMode.startMatch(matchConfig);
+    } else if (matchConfig.mode === 'charades') {
+      window.CharadesMode.startMatch(matchConfig);
+    }
+  }
+
+  // ==================== 4-SCREEN NAVIGATION (TEAMS VISIBLE ONLY ON SCREEN 4!) ====================
+  function hideAllMainViews() {
+    ['homeView', 'lobbyView', 'setupView', 'gameView'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+    const teams = document.getElementById('headerTeams');
+    const backHome = document.getElementById('backToHomeBtn');
+    const backCats = document.getElementById('backToCategoriesBtn');
+    if (teams) teams.hidden = true;
+    if (backHome) backHome.hidden = true;
+    if (backCats) backCats.hidden = true;
+  }
+
+  function showHomeView() {
+    window.Top10Mode.cleanup();
+    window.SeenJeemMode.cleanup();
+    window.CharadesMode.cleanup();
+    hideAllMainViews();
+
+    const home = document.getElementById('homeView');
+    const game = document.getElementById('gameView');
+    const subtitle = document.getElementById('brandSubtitle');
+    if (home) home.hidden = false;
+    if (game) game.innerHTML = '';
+    if (subtitle) subtitle.textContent = 'منصة ألعاب الاستراحة الجماعية — 3 أوضاع مستقلة';
+
+    setHeaderActiveTurn(null);
+    refreshAll();
+  }
+
+  function showLobbyView(optionalMode = null) {
+    window.Top10Mode.cleanup();
+    window.SeenJeemMode.cleanup();
+    window.CharadesMode.cleanup();
+    hideAllMainViews();
+
+    const lobby = document.getElementById('lobbyView');
+    const game = document.getElementById('gameView');
+    const backHome = document.getElementById('backToHomeBtn');
+    if (lobby) lobby.hidden = false;
+    if (game) game.innerHTML = '';
+    if (backHome) backHome.hidden = false;
+
+    setHeaderActiveTurn(null);
+    setMode(optionalMode || activeMode);
+    refreshAccountHeader();
+    updateVersionFooter();
+  }
+
+  function showSetupView() {
+    if (selectedCategoryIds.length !== MAX_SELECTION) {
+      toast(`⚠️ يرجى اختيار ${MAX_SELECTION} فئات أولاً`);
+      return;
+    }
+    hideAllMainViews();
+
+    const setup = document.getElementById('setupView');
+    const backCats = document.getElementById('backToCategoriesBtn');
+    const subtitle = document.getElementById('brandSubtitle');
+    if (setup) setup.hidden = false;
+    if (backCats) backCats.hidden = false;
+    if (subtitle) subtitle.textContent = `إعداد الجلسة — ${window.GAME_MODES[activeMode].name}`;
+
+    setHeaderActiveTurn(null);
+    renderSetupScreen();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showGameView() {
+    hideAllMainViews();
+
+    const game = document.getElementById('gameView');
+    const teams = document.getElementById('headerTeams');
+    if (game) game.hidden = false;
+    if (teams) teams.hidden = false; // Team scorecards visible ONLY in Screen 4 (Actual Gameplay)!
+
+    refreshScoreboard();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function refreshAll() {
+    refreshAccountHeader();
+    refreshScoreboard();
+    updateVersionFooter();
+    renderHomeModeCards();
+    if (!document.getElementById('lobbyView')?.hidden) {
+      renderSections();
+    }
+  }
+
+  function init() {
+    document.getElementById('accountBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openAccountModal();
+    });
+    document.getElementById('homeLogoBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      showHomeView();
+    });
+    document.getElementById('backToHomeBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      showHomeView();
+    });
+    document.getElementById('backToCategoriesBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      showLobbyView(activeMode);
+    });
+    document.getElementById('redTeamCard')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openTeamEditorModal();
+    });
+    document.getElementById('blueTeamCard')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openTeamEditorModal();
+    });
+
+    // Mode Tabs in Screen 2
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        window.SoundFX.click();
+        setMode(tab.getAttribute('data-mode'));
+      });
+    });
+
+    // Search & Random Picker & Collapse/Expand All & Sticky Dock Actions
+    const searchInput = document.getElementById('categorySearchInput');
+    searchInput?.addEventListener('input', (e) => {
+      searchQuery = e.target.value || '';
+      renderSections();
+    });
+    document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      renderSections();
+    });
+    document.getElementById('randomPickBtn')?.addEventListener('click', pickRandomCategories);
+
+    document.getElementById('toggleAllSectionsBtn')?.addEventListener('click', () => {
+      const allSecs = getOrganizedSections();
+      const allClosed = allSecs.every((s) => collapsedSections.has(s.id));
+      if (allClosed) collapsedSections.clear();
+      else allSecs.forEach((s) => collapsedSections.add(s.id));
+      window.SoundFX.click();
+      renderSections();
+    });
+
+    document.getElementById('dockClearBtn')?.addEventListener('click', () => {
+      if (!selectedCategoryIds.length) return;
+      selectedCategoryIds = [];
+      window.SoundFX.click();
+      updateSelectionVisualsOnly();
+      toast('🗑️ تم مسح جميع الفئات المختارة');
+    });
+
+    document.getElementById('goToSetupBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      showSetupView();
+    });
+
+    // Footer buttons
+    document.getElementById('howToPlayBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openHowToPlayModal();
+    });
+    document.getElementById('statsBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openStatsModal();
+    });
+    document.getElementById('addCustomBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openAddCustomCategoryModal();
+    });
+    document.getElementById('settingsBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openSettingsModal();
+    });
+
+    // Start directly on Screen 1 (Landing / Home)
+    showHomeView();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  return {
+    toast,
+    refreshAll,
+    refreshScoreboard,
+    setHeaderActiveTurn,
+    showHomeView,
+    showLobbyView,
+    showSetupView,
+    showGameView,
+    setMode,
+    renderCatIconHTML
+  };
+})();

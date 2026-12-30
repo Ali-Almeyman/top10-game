@@ -1,0 +1,64 @@
+{
+  "mode": "top10",
+  "categoryId": "foreign-series",
+  "targetGames": 20,
+  "games": [
+    {
+      "id": "foreign-series-t10-1",
+      "title": "أشهر 10 مسلسلات أجنبية وتقييماً لدى الجمهور العالمي",
+      "subtitle": "أعمال درامية خالدة على IMDb",
+      "items": [
+        {
+          "rank": 1,
+          "answer": "بريكنغ باد (Breaking Bad)",
+          "stat": "والتر وايت — 9.5/10"
+        },
+        {
+          "rank": 2,
+          "answer": "صراع العروش (Game of Thrones)",
+          "stat": "ويستروس والعرش الحديدي"
+        },
+        {
+          "rank": 3,
+          "answer": "بريزون بريك (Prison Break)",
+          "stat": "مايكل سكوفيلد"
+        },
+        {
+          "rank": 4,
+          "answer": "بيكي بلايندرز (Peaky Blinders)",
+          "stat": "توماس شيلبي"
+        },
+        {
+          "rank": 5,
+          "answer": "لا كاسا دي بابيل (Money Heist)",
+          "stat": "البروفيسور — القناع الأحمر"
+        },
+        {
+          "rank": 6,
+          "answer": "أشياء غريبة (Stranger Things)",
+          "stat": "هوكينز — نتفليكس"
+        },
+        {
+          "rank": 7,
+          "answer": "ذا سوبرانوز (The Sopranos)",
+          "stat": "توني سوبرانو"
+        },
+        {
+          "rank": 8,
+          "answer": "بيتر كول سول (Better Call Saul)",
+          "stat": "جيمي ماكجيل"
+        },
+        {
+          "rank": 9,
+          "answer": "ذا ووكينغ ديد (The Walking Dead)",
+          "stat": "ريك غرايمز"
+        },
+        {
+          "rank": 10,
+          "answer": "فريندز / فايكنغز / لوست / سكويد غيم",
+          "stat": "ظواهر تلفزيونية"
+        }
+      ]
+    }
+  ]
+}

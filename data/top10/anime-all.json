@@ -1,0 +1,121 @@
+{
+  "mode": "top10",
+  "categoryId": "anime-all",
+  "targetGames": 20,
+  "games": [
+    {
+      "id": "anime-all-t10-1",
+      "title": "أكثر 10 سلاسل مانغا مبيعاً في التاريخ",
+      "subtitle": "الأساس الذي بُنيت عليه أشهر الأنميات",
+      "items": [
+        {
+          "rank": 1,
+          "answer": "ون بيس (One Piece)",
+          "stat": "516+ مليون نسخة"
+        },
+        {
+          "rank": 2,
+          "answer": "غولغو 13 (Golgo 13)",
+          "stat": "300+ مليون نسخة"
+        },
+        {
+          "rank": 3,
+          "answer": "المحقق كونان",
+          "stat": "270+ مليون نسخة"
+        },
+        {
+          "rank": 4,
+          "answer": "دراغون بول",
+          "stat": "260+ مليون نسخة"
+        },
+        {
+          "rank": 5,
+          "answer": "ناروتو",
+          "stat": "250+ مليون نسخة"
+        },
+        {
+          "rank": 6,
+          "answer": "دورايمون",
+          "stat": "250+ مليون نسخة"
+        },
+        {
+          "rank": 7,
+          "answer": "سلام دانك",
+          "stat": "185+ مليون نسخة"
+        },
+        {
+          "rank": 8,
+          "answer": "قاتل الشياطين (Demon Slayer)",
+          "stat": "150+ مليون نسخة"
+        },
+        {
+          "rank": 9,
+          "answer": "هجوم العمالقة (Attack on Titan)",
+          "stat": "140+ مليون نسخة"
+        },
+        {
+          "rank": 10,
+          "answer": "بليتش (Bleach)",
+          "stat": "130+ مليون نسخة"
+        }
+      ]
+    },
+    {
+      "id": "anime-all-t10-2",
+      "title": "أشهر 10 أنميات متصدرة لتقييمات الجماهير عالمياً",
+      "subtitle": "أعمال أسطورية يعشقها متابعو الأنمي",
+      "items": [
+        {
+          "rank": 1,
+          "answer": "فريرين: ما وراء نهاية الرحلة",
+          "stat": "Frieren"
+        },
+        {
+          "rank": 2,
+          "answer": "الخيميائي المعدني: الأخوّة",
+          "stat": "FMAB"
+        },
+        {
+          "rank": 3,
+          "answer": "شتاينز غيت",
+          "stat": "Steins;Gate"
+        },
+        {
+          "rank": 4,
+          "answer": "هجوم العمالقة",
+          "stat": "Attack on Titan"
+        },
+        {
+          "rank": 5,
+          "answer": "غينتاما",
+          "stat": "Gintama"
+        },
+        {
+          "rank": 6,
+          "answer": "القناص 2011",
+          "stat": "Hunter x Hunter"
+        },
+        {
+          "rank": 7,
+          "answer": "بليتش: حرب الألف عام الدموية",
+          "stat": "Bleach TYBW"
+        },
+        {
+          "rank": 8,
+          "answer": "كود غياس",
+          "stat": "Code Geass"
+        },
+        {
+          "rank": 9,
+          "answer": "مذكرة الموت",
+          "stat": "Death Note"
+        },
+        {
+          "rank": 10,
+          "answer": "فينلاند ساغا",
+          "stat": "Vinland Saga"
+        }
+      ]
+    }
+  ]
+}

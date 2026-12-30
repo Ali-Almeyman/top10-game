@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ولا كلمة — شاشة الممثل السرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --outer-teal: #2D9481;
+      --cream: #F8F5EA;
+      --card: #FFFDF7;
+      --ink: #11372F;
+      --gold: #F5B731;
+      --red: #E05242;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      background: var(--outer-teal);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .reveal-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--cream);
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 6px 7px 0 var(--ink);
+      padding: 22px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto;
+      background: var(--ink);
+      color: var(--gold);
+      padding: 4px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+    .secret-stage {
+      background: var(--card);
+      border: 3.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 4px 5px 0 var(--ink);
+      padding: 28px 18px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .secret-stage.is-revealed {
+      background: linear-gradient(145deg, #FFF7DE 0%, #FFE28C 100%);
+    }
+    .big-emoji { font-size: 3.2rem; line-height: 1; }
+    .word-text {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 13px;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+    .hint-box {
+      background: rgba(255, 255, 255, 0.75);
+      border: 2px dashed var(--ink);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      width: 100%;
+    }
+    .btn {
+      width: 100%;
+      border: 3px solid var(--ink);
+      border-radius: 13px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 13px 18px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .btn-gold { background: var(--gold); color: var(--ink); }
+    .btn-dark { background: var(--ink); color: var(--gold); }
+    .rule-note {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #2B534A;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="reveal-shell">
+    <div class="badge">🤫 ولا كلمة — شاشة الممثل السرية</div>
+
+    <div class="secret-stage" id="stage">
+      <div class="big-emoji">🔒🤫</div>
+      <h1 style="font-size:1.35rem;font-weight:900;">تأكد أن لا أحد ينظر لشاشتك!</h1>
+      <p class="rule-note">هذه البطاقة خاصة بالممثّل فقط. اضغط الزر بالأسفل لكشف الكلمة المطلوب تمثيلها بدون أي كلام.</p>
+    </div>
+
+    <button class="btn btn-gold" id="toggleBtn" type="button">👁️ اضغط لكشف الكلمة السرية</button>
+
+    <div class="rule-note">
+      🚫 ممنوع الكلام أو الإشارة للحروف أو إصدار الأصوات — التمثيل بالإيماءات فقط!
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      function decodeBase64Url(str) {
+        const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+        const binary = atob(padded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('d');
+      const stage = document.getElementById('stage');
+      const btn = document.getElementById('toggleBtn');
+
+      let card = null;
+      if (raw) {
+        try {
+          card = decodeBase64Url(raw);
+        } catch (err) {
+          card = null;
+        }
+      }
+
+      if (!card || !card.w) {
+        stage.innerHTML = `
+          <div class="big-emoji">⚠️</div>
+          <h1 style="font-size:1.25rem;font-weight:900;">لم يتم العثور على بطاقة صالحة</h1>
+          <p class="rule-note">امسح باركوداً جديداً من شاشة لعبة «ولا كلمة» الرئيسية.</p>
+        `;
+        btn.style.display = 'none';
+        return;
+      }
+
+      let revealed = false;
+
+      function render() {
+        if (!revealed) {
+          stage.classList.remove('is-revealed');
+          stage.innerHTML = `
+            <div class="big-emoji">🔒🤫</div>
+            <h1 style="font-size:1.35rem;font-weight:900;">تأكد أن لا أحد ينظر لشاشتك!</h1>
+            <div class="meta-row">
+              <span class="pill">الفئة: ${card.c || 'ولا كلمة'}</span>
+              <span class="pill">الصعوبة: ${card.d || 'متوسط'}</span>
+            </div>
+          `;
+          btn.className = 'btn btn-gold';
+          btn.textContent = '👁️ اضغط لكشف الكلمة السرية';
+        } else {
+          stage.classList.add('is-revealed');
+          stage.innerHTML = `
+            <div class="meta-row">
+              <span class="pill">الفئة: ${card.c || 'ولا كلمة'}</span>
+              <span class="pill">الصعوبة: ${card.d || 'متوسط'}</span>
+            </div>
+            <div class="word-text">${card.w}</div>
+            ${card.h ? `<div class="hint-box">💡 تلميح للممثل: ${card.h}</div>` : ''}
+          `;
+          btn.className = 'btn btn-dark';
+          btn.textContent = '🙈 إخفاء الكلمة مجدداً';
+        }
+      }
+
+      btn.addEventListener('click', () => {
+        revealed = !revealed;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

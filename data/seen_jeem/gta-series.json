@@ -1,0 +1,55 @@
+{
+  "mode": "seen_jeem",
+  "categoryId": "gta-series",
+  "targetGames": 20,
+  "games": [
+    {
+      "id": "gta-series-sj-1",
+      "title": "س ج سلسلة GTA — الجولة 1",
+      "questions": [
+        {
+          "id": "q1",
+          "points": 200,
+          "question": "ما اسم العصابة الخضراء التي ينتمي إليها CJ في GTA San Andreas؟",
+          "answer": "غروف ستريت (Grove Street Families)",
+          "hint": "خصومهم عصابة بالاس البنفسجية"
+        },
+        {
+          "id": "q2",
+          "points": 200,
+          "question": "ما اسم الكلب الوفي الذي يرافق فرانكلين في GTA V؟",
+          "answer": "تشوب (Chop)",
+          "hint": "كلب روت وايلر"
+        },
+        {
+          "id": "q3",
+          "points": 400,
+          "question": "كم هو الحد الأقصى لنجوم مطاردة الشرطة في GTA V؟",
+          "answer": "5 نجوم",
+          "hint": "بينما كانت 6 نجوم في سان أندرياس"
+        },
+        {
+          "id": "q4",
+          "points": 400,
+          "question": "ما هي العبارة التي يصرخ بها بيغ سموك إذا فشلت في مهمة القطار الشهيرة؟",
+          "answer": "All we had to do, was follow the damn train, CJ!",
+          "hint": "من أصعب المهام لدى اللاعبين"
+        },
+        {
+          "id": "q5",
+          "points": 600,
+          "question": "ما اسم الشركة المطورة لسلسلة Grand Theft Auto؟",
+          "answer": "روكستار غيمز (Rockstar Games)",
+          "hint": "Rockstar North في اسكتلندا"
+        },
+        {
+          "id": "q6",
+          "points": 600,
+          "question": "ما اسم الجزيرة الخاصة التي تُعد أشهر وأربح مهمة سطو فردي في GTA Online؟",
+          "answer": "كايو بيريكو (Cayo Perico)",
+          "hint": "مملوكة لـ El Rubio"
+        }
+      ]
+    }
+  ]
+}

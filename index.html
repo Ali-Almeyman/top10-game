@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توب 10 — منصة ألعاب الاستراحة الجماعية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="top-header">
+      <!-- Right (RTL Start): Email Account Pill -->
+      <div class="header-right">
+        <button class="account-pill" id="accountBtn" type="button" title="تغيير الحساب أو تسجيل الدخول بالإيميل">
+          <span class="account-icon" aria-hidden="true">👤</span>
+          <span class="account-label" id="accountLabel">تسجيل الدخول</span>
+        </button>
+      </div>
+
+      <!-- Center: Iconic Neo-Brutalist Golden Ribbon Banner -->
+      <div class="header-center">
+        <button class="brand-banner" id="homeLogoBtn" type="button" title="العودة إلى الصفحة الرئيسية">
+          <div class="ribbon-tail ribbon-tail-right" aria-hidden="true"></div>
+          <div class="ribbon-tail ribbon-tail-left" aria-hidden="true"></div>
+          <div class="brand-card">
+            <div class="brand-title-wrap">
+              <span class="brand-title">توب 10</span>
+            </div>
+            <div class="brand-subtitle" id="brandSubtitle">منصة ألعاب الاستراحة الجماعية — 3 أوضاع مستقلة</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Left (RTL End): Navigation Pill on Screens 2 & 3 | Team Score Cards ONLY on Screen 4 (Active Gameplay) -->
+      <div class="header-left">
+        <button class="account-pill" id="backToHomeBtn" type="button" hidden title="العودة إلى الصفحة الرئيسية">
+          <span aria-hidden="true">🏠</span>
+          <span>الرئيسية</span>
+        </button>
+
+        <button class="account-pill" id="backToCategoriesBtn" type="button" hidden title="الرجوع لتعديل الفئات المختارة">
+          <span aria-hidden="true">✏️</span>
+          <span>تعديل الفئات</span>
+        </button>
+
+        <div class="header-teams" id="headerTeams" hidden>
+          <button class="team-card team-red" id="redTeamCard" type="button" title="اضغط لتعديل اسم أو نقاط الفريق الثاني">
+            <div class="team-card-top">
+              <span class="team-dot dot-red" aria-hidden="true"></span>
+              <span class="team-name" id="redTeamName">الفريق الأحمر:</span>
+            </div>
+            <div class="team-score"><span id="redTeamScore">0</span> نقطة</div>
+            <span class="turn-pill" id="redTurnBadge" hidden>الدور الآن</span>
+          </button>
+
+          <button class="team-card team-blue" id="blueTeamCard" type="button" title="اضغط لتعديل اسم أو نقاط الفريق الأول">
+            <div class="team-card-top">
+              <span class="team-dot dot-blue" aria-hidden="true"></span>
+              <span class="team-name" id="blueTeamName">الفريق الأزرق:</span>
+            </div>
+            <div class="team-score"><span id="blueTeamScore">0</span> نقطة</div>
+            <span class="turn-pill" id="blueTurnBadge" hidden>الدور الآن</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== SCREEN 1: HOME / LANDING (3 MAIN MODE CARDS — NO TEAM CARDS) ==================== -->
+    <main id="homeView">
+      <div class="home-intro-bar">
+        <span class="home-intro-badge">🎯 اختر وضع اللعب للبدء</span>
+        <p class="home-intro-text">ثلاثة أوضاع جماعية مستقلة لليالي الاستراحة — اختر الوضع ثم حدد 6 فئات وابدأ التحدي!</p>
+      </div>
+
+      <section class="modes-hub-grid" id="modesHubGrid" aria-label="أوضاع اللعب الرئيسية">
+        <!-- Rendered dynamically from GAME_MODES using official PNG icons -->
+      </section>
+    </main>
+
+    <!-- ==================== SCREEN 2: CATEGORIES PICKER (8 COLLAPSIBLE SECTIONS + PICK 6 — NO TEAM CARDS) ==================== -->
+    <main id="lobbyView" hidden>
+      <!-- Unified Toolbar: Random Pick (6 slots!) | Search | 3 Mode Switcher Tabs | Expand/Collapse -->
+      <section class="control-bar" aria-label="شريط الأوضاع والبحث">
+        <div class="control-random-wrap">
+          <button class="btn-random" id="randomPickBtn" type="button" title="يختار عشوائياً 6 فئات (أو يكمل الخانات المتبقية حتى 6)">
+            <span class="btn-icon" aria-hidden="true">🎲</span>
+            <span>اختيار عشوائي</span>
+          </button>
+        </div>
+
+        <div class="control-search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="categorySearchInput" class="search-input" placeholder="ابحث عن فئة..." autocomplete="off" />
+        </div>
+
+        <nav class="mode-tabs" role="tablist" aria-label="أوضاع اللعب">
+          <button class="mode-tab" role="tab" data-mode="charades" id="tabCharades" aria-selected="false" type="button">
+            <img class="tab-mode-img" src="assets/icons/mode_charades.png" alt="ولا كلمة" style="object-fit: contain" />
+            <span>ولا كلمة</span>
+          </button>
+          <button class="mode-tab" role="tab" data-mode="seen_jeem" id="tabSeenJeem" aria-selected="false" type="button">
+            <img class="tab-mode-img" src="assets/icons/mode_qa.png" alt="سؤال وجواب" style="object-fit: contain" />
+            <span>سؤال وجواب</span>
+          </button>
+          <button class="mode-tab active" role="tab" data-mode="top10" id="tabTop10" aria-selected="true" type="button">
+            <img class="tab-mode-img" src="assets/icons/mode_top10.png" alt="توب 10" style="object-fit: contain" />
+            <span>توب 10</span>
+          </button>
+        </nav>
+
+        <div class="control-hint" id="modeHintBar">
+          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="toggleAllSectionsBtn">📂 طي الكل</button>
+        </div>
+      </section>
+
+      <!-- Quick Section Jump Pills (8 Organized Sections) -->
+      <nav class="section-jump-bar" id="sectionJumpBar" aria-label="الأقسام السريعة"></nav>
+
+      <!-- Collapsible Sections Accordion containing all Category Cards -->
+      <section class="sections-accordion" id="sectionsContainer" aria-label="أقسام الفئات"></section>
+
+      <!-- Empty Search State -->
+      <div class="empty-state" id="emptySearchState" hidden>
+        <div class="empty-emoji">🔍</div>
+        <div class="empty-title">لم نجد فئة مطابقة لبحثك</div>
+        <button class="nb-btn nb-btn-gold" id="clearSearchBtn" type="button">إظهار جميع الفئات</button>
+      </div>
+
+      <!-- Sticky Bottom 6-Category Selection Dock -->
+      <aside class="selection-dock" id="selectionDock" aria-label="شريط الفئات المختارة">
+        <div class="dock-top-row">
+          <div class="dock-title-group">
+            <span class="dock-count-badge" id="dockCountBadge">0 / 6</span>
+            <span class="dock-instruction">اختر 6 فئات (3 لفريقك و 3 للفريق المنافس)</span>
+          </div>
+          <div class="dock-quick-btns">
+            <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="dockClearBtn">🗑️ مسح الكل</button>
+          </div>
+        </div>
+
+        <div class="dock-slots" id="dockSlots"></div>
+
+        <button type="button" class="dock-proceed-btn" id="goToSetupBtn" disabled>
+          اختر 6 فئات للمتابعة إلى إعداد اللعبة (0/6)
+        </button>
+      </aside>
+    </main>
+
+    <!-- ==================== SCREEN 3: GAME SETUP SCREEN (NO TEAM SCORE CARDS) ==================== -->
+    <main id="setupView" hidden></main>
+
+    <!-- ==================== SCREEN 4: ACTIVE GAMEPLAY SCREEN (TEAM SCORECARDS VISIBLE HERE ONLY!) ==================== -->
+    <main id="gameView" hidden></main>
+
+    <!-- ==================== BOTTOM FOOTER BAR ==================== -->
+    <footer class="bottom-footer">
+      <div class="version-pill" id="versionPill">الإصدار 1.0 — 3 أوضاع جماعية</div>
+
+      <div class="footer-actions">
+        <button class="footer-btn footer-btn-cream" id="howToPlayBtn" type="button">
+          <span class="fbtn-icon" aria-hidden="true">❓</span>
+          <span>كيف نلعب؟</span>
+        </button>
+
+        <button class="footer-btn footer-btn-teal" id="statsBtn" type="button">
+          <span class="fbtn-icon" aria-hidden="true">📊</span>
+          <span>الإحصائيات</span>
+        </button>
+
+        <button class="footer-btn footer-btn-gold" id="addCustomBtn" type="button">
+          <span class="fbtn-icon" aria-hidden="true">➕</span>
+          <span>أضف فئة مخصصة</span>
+        </button>
+
+        <button class="footer-btn footer-btn-teal" id="settingsBtn" type="button">
+          <span class="fbtn-icon" aria-hidden="true">⚙️</span>
+          <span>إعدادات اللعبة</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL OVERLAY ROOT ==================== -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden role="dialog" aria-modal="true">
+    <div class="modal-dialog" id="modalDialog"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="data/bundle.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/data-loader.js"></script>
+  <script src="js/mode-top10.js"></script>
+  <script src="js/mode-seen-jeem.js"></script>
+  <script src="js/mode-charades.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

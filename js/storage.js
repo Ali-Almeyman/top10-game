@@ -1,0 +1,249 @@
+/**
+ * storage.js
+ * Handles:
+ *  - Email-only authentication (no password needed)
+ *  - Permanent per-email played history stored strictly under `played_games_${email}` (NEVER auto-reset!)
+ *  - Team names & session scores
+ *  - Game settings (timer duration, sound effects, Top 10 scoring mode, LAN base URL for QR)
+ *  - Custom user-added categories & games
+ */
+window.StorageService = (function () {
+  const CURRENT_EMAIL_KEY = 'top10_current_email';
+  const SETTINGS_KEY = 'top10_settings_v1';
+  const SCORES_KEY = 'top10_scores_v1';
+  const CUSTOM_CATS_KEY = 'top10_custom_categories_v1';
+
+  const DEFAULT_EMAIL = 'alimi@estiraha.sa';
+
+  const DEFAULT_SETTINGS = {
+    blueTeamName: 'الفريق الأزرق',
+    redTeamName: 'الفريق الأحمر',
+    top10TimerSec: 60,
+    seenJeemTimerSec: 45,
+    charadesTimerSec: 60,
+    top10PointsMode: 'fixed', // 'fixed' (100 each) or 'ranked' (rank * 20)
+    soundEnabled: true,
+    qrBaseUrl: '' // Optional custom LAN URL e.g. http://192.168.1.5:8000
+  };
+
+  function safeParse(str, fallback) {
+    try {
+      return str ? JSON.parse(str) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+  }
+
+  function getCurrentEmail() {
+    let email = localStorage.getItem(CURRENT_EMAIL_KEY);
+    if (!email) {
+      email = DEFAULT_EMAIL;
+      localStorage.setItem(CURRENT_EMAIL_KEY, email);
+    }
+    return normalizeEmail(email);
+  }
+
+  function setCurrentEmail(email) {
+    const clean = normalizeEmail(email);
+    if (!clean || !clean.includes('@')) return false;
+    localStorage.setItem(CURRENT_EMAIL_KEY, clean);
+    // Ensure played_games_${email} record exists without overwriting any prior record!
+    getPlayedRecord(clean);
+    return true;
+  }
+
+  function getDisplayEmail(email) {
+    const e = email || getCurrentEmail();
+    const parts = e.split('@');
+    if (parts[0].length > 9) {
+      return parts[0].slice(0, 8) + '@...';
+    }
+    return parts[0] + '@...';
+  }
+
+  function getPlayedKey(email) {
+    return `played_games_${normalizeEmail(email || getCurrentEmail())}`;
+  }
+
+  function createEmptyPlayedRecord() {
+    return {
+      top10: {},
+      seen_jeem: {},
+      charades: {},
+      stats: {
+        totalGamesFinished: 0,
+        blueWins: 0,
+        redWins: 0,
+        draws: 0,
+        history: []
+      }
+    };
+  }
+
+  function getPlayedRecord(email) {
+    const key = getPlayedKey(email);
+    const data = safeParse(localStorage.getItem(key), null);
+    if (!data || typeof data !== 'object') {
+      const fresh = createEmptyPlayedRecord();
+      localStorage.setItem(key, JSON.stringify(fresh));
+      return fresh;
+    }
+    data.top10 = data.top10 || {};
+    data.seen_jeem = data.seen_jeem || {};
+    data.charades = data.charades || {};
+    data.stats = data.stats || { totalGamesFinished: 0, blueWins: 0, redWins: 0, draws: 0, history: [] };
+    data.stats.history = Array.isArray(data.stats.history) ? data.stats.history : [];
+    return data;
+  }
+
+  function savePlayedRecord(record, email) {
+    const key = getPlayedKey(email);
+    localStorage.setItem(key, JSON.stringify(record));
+  }
+
+  function getPlayedIds(mode, categoryId, email) {
+    const rec = getPlayedRecord(email);
+    const modeBucket = rec[mode] || {};
+    const list = modeBucket[categoryId];
+    return Array.isArray(list) ? list : [];
+  }
+
+  function getPlayedCount(mode, categoryId, email) {
+    return getPlayedIds(mode, categoryId, email).length;
+  }
+
+  function isGamePlayed(mode, categoryId, gameId, email) {
+    return getPlayedIds(mode, categoryId, email).includes(gameId);
+  }
+
+  /**
+   * Permanently records a completed game for the active email under `played_games_${email}`.
+   * Never resets previously played games!
+   */
+  function markGamePlayed({ mode, categoryId, categoryName, gameId, gameTitle, blueDelta, redDelta, winner }) {
+    const email = getCurrentEmail();
+    const rec = getPlayedRecord(email);
+
+    if (!rec[mode]) rec[mode] = {};
+    if (!Array.isArray(rec[mode][categoryId])) rec[mode][categoryId] = [];
+
+    if (gameId && !rec[mode][categoryId].includes(gameId)) {
+      rec[mode][categoryId].push(gameId);
+    }
+
+    rec.stats.totalGamesFinished += 1;
+    if (winner === 'blue') rec.stats.blueWins += 1;
+    else if (winner === 'red') rec.stats.redWins += 1;
+    else rec.stats.draws += 1;
+
+    rec.stats.history.unshift({
+      timestamp: new Date().toISOString(),
+      mode,
+      categoryId,
+      categoryName,
+      gameId,
+      gameTitle,
+      blueDelta: blueDelta || 0,
+      redDelta: redDelta || 0,
+      winner: winner || 'draw'
+    });
+    // Keep last 120 log entries for UI display while keeping all played IDs permanently!
+    if (rec.stats.history.length > 120) {
+      rec.stats.history = rec.stats.history.slice(0, 120);
+    }
+
+    savePlayedRecord(rec, email);
+    return rec;
+  }
+
+  function getAllKnownEmails() {
+    const emails = new Set([getCurrentEmail()]);
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('played_games_')) {
+        emails.add(k.replace('played_games_', ''));
+      }
+    }
+    return Array.from(emails);
+  }
+
+  // ---- Settings ----
+  function getSettings() {
+    return Object.assign({}, DEFAULT_SETTINGS, safeParse(localStorage.getItem(SETTINGS_KEY), {}));
+  }
+
+  function saveSettings(partial) {
+    const merged = Object.assign({}, getSettings(), partial);
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
+    return merged;
+  }
+
+  // ---- Team Scores ----
+  function getScores() {
+    const s = safeParse(localStorage.getItem(SCORES_KEY), { blue: 0, red: 0 });
+    return {
+      blue: Number(s.blue) || 0,
+      red: Number(s.red) || 0
+    };
+  }
+
+  function saveScores(scores) {
+    const clean = {
+      blue: Math.max(0, Number(scores.blue) || 0),
+      red: Math.max(0, Number(scores.red) || 0)
+    };
+    localStorage.setItem(SCORES_KEY, JSON.stringify(clean));
+    return clean;
+  }
+
+  function addScore(team, delta) {
+    const current = getScores();
+    if (team === 'blue') current.blue = Math.max(0, current.blue + delta);
+    if (team === 'red') current.red = Math.max(0, current.red + delta);
+    return saveScores(current);
+  }
+
+  // ---- Custom Categories ----
+  function getCustomCategories() {
+    const list = safeParse(localStorage.getItem(CUSTOM_CATS_KEY), []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function addCustomCategory(catObj) {
+    const list = getCustomCategories();
+    list.push(catObj);
+    localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(list));
+    return list;
+  }
+
+  function removeCustomCategory(catId) {
+    const list = getCustomCategories().filter((c) => c.id !== catId);
+    localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(list));
+    return list;
+  }
+
+  return {
+    getCurrentEmail,
+    setCurrentEmail,
+    getDisplayEmail,
+    getPlayedKey,
+    getPlayedRecord,
+    getPlayedIds,
+    getPlayedCount,
+    isGamePlayed,
+    markGamePlayed,
+    getAllKnownEmails,
+    getSettings,
+    saveSettings,
+    getScores,
+    saveScores,
+    addScore,
+    getCustomCategories,
+    addCustomCategory,
+    removeCustomCategory
+  };
+})();

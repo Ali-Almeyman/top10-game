@@ -1,0 +1,64 @@
+{
+  "mode": "top10",
+  "categoryId": "aot",
+  "targetGames": 20,
+  "games": [
+    {
+      "id": "aot-t10-1",
+      "title": "العمالقة التسعة المتحولون + أشهر محاربي فيلق الاستطلاع في هجوم العمالقة",
+      "subtitle": "أقوى القوى والشخصيات في Attack on Titan",
+      "items": [
+        {
+          "rank": 1,
+          "answer": "العملاق المؤسس (Founding Titan)",
+          "stat": "إيرين ييغر / فريدا"
+        },
+        {
+          "rank": 2,
+          "answer": "العملاق المهاجم (Attack Titan)",
+          "stat": "إيرين ييغر / غريشا"
+        },
+        {
+          "rank": 3,
+          "answer": "العملاق الضخم (Colossal Titan)",
+          "stat": "بيرتولت / أرمين — 60 متراً"
+        },
+        {
+          "rank": 4,
+          "answer": "العملاق المدرع (Armored Titan)",
+          "stat": "راينر براون"
+        },
+        {
+          "rank": 5,
+          "answer": "العملاق الوحش (Beast Titan)",
+          "stat": "زيك ييغر"
+        },
+        {
+          "rank": 6,
+          "answer": "العملاق الأنثى (Female Titan)",
+          "stat": "آني ليونهارت"
+        },
+        {
+          "rank": 7,
+          "answer": "عملاق مطرقة الحرب (War Hammer)",
+          "stat": "عائلة تايبر"
+        },
+        {
+          "rank": 8,
+          "answer": "عملاق الفك (Jaw Titan)",
+          "stat": "بوركو / فالكو / يومير"
+        },
+        {
+          "rank": 9,
+          "answer": "عملاق العربة (Cart Titan)",
+          "stat": "بيك فينغر"
+        },
+        {
+          "rank": 10,
+          "answer": "ليفاي أكرمان (أقوى جندي بشري)",
+          "stat": "فيلق الاستطلاع"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,491 @@
+/**
+ * mode-seen-jeem.js
+ * Complete 6-Category × 6-Question (36 Questions) Seen Jeem Match Engine (Screen 4):
+ *  - Launches all 6 selected categories from Screen 2 in a 3×2 board (200 / 400 / 600 × 2 per category = 36 tiles)
+ *  - Supports all 4 configurable lifelines from Screen 3 (double ×2, pit, call +30s, two_answers)
+ *  - Question modal with countdown timer, hint toggle, reveal answer, team points award
+ *  - Permanently saves played category games in `played_games_${email}`
+ */
+window.SeenJeemMode = (function () {
+  let state = null;
+  let qTimer = null;
+
+  function stopQuestionTimer() {
+    if (qTimer) {
+      clearInterval(qTimer);
+      qTimer = null;
+    }
+  }
+
+  function cleanup() {
+    stopQuestionTimer();
+    window.App.setHeaderActiveTurn(null);
+    state = null;
+  }
+
+  async function startMatch(matchConfig) {
+    cleanup();
+    const ids = matchConfig.categoryIds || [];
+    const columns = [];
+
+    for (const catId of ids) {
+      const cat = window.DataLoader.getCategoryById(catId);
+      if (!cat) continue;
+      const picked = await window.DataLoader.pickNextUnplayedGame('seen_jeem', catId);
+      if (!picked.games.length) continue;
+
+      const game = picked.games[picked.index];
+      columns.push({
+        category: cat,
+        games: picked.games,
+        gameIndex: picked.index,
+        game,
+        questions: (game.questions || []).slice(0, 6).map((q, qi) => ({
+          ...q,
+          uid: `${catId}_${qi}`,
+          answered: false,
+          winner: null
+        }))
+      });
+    }
+
+    if (!columns.length) {
+      window.App.toast('لا توجد أسئلة متوفرة للفئات المختارة.');
+      return;
+    }
+
+    const enabled = matchConfig.enabledLifelines || { double: true, pit: true, call: true, two_answers: true };
+    state = {
+      matchTitle: matchConfig.matchTitle || 'تحدي الاستراحة',
+      roundTimerSec: matchConfig.roundTimerSec || 45,
+      enabledLifelines: enabled,
+      columns,
+      activeTurn: 'blue',
+      roundBlue: 0,
+      roundRed: 0,
+      finished: false,
+      armedLifeline: null,
+      lifelines: {
+        blue: { ...enabled },
+        red: { ...enabled }
+      }
+    };
+
+    window.App.showGameView();
+    window.App.setHeaderActiveTurn(state.activeTurn);
+    render();
+  }
+
+  function armLifeline(team, type) {
+    if (!state || state.finished) return;
+    if (!state.lifelines[team][type]) return;
+
+    const settings = window.StorageService.getSettings();
+    const tName = team === 'blue' ? settings.blueTeamName : settings.redTeamName;
+
+    if (state.armedLifeline && state.armedLifeline.team === team && state.armedLifeline.type === type) {
+      state.armedLifeline = null;
+    } else {
+      state.armedLifeline = { team, type };
+      window.SoundFX.lifeline();
+      const meta = window.LIFELINE_CATALOG.find((x) => x.id === type);
+      window.App.toast(`⚡ تم تجهيز «${meta?.name || type}» لـ ${tName} للسؤال القادم!`);
+    }
+    render();
+  }
+
+  function openQuestionModal(colIdx, qIdx) {
+    if (!state || state.finished) return;
+    const col = state.columns[colIdx];
+    const q = col.questions[qIdx];
+    if (!q || q.answered) return;
+
+    const settings = window.StorageService.getSettings();
+    const armed = state.armedLifeline;
+    let timeLeft = state.roundTimerSec;
+    let timerRunning = true;
+    let hintShown = false;
+
+    let effectivePoints = q.points;
+    let lifelineBanner = '';
+    if (armed) {
+      const armedTeamName = armed.team === 'blue' ? settings.blueTeamName : settings.redTeamName;
+      if (armed.type === 'double') {
+        effectivePoints = q.points * 2;
+        lifelineBanner = `<div class="info-box" style="background:#FCE6A6;">⚡ <strong>×2 دبل النقاط مفعّل لـ ${armedTeamName}!</strong> قيمة السؤال: <strong>${effectivePoints} نقطة</strong></div>`;
+      } else if (armed.type === 'pit') {
+        lifelineBanner = `<div class="info-box" style="background:#FFE2DF;">🕳️ <strong>حفرة الخصم مفعّلة لـ ${armedTeamName}!</strong> عند إجابته الصحيحة يُخصم ${Math.round(q.points / 2)} نقطة من المنافس!</div>`;
+      } else if (armed.type === 'call') {
+        timeLeft += 30;
+        hintShown = true;
+        lifelineBanner = `<div class="info-box" style="background:#D3F2E7;">📞 <strong>اتصال بصديق / تلميح لـ ${armedTeamName}!</strong> أُضيفت +30 ثانية وفُتح التلميح تلقائياً!</div>`;
+      } else if (armed.type === 'two_answers') {
+        lifelineBanner = `<div class="info-box" style="background:#E8F1FF;">✌️ <strong>جاوب جوابين مفعّلة لـ ${armedTeamName}!</strong> يحق للفريق محاولتان للإجابة!</div>`;
+      }
+    }
+
+    window.SoundFX.click();
+
+    window.Modals.open({
+      title: `💬 ${col.category.name} — سؤال ${effectivePoints} نقطة`,
+      wide: true,
+      bodyHTML: `
+        ${lifelineBanner}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <span class="round-score-pill ${state.activeTurn === 'blue' ? 'blue' : 'red'}">
+            ${state.activeTurn === 'blue' ? '🔵 دور ' + settings.blueTeamName : '🔴 دور ' + settings.redTeamName}
+          </span>
+          <div class="timer-box" id="sjQTimerBox">
+            <span>⏱️</span>
+            <span class="timer-display" id="sjQTimerVal">${timeLeft}ث</span>
+            <button type="button" class="timer-mini-btn" id="sjQTimerPause">⏸</button>
+            <button type="button" class="timer-mini-btn" id="sjQCallBoost">+30ث</button>
+          </div>
+        </div>
+
+        <div class="top10-question-banner" style="padding:24px 20px;">
+          <div class="top10-q-title" style="font-size:1.38rem;">${q.question}</div>
+          <div id="sjHintBox" ${hintShown ? '' : 'hidden'} style="margin-top:12px;background:#FFFDF7;border:2px dashed #11372F;border-radius:9px;padding:8px 12px;font-weight:800;font-size:0.9rem;">
+            💡 تلميح: ${q.hint || 'لا يوجد تلميح لهذا السؤال'}
+          </div>
+        </div>
+
+        <div id="sjAnswerBox" hidden style="background:#D3F2E7;border:3px solid #11372F;border-radius:13px;padding:16px;text-align:center;">
+          <div style="font-size:0.85rem;font-weight:800;color:#11372F;margin-bottom:4px;">الإجابة الصحيحة</div>
+          <div style="font-size:1.45rem;font-weight:900;color:#11372F;">${q.answer}</div>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          ${q.hint ? `<button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="sjShowHintBtn">${hintShown ? 'إخفاء التلميح' : '💡 عرض تلميح'}</button>` : ''}
+          <button type="button" class="nb-btn nb-btn-gold" id="sjRevealAnsBtn">👁️ إظهار الإجابة الصحيحة</button>
+        </div>
+      `,
+      footerHTML: `
+        <button type="button" class="nb-btn nb-btn-blue" id="sjAwardBlue">🔵 ${settings.blueTeamName} (+${effectivePoints})</button>
+        <button type="button" class="nb-btn nb-btn-red" id="sjAwardRed">🔴 ${settings.redTeamName} (+${effectivePoints})</button>
+        <button type="button" class="nb-btn nb-btn-cream" id="sjAwardNone">⚪ لا أحد أجاب</button>
+      `,
+      onClose() {
+        stopQuestionTimer();
+      },
+      onMount(dialog) {
+        const timerValEl = dialog.querySelector('#sjQTimerVal');
+        const timerBoxEl = dialog.querySelector('#sjQTimerBox');
+        const pauseBtn = dialog.querySelector('#sjQTimerPause');
+
+        qTimer = setInterval(() => {
+          if (!timerRunning) return;
+          timeLeft -= 1;
+          if (timerValEl) timerValEl.textContent = `${timeLeft}ث`;
+          if (timeLeft <= 10 && timeLeft > 0) {
+            timerBoxEl?.classList.add('urgent');
+            window.SoundFX.tick();
+          }
+          if (timeLeft <= 0) {
+            stopQuestionTimer();
+            timerRunning = false;
+            window.SoundFX.timeout();
+            if (pauseBtn) pauseBtn.textContent = '▶';
+          }
+        }, 1000);
+
+        pauseBtn?.addEventListener('click', () => {
+          timerRunning = !timerRunning;
+          pauseBtn.textContent = timerRunning ? '⏸' : '▶';
+          window.SoundFX.click();
+        });
+
+        dialog.querySelector('#sjQCallBoost')?.addEventListener('click', () => {
+          timeLeft += 30;
+          if (timerValEl) timerValEl.textContent = `${timeLeft}ث`;
+          timerBoxEl?.classList.remove('urgent');
+          window.SoundFX.lifeline();
+        });
+
+        dialog.querySelector('#sjShowHintBtn')?.addEventListener('click', (e) => {
+          hintShown = !hintShown;
+          const hb = dialog.querySelector('#sjHintBox');
+          if (hb) hb.hidden = !hintShown;
+          e.currentTarget.textContent = hintShown ? 'إخفاء التلميح' : '💡 عرض تلميح';
+          window.SoundFX.click();
+        });
+
+        dialog.querySelector('#sjRevealAnsBtn')?.addEventListener('click', (e) => {
+          stopQuestionTimer();
+          const ab = dialog.querySelector('#sjAnswerBox');
+          if (ab) ab.hidden = false;
+          e.currentTarget.disabled = true;
+          window.SoundFX.reveal();
+        });
+
+        function resolveQuestion(winnerTeam) {
+          stopQuestionTimer();
+          q.answered = true;
+          q.winner = winnerTeam;
+
+          if (armed) {
+            state.lifelines[armed.team][armed.type] = false;
+            state.armedLifeline = null;
+          }
+
+          if (winnerTeam === 'blue') {
+            const pts = armed && armed.type === 'double' && armed.team === 'blue' ? q.points * 2 : q.points;
+            state.roundBlue += pts;
+            window.StorageService.addScore('blue', pts);
+            if (armed && armed.type === 'pit' && armed.team === 'blue') {
+              const penalty = Math.round(q.points / 2);
+              state.roundRed = Math.max(0, state.roundRed - penalty);
+              window.StorageService.addScore('red', -penalty);
+              window.App.toast(`🕳️ حفرة ناجحة! خُصم ${penalty} نقطة من ${settings.redTeamName}`);
+            }
+            window.SoundFX.reveal();
+          } else if (winnerTeam === 'red') {
+            const pts = armed && armed.type === 'double' && armed.team === 'red' ? q.points * 2 : q.points;
+            state.roundRed += pts;
+            window.StorageService.addScore('red', pts);
+            if (armed && armed.type === 'pit' && armed.team === 'red') {
+              const penalty = Math.round(q.points / 2);
+              state.roundBlue = Math.max(0, state.roundBlue - penalty);
+              window.StorageService.addScore('blue', -penalty);
+              window.App.toast(`🕳️ حفرة ناجحة! خُصم ${penalty} نقطة من ${settings.blueTeamName}`);
+            }
+            window.SoundFX.reveal();
+          } else {
+            window.SoundFX.wrong();
+          }
+
+          state.activeTurn = state.activeTurn === 'blue' ? 'red' : 'blue';
+          window.App.setHeaderActiveTurn(state.activeTurn);
+          window.App.refreshScoreboard();
+          window.Modals.close();
+          render();
+
+          const allDone = state.columns.every((c) => c.questions.every((item) => item.answered));
+          if (allDone) {
+            setTimeout(() => finishBoard(), 400);
+          }
+        }
+
+        dialog.querySelector('#sjAwardBlue')?.addEventListener('click', () => resolveQuestion('blue'));
+        dialog.querySelector('#sjAwardRed')?.addEventListener('click', () => resolveQuestion('red'));
+        dialog.querySelector('#sjAwardNone')?.addEventListener('click', () => resolveQuestion('none'));
+      }
+    });
+  }
+
+  function finishBoard() {
+    if (!state || state.finished) return;
+    state.finished = true;
+    const scores = window.StorageService.getScores();
+    const winner = scores.blue > scores.red ? 'blue' : scores.red > scores.blue ? 'red' : 'draw';
+
+    for (const col of state.columns) {
+      window.StorageService.markGamePlayed({
+        mode: 'seen_jeem',
+        categoryId: col.category.id,
+        categoryName: col.category.name,
+        gameId: col.game.id,
+        gameTitle: col.game.title,
+        blueDelta: scores.blue,
+        redDelta: scores.red,
+        winner
+      });
+    }
+
+    window.SoundFX.win();
+    render();
+    showWinnerModal(winner, scores);
+  }
+
+  function showWinnerModal(winner, scores) {
+    const settings = window.StorageService.getSettings();
+    const headline =
+      winner === 'blue'
+        ? `👑 بطل «${state.matchTitle}»: ${settings.blueTeamName}!`
+        : winner === 'red'
+          ? `👑 بطل «${state.matchTitle}»: ${settings.redTeamName}!`
+          : `🤝 تعادل مثير في «${state.matchTitle}»!`;
+
+    window.Modals.open({
+      title: '🏁 النتيجة النهائية — سؤال وجواب',
+      bodyHTML: `
+        <div class="winner-trophy-box">
+          <div class="winner-emoji">${winner === 'blue' ? '🔵🏆' : winner === 'red' ? '🔴🏆' : '🤝'}</div>
+          <div class="winner-headline">${headline}</div>
+        </div>
+        <div class="form-grid-2">
+          <div class="stat-kpi" style="background:#E8F1FF;">
+            <div class="stat-kpi-val" style="color:#2E6CD1;">${scores.blue}</div>
+            <div class="stat-kpi-lbl">🔵 ${settings.blueTeamName}</div>
+          </div>
+          <div class="stat-kpi" style="background:#FFECEA;">
+            <div class="stat-kpi-val" style="color:#C84032;">${scores.red}</div>
+            <div class="stat-kpi-lbl">🔴 ${settings.redTeamName}</div>
+          </div>
+        </div>
+      `,
+      footerHTML: `
+        <button type="button" class="nb-btn nb-btn-cream" id="sjWinHome">🏠 الرئيسية</button>
+        <button type="button" class="nb-btn nb-btn-gold" id="sjWinNew">🎮 مباراة جديدة</button>
+      `,
+      onMount(dialog) {
+        dialog.querySelector('#sjWinHome')?.addEventListener('click', () => {
+          window.Modals.close();
+          window.App.showHomeView();
+        });
+        dialog.querySelector('#sjWinNew')?.addEventListener('click', () => {
+          window.Modals.close();
+          window.App.showLobbyView('seen_jeem');
+        });
+      }
+    });
+  }
+
+  function renderLifelinesBar(settings) {
+    const enabledList = window.LIFELINE_CATALOG.filter((lf) => state.enabledLifelines[lf.id]);
+    if (!enabledList.length) return '';
+
+    const isArmed = (team, id) => state.armedLifeline && state.armedLifeline.team === team && state.armedLifeline.type === id;
+    const renderBtns = (team) =>
+      enabledList
+        .map((lf) => {
+          const avail = state.lifelines[team][lf.id];
+          return `<button type="button" class="lifeline-chip ${isArmed(team, lf.id) ? 'armed' : ''}" data-life="${team}:${lf.id}" ${!avail ? 'disabled' : ''}>${lf.icon} ${lf.name}</button>`;
+        })
+        .join('');
+
+    return `
+      <div class="sj-lifelines-bar">
+        <div class="sj-lifeline-panel panel-blue">
+          <span class="sj-lifeline-title">🔵 ${settings.blueTeamName}</span>
+          <div class="sj-lifeline-btns">${renderBtns('blue')}</div>
+        </div>
+        <div class="sj-lifeline-panel panel-red">
+          <span class="sj-lifeline-title">🔴 ${settings.redTeamName}</span>
+          <div class="sj-lifeline-btns">${renderBtns('red')}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    const root = document.getElementById('gameView');
+    if (!root || !state) return;
+
+    const settings = window.StorageService.getSettings();
+    const totalQ = state.columns.reduce((s, c) => s + c.questions.length, 0);
+    const doneQ = state.columns.reduce((s, c) => s + c.questions.filter((q) => q.answered).length, 0);
+
+    const columnsHTML = state.columns
+      .map((col, colIdx) => {
+        const iconHTML = col.category.icon
+          ? `<img src="${col.category.icon}" alt="${col.category.name}" style="object-fit: contain" />`
+          : `<span style="font-size:1.35rem;">${col.category.emoji || '⭐'}</span>`;
+
+        const tilesHTML = col.questions
+          .map((q, qIdx) => {
+            const wonCls = q.answered
+              ? q.winner === 'blue'
+                ? 'won-blue'
+                : q.winner === 'red'
+                  ? 'won-red'
+                  : 'won-none'
+              : `pts-${q.points}`;
+            const sub = q.answered
+              ? q.winner === 'blue'
+                ? '🔵'
+                : q.winner === 'red'
+                  ? '🔴'
+                  : '⚪'
+              : q.points === 200
+                ? 'سهل'
+                : q.points === 400
+                  ? 'متوسط'
+                  : 'صعب 🔥';
+
+            return `
+              <button type="button" class="sj-tile ${wonCls}" data-sj-tile="${colIdx}:${qIdx}" ${q.answered ? 'disabled' : ''}>
+                <span>${q.points}</span>
+                <span class="sj-tile-sub">${sub}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="sj-cat-column">
+            <div class="sj-cat-header">
+              ${iconHTML}
+              <span>${col.category.name}</span>
+            </div>
+            <div class="sj-tiers-grid">${tilesHTML}</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    root.innerHTML = `
+      <div class="arena-topbar">
+        <div class="arena-topbar-group">
+          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="sjBackBtn">→ خروج للفئات</button>
+          <span class="arena-cat-chip">💬 ${state.matchTitle} (${doneQ}/${totalQ} سؤال)</span>
+        </div>
+
+        <div class="arena-topbar-group">
+          <div class="turn-switcher">
+            <button type="button" class="turn-btn ${state.activeTurn === 'blue' ? 'active-blue' : ''}" id="sjTurnBlue">🔵 ${settings.blueTeamName}</button>
+            <button type="button" class="turn-btn ${state.activeTurn === 'red' ? 'active-red' : ''}" id="sjTurnRed">🔴 ${settings.redTeamName}</button>
+          </div>
+        </div>
+      </div>
+
+      ${renderLifelinesBar(settings)}
+
+      <!-- Full 6-Category x 6-Question (36 Tiles) Board -->
+      <div class="sj-board-grid" style="grid-template-columns:repeat(3, 1fr);">
+        ${columnsHTML}
+      </div>
+
+      <div class="arena-actions-bar">
+        <span style="font-weight:900;font-size:0.92rem;">تمت الإجابة على ${doneQ} من ${totalQ} سؤال</span>
+        <button type="button" class="nb-btn nb-btn-dark" id="sjFinishBtn">🏁 إنهاء المباراة وإعلان الفائز</button>
+      </div>
+    `;
+
+    root.querySelector('#sjBackBtn')?.addEventListener('click', () => {
+      cleanup();
+      window.App.showLobbyView('seen_jeem');
+    });
+    root.querySelector('#sjTurnBlue')?.addEventListener('click', () => {
+      state.activeTurn = 'blue';
+      window.App.setHeaderActiveTurn('blue');
+      render();
+    });
+    root.querySelector('#sjTurnRed')?.addEventListener('click', () => {
+      state.activeTurn = 'red';
+      window.App.setHeaderActiveTurn('red');
+      render();
+    });
+    root.querySelector('#sjFinishBtn')?.addEventListener('click', () => {
+      const scores = window.StorageService.getScores();
+      if (state.finished) showWinnerModal(scores.blue > scores.red ? 'blue' : scores.red > scores.blue ? 'red' : 'draw', scores);
+      else finishBoard();
+    });
+
+    root.querySelectorAll('[data-life]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [team, type] = btn.getAttribute('data-life').split(':');
+        armLifeline(team, type);
+      });
+    });
+
+    root.querySelectorAll('[data-sj-tile]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [cIdx, qIdx] = btn.getAttribute('data-sj-tile').split(':').map(Number);
+        openQuestionModal(cIdx, qIdx);
+      });
+    });
+  }
+
+  return { startMatch, cleanup };
+})();

@@ -1,0 +1,31 @@
+# Environment variables & API keys (never commit secrets)
+.env
+.env.*
+*.env
+*api_key*
+*apikey*
+*secret*
+*secrets*
+*credentials*
+*.key
+*.pem
+config.local.json
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.tmp
+*.bak
+
+# Duplicate unpacked archive folder (official icons live in assets/icons/)
+assetsicons/

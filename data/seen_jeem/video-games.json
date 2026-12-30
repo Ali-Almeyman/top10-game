@@ -1,0 +1,103 @@
+{
+  "mode": "seen_jeem",
+  "categoryId": "video-games",
+  "targetGames": 20,
+  "games": [
+    {
+      "id": "video-games-sj-1",
+      "title": "س ج ألعاب فيديو (GTA/سولز) — الجولة 1",
+      "questions": [
+        {
+          "id": "q1",
+          "points": 200,
+          "question": "ما اسم الشخصيات الثلاث الرئيسية القابلة للعب في GTA V؟",
+          "answer": "مايكل، فرانكلين، وتريفور",
+          "hint": "ثلاثي مدينة لوس سانتوس"
+        },
+        {
+          "id": "q2",
+          "points": 200,
+          "question": "ما اسم الاستوديو الياباني المطور لسلسلة Dark Souls و Elden Ring؟",
+          "answer": "فروم سوفتوير (FromSoftware)",
+          "hint": "بقيادة هيديتاكا ميازاكي"
+        },
+        {
+          "id": "q3",
+          "points": 400,
+          "question": "ما اسم المدينة الخيالية المستوحاة من ميامي التي ستدور فيها أحداث GTA VI؟",
+          "answer": "فايس سيتي (Vice City)",
+          "hint": "في ولاية ليونيدا"
+        },
+        {
+          "id": "q4",
+          "points": 400,
+          "question": "ما هي العبارة الشهيرة التي تقولها مالينيا في إلدن رينغ كلما قتلتك؟",
+          "answer": "I am Malenia, Blade of Miquella",
+          "hint": "أنا مالينيا، نصل ميكيلا"
+        },
+        {
+          "id": "q5",
+          "points": 600,
+          "question": "ما اسم بطل لعبة GTA San Andreas الشهير وعبارته الافتتاحية؟",
+          "answer": "كارل جونسون (CJ)",
+          "hint": "Ah shit, here we go again"
+        },
+        {
+          "id": "q6",
+          "points": 600,
+          "question": "أي لعبتين من FromSoftware فازتا بجائزة لعبة العام (GOTY) في حفل The Game Awards؟",
+          "answer": "Sekiro (2019) و Elden Ring (2022)",
+          "hint": "إحداهما عن الشينوبي والأخرى عالم مفتوح"
+        }
+      ]
+    },
+    {
+      "id": "video-games-sj-2",
+      "title": "س ج ألعاب فيديو (GTA/سولز) — الجولة 2",
+      "questions": [
+        {
+          "id": "q1",
+          "points": 200,
+          "question": "ما اسم الحصان الروحي الذي يمتطيه اللاعب في إلدن رينغ؟",
+          "answer": "تورنت (Torrent)",
+          "hint": "تستدعيه بالصفارة"
+        },
+        {
+          "id": "q2",
+          "points": 200,
+          "question": "ما اسم بطل لعبة Red Dead Redemption 2 الأسطوري؟",
+          "answer": "آرثر مورغان",
+          "hint": "عضو عصابة داتش فان دير ليند"
+        },
+        {
+          "id": "q3",
+          "points": 400,
+          "question": "ما اسم القارورة التي يعالج بها اللاعب نفسه في سلسلة Dark Souls؟",
+          "answer": "قارورة الإيستوس (Estus Flask)",
+          "hint": "تمتلئ عند نار المخيم Bonfire"
+        },
+        {
+          "id": "q4",
+          "points": 400,
+          "question": "ما اسم المدينة القوطية المظلمة التي تجري فيها أحداث لعبة Bloodborne؟",
+          "answer": "يارنام (Yharnam)",
+          "hint": "مدينة الصيادين والوحوش"
+        },
+        {
+          "id": "q5",
+          "points": 600,
+          "question": "ما اسم الروائي الشهير صاحب «صراع العروش» الذي شارك في كتابة عالم Elden Ring؟",
+          "answer": "جورج آر. آر. مارتن",
+          "hint": "كتب الخلفية التاريخية للأراضي الوسطى"
+        },
+        {
+          "id": "q6",
+          "points": 600,
+          "question": "ما اسم أول لعبة أطلقت تصنيف ألعاب السولز عام 2009 حصرياً على PS3؟",
+          "answer": "ديمونز سولز (Demon's Souls)",
+          "hint": "حصلت على ريميك لـ PS5"
+        }
+      ]
+    }
+  ]
+}

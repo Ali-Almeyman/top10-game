@@ -1,0 +1,64 @@
+{
+  "mode": "top10",
+  "categoryId": "wrestling",
+  "targetGames": 20,
+  "games": [
+    {
+      "id": "wrestling-t10-1",
+      "title": "أشهر 10 مصارعين وأساطير في تاريخ الـ WWE",
+      "subtitle": "نجوم الحلبة الذين عشقهم الملايين",
+      "items": [
+        {
+          "rank": 1,
+          "answer": "أندرتيكر (The Undertaker)",
+          "stat": "الظاهرة — سلسلة راسلمينيا 21-0"
+        },
+        {
+          "rank": 2,
+          "answer": "جون سينا (John Cena)",
+          "stat": "16 مرة بطل عالم"
+        },
+        {
+          "rank": 3,
+          "answer": "ذا روك (The Rock)",
+          "stat": "بطل الشعب"
+        },
+        {
+          "rank": 4,
+          "answer": "ستون كولد ستيف أوستن",
+          "stat": "عصر الأتيتيود 3:16"
+        },
+        {
+          "rank": 5,
+          "answer": "رومان رينز (Roman Reigns)",
+          "stat": "زعيم القبيلة — 1316 يوماً"
+        },
+        {
+          "rank": 6,
+          "answer": "تريبل إتش (Triple H)",
+          "stat": "ملك الملوك"
+        },
+        {
+          "rank": 7,
+          "answer": "شون مايكلز (Shawn Michaels)",
+          "stat": "مستر راسلمينيا"
+        },
+        {
+          "rank": 8,
+          "answer": "راندي أورتن (Randy Orton)",
+          "stat": "الأفعى — RKO"
+        },
+        {
+          "rank": 9,
+          "answer": "بروك ليسنر (Brock Lesnar)",
+          "stat": "الوحش المتجسد"
+        },
+        {
+          "rank": 10,
+          "answer": "ري ميستيريو / هالك هوجان / سيث رولينز",
+          "stat": "أيقونات الحلبة"
+        }
+      ]
+    }
+  ]
+}
