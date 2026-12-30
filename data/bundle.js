@@ -5915,7 +5915,7 @@ window.PREGENERATED_DATA = {
     "silent-anime": [
       {
         "id": "silent-anime-sj-1",
-        "title": "س ج بلا كلام (أنمي) — الجولة 1",
+        "title": "س ج ولا كلمة أنمي — الجولة 1",
         "questions": [
           {
             "id": "q1",
@@ -5963,7 +5963,7 @@ window.PREGENERATED_DATA = {
       },
       {
         "id": "silent-anime-sj-2",
-        "title": "س ج بلا كلام (أنمي) — الجولة 2",
+        "title": "س ج ولا كلمة أنمي — الجولة 2",
         "questions": [
           {
             "id": "q1",
@@ -8661,7 +8661,7 @@ window.PREGENERATED_DATA = {
     "silent-anime": [
       {
         "id": "silent-anime-ch-1",
-        "title": "ولا كلمة (أنمي صامت) — الجولة 1",
+        "title": "ولا كلمة أنمي — الجولة 1",
         "cards": [
           {
             "id": "c1",
@@ -8703,7 +8703,7 @@ window.PREGENERATED_DATA = {
       },
       {
         "id": "silent-anime-ch-2",
-        "title": "ولا كلمة (أنمي صامت) — الجولة 2",
+        "title": "ولا كلمة أنمي — الجولة 2",
         "cards": [
           {
             "id": "c1",

@@ -12,11 +12,12 @@ Always follow these strict rules when working on this repository (`https://githu
   2. Run `git add .`, `git commit -m "<clear description>"`, and `git push`.
 - Never commit `.env`, `node_modules/`, or any file containing API keys or credentials.
 
-## 2. Official PNG Icons Only (No Hand-Drawn SVGs)
-- Always bind official transparent PNG assets from `assets/icons/` using `<img src="assets/icons/..." style="object-fit: contain">` without modifying or replacing the image files:
-  - **Main Mode Cards:** `mode_top10.png`, `mode_qa.png`, `mode_charades.png`
-  - **Core Categories:** `ucl.png`, `onepiece.png`, `saudi.png`, `nba.png`, `anime.png`, `naruto.png`, `bleach.png`, `epl.png`, `games.png`, `worldcup.png`, `charades.png`, `dragonball.png`
-- **Never** draw manual `<svg>` icons for categories or main mode cards (the only allowed SVG in the codebase is the programmatic scannable QR code rendered by `js/qrcode.js`).
+## 2. Official PNG Icons Only (No Hand-Drawn SVGs or Emojis for Icons)
+- Always bind the complete official 60-PNG pack from `assets/icons/` strictly following `assets/icons/icons_map.json` using `<img src="assets/icons/..." style="object-fit: contain">` without modifying or replacing the image files:
+  - **Main Mode Cards (3 HD PNGs):** `mode_top10.png`, `mode_qa.png`, `mode_charades.png`
+  - **Section Headers & Jump Bar (8 PNGs):** `section_saudi.png`, `section_islamic.png`, `section_football.png`, `section_other_sports.png`, `section_anime.png`, `section_movies_series.png`, `section_geography.png`, `section_games_general.png`
+  - **All 49 Categories:** Mapped 1:1 to `assets/icons/icons_map.json` (including `ولا كلمة أنمي` -> `charades.png`).
+- **Never** draw manual `<svg>` icons or substitute emojis for sections, categories, or main mode cards (the only allowed SVG in the codebase is the programmatic scannable QR code rendered by `js/qrcode.js`).
 
 ## 3. Strict 4-Screen Flow & Team Scorecard Visibility
 - **Team scorecards (`#headerTeams` — Red & Blue teams) MUST NEVER appear on Screen 1, Screen 2, or Screen 3.** They must be visible **only inside Screen 4 (`#gameView`)** during actual gameplay.

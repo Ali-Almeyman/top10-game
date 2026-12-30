@@ -1,0 +1,261 @@
+{
+  "modes": {
+    "توب 10": "mode_top10.png",
+    "سؤال وجواب": "mode_qa.png",
+    "ولا كلمة": "mode_charades.png"
+  },
+  "sections": [
+    {
+      "id": "saudi",
+      "title": "السعودية",
+      "section_icon": "section_saudi.png",
+      "categories": [
+        {
+          "name": "السعودية",
+          "icon": "cat_saudi.png"
+        },
+        {
+          "name": "الحرمين الشريفين",
+          "icon": "cat_haramain.png"
+        },
+        {
+          "name": "مناطق السعودية",
+          "icon": "cat_saudi_regions.png"
+        },
+        {
+          "name": "مطاعم السعودية",
+          "icon": "cat_saudi_food.png"
+        },
+        {
+          "name": "موسم الرياض",
+          "icon": "cat_riyadh_season.png"
+        },
+        {
+          "name": "شعارات ومشاريع سعودية",
+          "icon": "cat_saudi_projects.png"
+        },
+        {
+          "name": "لهجات وأمثال سعودية",
+          "icon": "cat_saudi_dialects.png"
+        },
+        {
+          "name": "التراث السعودي",
+          "icon": "cat_saudi_heritage.png"
+        }
+      ]
+    },
+    {
+      "id": "islamic",
+      "title": "إسلاميات",
+      "section_icon": "section_islamic.png",
+      "categories": [
+        {
+          "name": "القرآن الكريم",
+          "icon": "cat_quran.png"
+        },
+        {
+          "name": "السيرة النبوية",
+          "icon": "cat_seerah.png"
+        },
+        {
+          "name": "الصحابة رضي الله عنهم",
+          "icon": "cat_sahaba.png"
+        },
+        {
+          "name": "قصص الأنبياء",
+          "icon": "cat_prophets.png"
+        },
+        {
+          "name": "تاريخ إسلامي",
+          "icon": "cat_islamic_history.png"
+        }
+      ]
+    },
+    {
+      "id": "football",
+      "title": "كرة القدم",
+      "section_icon": "section_football.png",
+      "categories": [
+        {
+          "name": "دوري أبطال أوروبا",
+          "icon": "ucl.png"
+        },
+        {
+          "name": "الدوري السعودي",
+          "icon": "saudi.png"
+        },
+        {
+          "name": "الدوري الإنجليزي",
+          "icon": "epl.png"
+        },
+        {
+          "name": "كأس العالم",
+          "icon": "worldcup.png"
+        },
+        {
+          "name": "نادي الهلال",
+          "icon": "al_hilal.png"
+        },
+        {
+          "name": "نادي النصر",
+          "icon": "al_nassr.png"
+        },
+        {
+          "name": "نادي الاتحاد",
+          "icon": "al_ittihad.png"
+        },
+        {
+          "name": "نادي الأهلي",
+          "icon": "al_ahli.png"
+        }
+      ]
+    },
+    {
+      "id": "other_sports",
+      "title": "رياضات أخرى",
+      "section_icon": "section_other_sports.png",
+      "categories": [
+        {
+          "name": "NBA كرة السلة",
+          "icon": "nba.png"
+        },
+        {
+          "name": "مصارعة WWE",
+          "icon": "wwe.png"
+        },
+        {
+          "name": "قتال UFC",
+          "icon": "ufc.png"
+        },
+        {
+          "name": "فورمولا 1",
+          "icon": "formula1.png"
+        },
+        {
+          "name": "التنس الأرضي",
+          "icon": "tennis.png"
+        },
+        {
+          "name": "البادل",
+          "icon": "padel.png"
+        }
+      ]
+    },
+    {
+      "id": "anime",
+      "title": "أنمي",
+      "section_icon": "section_anime.png",
+      "categories": [
+        {
+          "name": "أنمي (شامل)",
+          "icon": "anime.png"
+        },
+        {
+          "name": "ون بيس",
+          "icon": "onepiece.png"
+        },
+        {
+          "name": "ناروتو",
+          "icon": "naruto.png"
+        },
+        {
+          "name": "بليتش",
+          "icon": "bleach.png"
+        },
+        {
+          "name": "دراغون بول",
+          "icon": "dragonball.png"
+        },
+        {
+          "name": "هجوم العمالقة",
+          "icon": "aot.png"
+        },
+        {
+          "name": "المحقق كونان",
+          "icon": "conan.png"
+        },
+        {
+          "name": "ولا كلمة أنمي",
+          "icon": "charades.png"
+        }
+      ]
+    },
+    {
+      "id": "movies_series",
+      "title": "أفلام ومسلسلات",
+      "section_icon": "section_movies_series.png",
+      "categories": [
+        {
+          "name": "عالم مارفل",
+          "icon": "marvel.png"
+        },
+        {
+          "name": "عالم دي سي (DC)",
+          "icon": "dc.png"
+        },
+        {
+          "name": "مسلسلات أجنبية",
+          "icon": "foreign_series.png"
+        },
+        {
+          "name": "مسلسلات خليجية",
+          "icon": "gulf_series.png"
+        }
+      ]
+    },
+    {
+      "id": "geography",
+      "title": "دول وجغرافيا",
+      "section_icon": "section_geography.png",
+      "categories": [
+        {
+          "name": "دول وعواصم",
+          "icon": "countries.png"
+        },
+        {
+          "name": "أعلام الدول",
+          "icon": "flags.png"
+        },
+        {
+          "name": "سياحة وسفر",
+          "icon": "travel.png"
+        },
+        {
+          "name": "طيران ومطارات",
+          "icon": "aviation.png"
+        },
+        {
+          "name": "تاريخ عالمي",
+          "icon": "world_history.png"
+        }
+      ]
+    },
+    {
+      "id": "games_general",
+      "title": "ألعاب وعام",
+      "section_icon": "section_games_general.png",
+      "categories": [
+        {
+          "name": "ألعاب فيديو (GTA/سولز)",
+          "icon": "games.png"
+        },
+        {
+          "name": "سلسلة GTA",
+          "icon": "gta.png"
+        },
+        {
+          "name": "عالم السيارات",
+          "icon": "cars.png"
+        },
+        {
+          "name": "تكنولوجيا وتقنية",
+          "icon": "tech.png"
+        },
+        {
+          "name": "معلومات عامة",
+          "icon": "general_info.png"
+        }
+      ]
+    }
+  ]
+}

@@ -42,8 +42,13 @@ window.App = (function () {
 
   function renderCatIconHTML(cat, size = 'card') {
     if (cat.icon) {
-      const cls = size === 'card' ? 'card-icon' : '';
-      return `<img class="${cls}" src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" loading="lazy" />`;
+      if (size === 'card') {
+        return `<img class="card-icon" src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" loading="lazy" />`;
+      }
+      if (size === 'dock') {
+        return `<img class="dock-cat-icon" src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />`;
+      }
+      return `<img class="setup-cat-icon" src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />`;
     }
     if (size === 'card') {
       return `<div class="category-emoji-medallion" style="background:${cat.color || '#F5B731'};">${cat.emoji || '⭐'}</div>`;
@@ -51,7 +56,14 @@ window.App = (function () {
     if (size === 'dock') {
       return `<span style="font-size:1.15rem;flex-shrink:0;">${cat.emoji || '⭐'}</span>`;
     }
-    return `<div style="width:46px;height:46px;border-radius:11px;border:2.5px solid #11372F;background:${cat.color || '#F5B731'};display:flex;align-items:center;justify-content:center;font-size:1.5rem;">${cat.emoji || '⭐'}</div>`;
+    return `<div style="width:52px;height:52px;border-radius:11px;border:2.5px solid #11372F;background:${cat.color || '#F5B731'};display:flex;align-items:center;justify-content:center;font-size:1.5rem;">${cat.emoji || '⭐'}</div>`;
+  }
+
+  function renderSectionIconHTML(sec, cls = 'section-header-icon') {
+    if (sec.sectionIcon) {
+      return `<img class="${cls}" src="${sec.sectionIcon}" alt="${sec.title}" style="object-fit: contain" />`;
+    }
+    return `<span style="font-size:1.25rem;">${sec.emoji || '⭐'}</span>`;
   }
 
   function refreshAccountHeader() {
@@ -205,7 +217,7 @@ window.App = (function () {
         const selCount = sec.categories.filter((c) => selectedCategoryIds.includes(c.id)).length;
         return `
           <button type="button" class="section-jump-pill ${selCount > 0 ? 'has-sel' : ''}" data-jump-sec="${sec.id}">
-            <span>${sec.emoji}</span>
+            ${renderSectionIconHTML(sec, 'section-jump-icon')}
             <span>${sec.title}</span>
             ${selCount > 0 ? `<span style="background:#11372F;color:#F5B731;border-radius:999px;padding:0 6px;font-size:0.74rem;">${selCount}</span>` : ''}
           </button>
@@ -358,7 +370,7 @@ window.App = (function () {
           <div class="cat-section ${isCollapsed ? 'collapsed' : ''}" id="sec-${sec.id}">
             <button type="button" class="cat-section-header" data-toggle-sec="${sec.id}">
               <span class="cat-section-title-group">
-                <span style="font-size:1.35rem;">${sec.emoji}</span>
+                ${renderSectionIconHTML(sec, 'section-header-icon')}
                 <span>${sec.title}</span>
               </span>
               <span class="cat-section-badges">

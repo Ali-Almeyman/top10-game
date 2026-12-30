@@ -1,10 +1,8 @@
 /**
  * categories.js
- * 3 Official Game Modes + 8 Collapsible Category Sections (49 rich categories).
- * Strictly preserves ALL 15 official transparent PNG icons inside `assets/icons/`:
- *  - Modes: mode_top10.png, mode_qa.png, mode_charades.png
- *  - Categories: ucl.png, onepiece.png, saudi.png, nba.png, anime.png, naruto.png,
- *                bleach.png, epl.png, games.png, worldcup.png, charades.png, dragonball.png
+ * Exact 3 Game Modes + 8 Collapsible Sections + 49 Categories,
+ * mapped literally to `assets/icons/icons_map.json` (60 high-res transparent PNG icons).
+ * Zero emojis or hand-drawn SVGs used for modes, sections, or built-in categories.
  */
 window.GAME_MODES = {
   top10: {
@@ -73,66 +71,66 @@ window.CATEGORY_SECTIONS = [
   {
     id: 'saudi',
     title: 'السعودية',
-    emoji: '🇸🇦',
+    sectionIcon: 'assets/icons/section_saudi.png',
     defaultOpen: true,
     categories: [
-      { id: 'saudi-general', name: 'السعودية', emoji: '🇸🇦', color: '#D3F2E7', totalGames: 20, keywords: ['السعودية', 'المملكة', 'الوطن', 'مدن'] },
-      { id: 'haramain', name: 'الحرمين الشريفين', emoji: '🕋', color: '#FCE6A6', totalGames: 20, keywords: ['الحرمين', 'مكة', 'المدينة', 'الكعبة', 'المسجد النبوي'] },
-      { id: 'saudi-regions', name: 'مناطق السعودية', emoji: '🗺️', color: '#E3F0FF', totalGames: 20, keywords: ['الوسطى', 'الغربية', 'الشرقية', 'الجنوب', 'الشمال', 'مناطق'] },
-      { id: 'saudi-restaurants', name: 'مطاعم السعودية', emoji: '🍽️', color: '#FFE5DF', totalGames: 20, keywords: ['مطاعم', 'البيك', 'أكل', 'السعودية', 'كبسة'] },
-      { id: 'riyadh-season', name: 'موسم الرياض', emoji: '🎡', color: '#EFE1FF', totalGames: 20, keywords: ['موسم الرياض', 'بوليفارد', 'الرياض', 'ترفيه'] },
-      { id: 'saudi-brands', name: 'شعارات ومشاريع سعودية', emoji: '🏗️', color: '#DFF5ED', totalGames: 20, keywords: ['شعارات سعودية', 'رؤية 2030', 'أرامكو', 'نيوم', 'شركات'] },
-      { id: 'saudi-dialect', name: 'لهجات وأمثال سعودية', emoji: '🗣️', color: '#FFF0C8', totalGames: 20, keywords: ['لهجات', 'أمثال', 'شعبي', 'سعودي'] },
-      { id: 'saudi-heritage', name: 'التراث السعودي', emoji: '☕', color: '#F5E4D0', totalGames: 20, keywords: ['التراث', 'القهوة السعودية', 'الدرعية', 'الجنادرية'] }
+      { id: 'saudi-general', name: 'السعودية', icon: 'assets/icons/cat_saudi.png', totalGames: 20, keywords: ['السعودية', 'المملكة', 'الوطن', 'مدن'] },
+      { id: 'haramain', name: 'الحرمين الشريفين', icon: 'assets/icons/cat_haramain.png', totalGames: 20, keywords: ['الحرمين', 'مكة', 'المدينة', 'الكعبة', 'المسجد النبوي'] },
+      { id: 'saudi-regions', name: 'مناطق السعودية', icon: 'assets/icons/cat_saudi_regions.png', totalGames: 20, keywords: ['الوسطى', 'الغربية', 'الشرقية', 'الجنوب', 'الشمال', 'مناطق'] },
+      { id: 'saudi-restaurants', name: 'مطاعم السعودية', icon: 'assets/icons/cat_saudi_food.png', totalGames: 20, keywords: ['مطاعم', 'البيك', 'أكل', 'السعودية', 'كبسة'] },
+      { id: 'riyadh-season', name: 'موسم الرياض', icon: 'assets/icons/cat_riyadh_season.png', totalGames: 20, keywords: ['موسم الرياض', 'بوليفارد', 'الرياض', 'ترفيه'] },
+      { id: 'saudi-brands', name: 'شعارات ومشاريع سعودية', icon: 'assets/icons/cat_saudi_projects.png', totalGames: 20, keywords: ['شعارات سعودية', 'رؤية 2030', 'أرامكو', 'نيوم', 'شركات'] },
+      { id: 'saudi-dialect', name: 'لهجات وأمثال سعودية', icon: 'assets/icons/cat_saudi_dialects.png', totalGames: 20, keywords: ['لهجات', 'أمثال', 'شعبي', 'سعودي'] },
+      { id: 'saudi-heritage', name: 'التراث السعودي', icon: 'assets/icons/cat_saudi_heritage.png', totalGames: 20, keywords: ['التراث', 'القهوة السعودية', 'الدرعية', 'الجنادرية'] }
     ]
   },
   {
     id: 'islamic',
     title: 'إسلاميات',
-    emoji: '🕌',
+    sectionIcon: 'assets/icons/section_islamic.png',
     defaultOpen: true,
     categories: [
-      { id: 'quran', name: 'القرآن الكريم', emoji: '📖', color: '#D8F3E5', totalGames: 20, keywords: ['القرآن', 'سور', 'آيات', 'إسلاميات'] },
-      { id: 'seerah', name: 'السيرة النبوية', emoji: '🌙', color: '#FCE9B6', totalGames: 20, keywords: ['السيرة', 'الرسول', 'غزوات', 'إسلاميات'] },
-      { id: 'sahaba', name: 'الصحابة رضي الله عنهم', emoji: '⚔️', color: '#E6ECFA', totalGames: 20, keywords: ['الصحابة', 'العشرة المبشرون', 'إسلاميات'] },
-      { id: 'prophets', name: 'قصص الأنبياء', emoji: '📜', color: '#F8E3D4', totalGames: 20, keywords: ['الأنبياء', 'قصص', 'معجزات', 'إسلاميات'] },
-      { id: 'islamic-history', name: 'تاريخ إسلامي', emoji: '🕌', color: '#DFF2EC', totalGames: 20, keywords: ['تاريخ إسلامي', 'الأندلس', 'الخلفاء', 'فتوحات'] }
+      { id: 'quran', name: 'القرآن الكريم', icon: 'assets/icons/cat_quran.png', totalGames: 20, keywords: ['القرآن', 'سور', 'آيات', 'إسلاميات'] },
+      { id: 'seerah', name: 'السيرة النبوية', icon: 'assets/icons/cat_seerah.png', totalGames: 20, keywords: ['السيرة', 'الرسول', 'غزوات', 'إسلاميات'] },
+      { id: 'sahaba', name: 'الصحابة رضي الله عنهم', icon: 'assets/icons/cat_sahaba.png', totalGames: 20, keywords: ['الصحابة', 'العشرة المبشرون', 'إسلاميات'] },
+      { id: 'prophets', name: 'قصص الأنبياء', icon: 'assets/icons/cat_prophets.png', totalGames: 20, keywords: ['الأنبياء', 'قصص', 'معجزات', 'إسلاميات'] },
+      { id: 'islamic-history', name: 'تاريخ إسلامي', icon: 'assets/icons/cat_islamic_history.png', totalGames: 20, keywords: ['تاريخ إسلامي', 'الأندلس', 'الخلفاء', 'فتوحات'] }
     ]
   },
   {
     id: 'football',
     title: 'كرة القدم',
-    emoji: '⚽',
+    sectionIcon: 'assets/icons/section_football.png',
     defaultOpen: true,
     categories: [
       { id: 'ucl', name: 'دوري أبطال أوروبا', icon: 'assets/icons/ucl.png', totalGames: 20, keywords: ['دوري أبطال أوروبا', 'الشامبيونز', 'ريال مدريد', 'برشلونة', 'ucl'] },
       { id: 'saudi-league', name: 'الدوري السعودي', icon: 'assets/icons/saudi.png', totalGames: 20, keywords: ['الدوري السعودي', 'روشن', 'كرة قدم'] },
       { id: 'premier-league', name: 'الدوري الإنجليزي', icon: 'assets/icons/epl.png', totalGames: 20, keywords: ['الدوري الإنجليزي', 'البريميرليغ', 'ليفربول', 'سيتي', 'أرسنال'] },
       { id: 'world-cup', name: 'كأس العالم', icon: 'assets/icons/worldcup.png', totalGames: 20, keywords: ['كأس العالم', 'المونديال', 'فيفا', 'الأرجنتين', 'البرازيل'] },
-      { id: 'al-hilal', name: 'نادي الهلال', emoji: '🔵', color: '#DCEBFF', totalGames: 20, keywords: ['الهلال', 'الزعيم', 'سالم الدوسري', 'السعودية'] },
-      { id: 'al-nassr', name: 'نادي النصر', emoji: '🟡', color: '#FFF2B8', totalGames: 20, keywords: ['النصر', 'العالمي', 'ماجد عبدالله', 'رونالدو'] },
-      { id: 'al-ittihad', name: 'نادي الاتحاد', emoji: '🐯', color: '#FFE8B0', totalGames: 20, keywords: ['الاتحاد', 'العميد', 'النمور', 'محمد نور'] },
-      { id: 'al-ahli', name: 'نادي الأهلي', emoji: '🟢', color: '#D4F5DF', totalGames: 20, keywords: ['الأهلي', 'الراقي', 'الملكي', 'السومة'] }
+      { id: 'al-hilal', name: 'نادي الهلال', icon: 'assets/icons/al_hilal.png', totalGames: 20, keywords: ['الهلال', 'الزعيم', 'سالم الدوسري', 'السعودية'] },
+      { id: 'al-nassr', name: 'نادي النصر', icon: 'assets/icons/al_nassr.png', totalGames: 20, keywords: ['النصر', 'العالمي', 'ماجد عبدالله', 'رونالدو'] },
+      { id: 'al-ittihad', name: 'نادي الاتحاد', icon: 'assets/icons/al_ittihad.png', totalGames: 20, keywords: ['الاتحاد', 'العميد', 'النمور', 'محمد نور'] },
+      { id: 'al-ahli', name: 'نادي الأهلي', icon: 'assets/icons/al_ahli.png', totalGames: 20, keywords: ['الأهلي', 'الراقي', 'الملكي', 'السومة'] }
     ]
   },
   {
-    id: 'other-sports',
+    id: 'other_sports',
     title: 'رياضات أخرى',
-    emoji: '🏀',
+    sectionIcon: 'assets/icons/section_other_sports.png',
     defaultOpen: true,
     categories: [
       { id: 'nba', name: 'NBA كرة السلة', icon: 'assets/icons/nba.png', totalGames: 20, keywords: ['nba', 'كرة السلة', 'ليبرون', 'جوردان', 'سلة'] },
-      { id: 'wrestling', name: 'مصارعة WWE', emoji: '🤼', color: '#FFE0DB', totalGames: 20, keywords: ['مصارعة', 'wwe', 'أندرتيكر', 'جون سينا', 'رومان رينز'] },
-      { id: 'ufc', name: 'قتال UFC', emoji: '🥊', color: '#FCDCD8', totalGames: 20, keywords: ['ufc', 'mma', 'خبيب', 'إسلام مخاتشيف', 'فنون قتالية'] },
-      { id: 'formula1', name: 'فورمولا 1', emoji: '🏎️', color: '#FFE3E3', totalGames: 20, keywords: ['formula 1', 'f1', 'فورمولا', 'سباقات', 'فيرستابن', 'هاميلتون'] },
-      { id: 'tennis', name: 'التنس الأرضي', emoji: '🎾', color: '#E8F7C8', totalGames: 20, keywords: ['تنس', 'فيدرر', 'نادال', 'ديوكوفيتش', 'غراند سلام'] },
-      { id: 'padel', name: 'البادل', emoji: '🏓', color: '#D8F3F0', totalGames: 20, keywords: ['بادل', 'padel', 'مضرب', 'رياضة'] }
+      { id: 'wrestling', name: 'مصارعة WWE', icon: 'assets/icons/wwe.png', totalGames: 20, keywords: ['مصارعة', 'wwe', 'أندرتيكر', 'جون سينا', 'رومان رينز'] },
+      { id: 'ufc', name: 'قتال UFC', icon: 'assets/icons/ufc.png', totalGames: 20, keywords: ['ufc', 'mma', 'خبيب', 'إسلام مخاتشيف', 'فنون قتالية'] },
+      { id: 'formula1', name: 'فورمولا 1', icon: 'assets/icons/formula1.png', totalGames: 20, keywords: ['formula 1', 'f1', 'فورمولا', 'سباقات', 'فيرستابن', 'هاميلتون'] },
+      { id: 'tennis', name: 'التنس الأرضي', icon: 'assets/icons/tennis.png', totalGames: 20, keywords: ['تنس', 'فيدرر', 'نادال', 'ديوكوفيتش', 'غراند سلام'] },
+      { id: 'padel', name: 'البادل', icon: 'assets/icons/padel.png', totalGames: 20, keywords: ['بادل', 'padel', 'مضرب', 'رياضة'] }
     ]
   },
   {
     id: 'anime',
     title: 'أنمي',
-    emoji: '🎌',
+    sectionIcon: 'assets/icons/section_anime.png',
     defaultOpen: true,
     categories: [
       { id: 'anime-all', name: 'أنمي (شامل)', icon: 'assets/icons/anime.png', totalGames: 20, keywords: ['أنمي', 'انمي', 'شامل', 'شونين', 'anime'] },
@@ -140,57 +138,57 @@ window.CATEGORY_SECTIONS = [
       { id: 'naruto', name: 'ناروتو', icon: 'assets/icons/naruto.png', totalGames: 20, keywords: ['ناروتو', 'ساسكي', 'كونوها', 'شيبودن'] },
       { id: 'bleach', name: 'بليتش', icon: 'assets/icons/bleach.png', totalGames: 20, keywords: ['بليتش', 'ايتشيغو', 'بانكاي', 'bleach'] },
       { id: 'dragon-ball', name: 'دراغون بول', icon: 'assets/icons/dragonball.png', totalGames: 20, keywords: ['دراغون بول', 'غوكو', 'فيجيتا', 'dragon ball'] },
-      { id: 'silent-anime', name: 'بلا كلام (أنمي)', icon: 'assets/icons/charades.png', totalGames: 20, keywords: ['بلا كلام', 'ولا كلمة', 'أنمي', 'تمثيل'] },
-      { id: 'aot', name: 'هجوم العمالقة', emoji: '🧣', color: '#F3DFD6', totalGames: 20, keywords: ['هجوم العمالقة', 'إيرين', 'ليفاي', 'aot', 'عمالقة'] },
-      { id: 'conan', name: 'المحقق كونان', emoji: '🔎', color: '#DCEBFF', totalGames: 20, keywords: ['كونان', 'سينشي', 'المنظمة السوداء', 'المحقق'] }
+      { id: 'aot', name: 'هجوم العمالقة', icon: 'assets/icons/aot.png', totalGames: 20, keywords: ['هجوم العمالقة', 'إيرين', 'ليفاي', 'aot', 'عمالقة'] },
+      { id: 'conan', name: 'المحقق كونان', icon: 'assets/icons/conan.png', totalGames: 20, keywords: ['كونان', 'سينشي', 'المنظمة السوداء', 'المحقق'] },
+      { id: 'silent-anime', name: 'ولا كلمة أنمي', icon: 'assets/icons/charades.png', totalGames: 20, keywords: ['ولا كلمة أنمي', 'ولا كلمة', 'أنمي', 'تمثيل', 'صامت'] }
     ]
   },
   {
-    id: 'movies-tv',
+    id: 'movies_series',
     title: 'أفلام ومسلسلات',
-    emoji: '🎬',
+    sectionIcon: 'assets/icons/section_movies_series.png',
     defaultOpen: true,
     categories: [
-      { id: 'marvel', name: 'عالم مارفل', emoji: '🦸', color: '#FFE0E0', totalGames: 20, keywords: ['مارفل', 'أفنجرز', 'آيرون مان', 'سبايدرمان', 'marvel'] },
-      { id: 'dc', name: 'عالم دي سي (DC)', emoji: '🦇', color: '#E3E8F2', totalGames: 20, keywords: ['دي سي', 'باتمان', 'سوبرمان', 'جوكر', 'dc'] },
-      { id: 'foreign-series', name: 'مسلسلات أجنبية', emoji: '📺', color: '#FBEBC4', totalGames: 20, keywords: ['مسلسلات أجنبية', 'بريكنغ باد', 'صراع العروش', 'أفلام'] },
-      { id: 'gulf-series', name: 'مسلسلات خليجية', emoji: '🎭', color: '#F6E2CE', totalGames: 20, keywords: ['مسلسلات خليجية', 'طاش ما طاش', 'شباب البومب', 'درب الزلق'] }
+      { id: 'marvel', name: 'عالم مارفل', icon: 'assets/icons/marvel.png', totalGames: 20, keywords: ['مارفل', 'أفنجرز', 'آيرون مان', 'سبايدرمان', 'marvel'] },
+      { id: 'dc', name: 'عالم دي سي (DC)', icon: 'assets/icons/dc.png', totalGames: 20, keywords: ['دي سي', 'باتمان', 'سوبرمان', 'جوكر', 'dc'] },
+      { id: 'foreign-series', name: 'مسلسلات أجنبية', icon: 'assets/icons/foreign_series.png', totalGames: 20, keywords: ['مسلسلات أجنبية', 'بريكنغ باد', 'صراع العروش', 'أفلام'] },
+      { id: 'gulf-series', name: 'مسلسلات خليجية', icon: 'assets/icons/gulf_series.png', totalGames: 20, keywords: ['مسلسلات خليجية', 'طاش ما طاش', 'شباب البومب', 'درب الزلق'] }
     ]
   },
   {
     id: 'geography',
     title: 'دول وجغرافيا',
-    emoji: '🌍',
+    sectionIcon: 'assets/icons/section_geography.png',
     defaultOpen: true,
     categories: [
-      { id: 'capitals', name: 'دول وعواصم', emoji: '🏛️', color: '#DFF2EB', totalGames: 20, keywords: ['دول', 'عواصم', 'جغرافيا', 'عالم'] },
-      { id: 'flags', name: 'أعلام الدول', emoji: '🚩', color: '#FFE8DC', totalGames: 20, keywords: ['أعلام', 'رايات', 'دول', 'جغرافيا'] },
-      { id: 'travel', name: 'سياحة وسفر', emoji: '🧳', color: '#E2F3FF', totalGames: 20, keywords: ['سياحة', 'سفر', 'معالم', 'مدن سياحية'] },
-      { id: 'aviation', name: 'طيران ومطارات', emoji: '✈️', color: '#E6EEFA', totalGames: 20, keywords: ['طيران', 'مطارات', 'بوينغ', 'إيرباص', 'خطوط'] },
-      { id: 'world-history', name: 'تاريخ عالمي', emoji: '⏳', color: '#F5E8D3', totalGames: 20, keywords: ['تاريخ', 'حضارات', 'معارك', 'علماء'] }
+      { id: 'capitals', name: 'دول وعواصم', icon: 'assets/icons/countries.png', totalGames: 20, keywords: ['دول', 'عواصم', 'جغرافيا', 'عالم'] },
+      { id: 'flags', name: 'أعلام الدول', icon: 'assets/icons/flags.png', totalGames: 20, keywords: ['أعلام', 'رايات', 'دول', 'جغرافيا'] },
+      { id: 'travel', name: 'سياحة وسفر', icon: 'assets/icons/travel.png', totalGames: 20, keywords: ['سياحة', 'سفر', 'معالم', 'مدن سياحية'] },
+      { id: 'aviation', name: 'طيران ومطارات', icon: 'assets/icons/aviation.png', totalGames: 20, keywords: ['طيران', 'مطارات', 'بوينغ', 'إيرباص', 'خطوط'] },
+      { id: 'world-history', name: 'تاريخ عالمي', icon: 'assets/icons/world_history.png', totalGames: 20, keywords: ['تاريخ', 'حضارات', 'معارك', 'علماء'] }
     ]
   },
   {
-    id: 'games-general',
+    id: 'games_general',
     title: 'ألعاب وعام',
-    emoji: '🎮',
+    sectionIcon: 'assets/icons/section_games_general.png',
     defaultOpen: true,
     categories: [
       { id: 'video-games', name: 'ألعاب فيديو (GTA/سولز)', icon: 'assets/icons/games.png', totalGames: 20, keywords: ['ألعاب فيديو', 'العاب', 'gta', 'سولز', 'إلدن رينغ'] },
-      { id: 'gta-series', name: 'سلسلة GTA', emoji: '🚗', color: '#FFE7C2', totalGames: 20, keywords: ['gta', 'قراند', 'روكستار', 'سان أندرياس'] },
-      { id: 'cars', name: 'عالم السيارات', emoji: '🚘', color: '#E4ECEF', totalGames: 20, keywords: ['سيارات', 'تويوتا', 'مرسيدس', 'فيراري', 'بورش'] },
-      { id: 'tech', name: 'تكنولوجيا وتقنية', emoji: '💻', color: '#DFECFF', totalGames: 20, keywords: ['تكنولوجيا', 'تقنية', 'آبل', 'ذكاء اصطناعي', 'برمجة'] },
-      { id: 'general-knowledge', name: 'معلومات عامة', emoji: '🧠', color: '#FCE7F3', totalGames: 20, keywords: ['معلومات عامة', 'ثقافة', 'علوم', 'متنوع'] }
+      { id: 'gta-series', name: 'سلسلة GTA', icon: 'assets/icons/gta.png', totalGames: 20, keywords: ['gta', 'قراند', 'روكستار', 'سان أندرياس'] },
+      { id: 'cars', name: 'عالم السيارات', icon: 'assets/icons/cars.png', totalGames: 20, keywords: ['سيارات', 'تويوتا', 'مرسيدس', 'فيراري', 'بورش'] },
+      { id: 'tech', name: 'تكنولوجيا وتقنية', icon: 'assets/icons/tech.png', totalGames: 20, keywords: ['تكنولوجيا', 'تقنية', 'آبل', 'ذكاء اصطناعي', 'برمجة'] },
+      { id: 'general-knowledge', name: 'معلومات عامة', icon: 'assets/icons/general_info.png', totalGames: 20, keywords: ['معلومات عامة', 'ثقافة', 'علوم', 'متنوع'] }
     ]
   }
 ];
 
-// Flat list of all built-in categories with `sectionId` & `sectionTitle` attached
+// Flat list of all built-in categories with `sectionId`, `sectionTitle`, and `sectionIcon` attached
 window.BUILTIN_CATEGORIES = window.CATEGORY_SECTIONS.flatMap((sec) =>
   sec.categories.map((cat) => ({
     ...cat,
     sectionId: sec.id,
     sectionTitle: sec.title,
-    sectionEmoji: sec.emoji
+    sectionIcon: sec.sectionIcon
   }))
 );
