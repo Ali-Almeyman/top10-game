@@ -73,8 +73,8 @@
       "order": 5,
       "id": "anime",
       "title": "أنمي",
-      "status": "pending",
-      "completedAt": null,
+      "status": "done",
+      "completedAt": "2026-12-30",
       "categories": [
         "anime-all",
         "one-piece",
@@ -85,7 +85,7 @@
         "conan",
         "silent-anime"
       ],
-      "notes": ""
+      "notes": "Upgraded all 14 Anime Seen Jeem games across 8 categories (84 unique questions with clear official Arabic/Romaji names, zero trivialities, deep 400 & 600 lore escalation) and audited all 14 Anime Top 10 games (updated 2026 best-selling manga incl. KochiKame rank 9, One Piece Elbaf/Loki trap, fixed Naruto Bijuu trap, removed multi-answer crammed slots, 0 item/trap overlap across all 84 traps 3x-200 & 3x-300)."
     },
     {
       "order": 6,
