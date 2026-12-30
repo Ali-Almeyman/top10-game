@@ -2,11 +2,16 @@
  * mode-top10.js
  * Complete 6-Round Top 10 Match Engine (Screen 4):
  *  1. Mandatory Reverse Scoring System: Rank 1 = 100 pts ... Rank 10 = 1000 pts (doubled with ×2 lifeline)
- *  2. Secret Forbidden Words Trap System: Never shown on main screen; prominent red Neo-Brutalist
- *     "🚫 كلمة محظورة" deduction controls (-200 / -300 pts) with shake + siren + red alert + turn switch
+ *  2. Secret Forbidden Words Trap System (6 traps per game: 3x-200 & 3x-300): Never shown on main screen;
+ *     prominent red Neo-Brutalist deduction controls (-200 / -300) + shake + siren + red alert + turn switch
  *  3. Referee QR Code (`referee.html`): Dedicated pre-match QR screen before Round 1 + persistent
- *     "📱 باركود الحكم" button in the top bar during the match (100% static / GitHub Pages compatible)
- *  4. Supports all 4 configurable lifelines + permanent recording in `played_games_${email}`
+ *     "📱 باركود الحكم" button in the top bar (100% static / GitHub Pages compatible)
+ *  4. Smart Answer Check (`js/smart-matcher.js`) when skipping Referee (`refereeBypassed = true`):
+ *     - Toggleable Smart Input Box below question banner
+ *     - 100% match -> auto-reveal & points
+ *     - 75%–99% match -> percentage confirmation (Approve & Reveal / Reject & Switch Turn)
+ *     - Trap match -> auto-deduct (-200/-300) & switch turn without exposing hidden traps
+ *     - Full Undo ("↩️ تراجع عن آخر حركة") reverting any accidental reveal/input/trap/action cleanly
  */
 window.Top10Mode = (function () {
   let match = null;
@@ -56,7 +61,7 @@ window.Top10Mode = (function () {
     return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
-  /** Builds a short, clean, GitHub-Pages-compatible URL for `referee.html` (stays compact even with Arabic names) */
+  /** Builds a short, clean, GitHub-Pages-compatible URL for `referee.html` */
   function buildRefereeUrl() {
     if (!match) return 'referee.html';
     const builtin = window.BUILTIN_CATEGORIES || [];
@@ -69,7 +74,6 @@ window.Top10Mode = (function () {
     params.set('g', tokens.join(','));
     if (match.forbiddenPenalty === 300) params.set('p', '300');
 
-    // Only encode custom Arabic names/title (compact Base64URL is ~2.3x shorter than %XX encoding!)
     const meta = {};
     if (match.title && match.title !== 'تحدي الاستراحة') meta.t = match.title.slice(0, 32);
     if (match.blueTeamName && match.blueTeamName !== 'الفريق الأزرق') meta.b = match.blueTeamName.slice(0, 24);
@@ -103,8 +107,6 @@ window.Top10Mode = (function () {
       return;
     }
 
-    // Pre-resolve the exact gameIndex & game object for all 6 rounds upfront
-    // so the Referee QR Code and Main Screen are 100% locked to the exact same 6 rounds!
     const rounds = [];
     for (const cat of cats) {
       const picked = await window.DataLoader.pickNextUnplayedGame('top10', cat.id);
@@ -142,7 +144,8 @@ window.Top10Mode = (function () {
         red: { ...enabled }
       },
       armedLifeline: null,
-      preMatchQrDone: false
+      refereeBypassed: false,
+      showSmartBox: false
     };
 
     window.App.showGameView();
@@ -182,7 +185,7 @@ window.Top10Mode = (function () {
           <span class="arena-cat-chip">🏆 ${match.title} — تجهيز الحكم</span>
         </div>
         <span class="played-pill" style="background:#FFF3CC;border:2px solid #11372F;">
-          النقاط العكسية: 100 → 1000 • الفخ: -${match.forbiddenPenalty} نقطة
+          النقاط العكسية: 100 → 1000 • الفخاخ: -200 / -300
         </span>
       </div>
 
@@ -190,7 +193,8 @@ window.Top10Mode = (function () {
         <span class="top10-q-tag" style="font-size:0.9rem;padding:4px 16px;">🧑‍⚖️ باركود الحكم السري — توب 10</span>
         <h2 style="font-size:1.55rem;font-weight:900;color:#11372F;">امسح الباركود بجوال الحكم قبل بدء الجولة الأولى</h2>
         <p style="font-size:0.94rem;font-weight:700;color:#2B534A;max-width:560px;line-height:1.6;">
-          يفتح الباركود صفحة <code>referee.html</code> على جوال الحكم فقط، وتعرض له جميع الإجابات الـ 10 الصحيحة بنقاطها العكسية (100 إلى 1000) بالإضافة إلى <strong>الكلمات المحظورة (الفخ)</strong> لجميع الجولات الـ ${match.rounds.length}!
+          يفتح الباركود صفحة <code>referee.html</code> على جوال الحكم فقط، وتعرض له الإجابات الـ 10 الصحيحة (100 إلى 1000) و<strong>الكلمات المحظورة الست (3 فخاخ -200 و3 فخاخ ثقيلة -300)</strong> لجميع الجولات!
+          <br>وإذا اخترت <strong>«تخطي»</strong>، سيتفعّل تلقائياً صندوق <strong>«✍️ الكتابة الذكية»</strong> للتحقق التلقائي من الإجابات والفخاخ!
         </p>
 
         <div class="qr-frame">${qrSVG}</div>
@@ -202,12 +206,12 @@ window.Top10Mode = (function () {
             مسح الحكم الباركود — ابدأ الجولة الأولى ▶
           </button>
           <button type="button" class="nb-btn nb-btn-cream" id="refSkipBtn">
-            تخطي (اللعب بدون حكم)
+            تخطي (اللعب بدون حكم — تفعيل الكتابة الذكية ✍️)
           </button>
           <a class="nb-btn nb-btn-teal nb-btn-sm" href="${refUrl}" target="_blank" rel="noopener">
             🔗 فتح صفحة الحكم للمعاينة (referee.html) ↗
           </a>
-          <div class="lan-url-row" style="margin-top:4px;" title="اختياري عند التشغيل المحلي على شبكة الواي فاي">
+          <div class="lan-url-row" style="margin-top:4px;">
             <input type="text" class="lan-url-input" id="refLanBaseInput" value="${settings.qrBaseUrl || ''}" placeholder="اختياري للواي فاي المحلي: http://192.168.1.5:8765" />
             <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="refSaveLanBtn">تحديث QR</button>
           </div>
@@ -219,14 +223,19 @@ window.Top10Mode = (function () {
       cleanup();
       window.App.showSetupView();
     });
+    // Standard Referee QR flow — UNCHANGED!
     root.querySelector('#refStartRound1Btn')?.addEventListener('click', () => {
-      match.preMatchQrDone = true;
+      match.refereeBypassed = false;
+      match.showSmartBox = false;
       window.SoundFX.win();
       loadRound(0);
     });
+    // Bypass Referee -> enable Smart Answer Check automatically!
     root.querySelector('#refSkipBtn')?.addEventListener('click', () => {
-      match.preMatchQrDone = true;
+      match.refereeBypassed = true;
+      match.showSmartBox = true;
       window.SoundFX.click();
+      window.App.toast('✍️ تم تفعيل «الكتابة الذكية» تلقائياً للعب بدون حكم!');
       loadRound(0);
     });
     root.querySelector('#refSaveLanBtn')?.addEventListener('click', () => {
@@ -238,7 +247,7 @@ window.Top10Mode = (function () {
     });
   }
 
-  /** Re-open Referee QR Code modal anytime mid-match from header button */
+  /** Re-open Referee QR Code modal anytime mid-match */
   function openRefereeQrModal() {
     if (!match) return;
     const settings = window.StorageService.getSettings();
@@ -254,7 +263,7 @@ window.Top10Mode = (function () {
       title: '📱 باركود الحكم السري (referee.html)',
       bodyHTML: `
         <div class="info-box" style="text-align:center;">
-          يمسح الحكم هذا الباركود لإعادة فتح قائمة الإجابات الـ 10 والكلمات المحظورة (الفخ) لجولات هذه المباراة الـ ${match.rounds.length}.
+          يمسح الحكم هذا الباركود لإعادة فتح قائمة الإجابات الـ 10 والفخاخ (-200 / -300) لجولات هذه المباراة الـ ${match.rounds.length}.
         </div>
         <div style="display:flex;justify-content:center;">
           <div class="qr-frame">${qrSVG}</div>
@@ -283,6 +292,48 @@ window.Top10Mode = (function () {
     });
   }
 
+  // ==================== UNDO SNAPSHOT SYSTEM ====================
+  function pushUndoSnapshot(label) {
+    if (!state || !match) return;
+    state.undoStack.push({
+      label,
+      slots: state.slots.map((s) => ({ ...s })),
+      scores: { ...window.StorageService.getScores() },
+      activeTurn: state.activeTurn,
+      strikes: state.strikes,
+      trapDeltaBlue: state.trapDeltaBlue,
+      trapDeltaRed: state.trapDeltaRed,
+      lifelines: {
+        blue: { ...match.lifelines.blue },
+        red: { ...match.lifelines.red }
+      },
+      armedLifeline: match.armedLifeline ? { ...match.armedLifeline } : null
+    });
+    if (state.undoStack.length > 25) state.undoStack.shift();
+  }
+
+  function undoLastAction() {
+    if (!state || !match || !state.undoStack.length) return;
+    const snap = state.undoStack.pop();
+    state.slots = snap.slots;
+    state.activeTurn = snap.activeTurn;
+    state.strikes = snap.strikes;
+    state.trapDeltaBlue = snap.trapDeltaBlue;
+    state.trapDeltaRed = snap.trapDeltaRed;
+    state.pendingCloseMatch = null;
+    state.trapBannerText = '';
+    state.finished = false;
+    match.lifelines = snap.lifelines;
+    match.armedLifeline = snap.armedLifeline;
+
+    window.StorageService.saveScores(snap.scores);
+    window.App.refreshScoreboard();
+    window.App.setHeaderActiveTurn(state.activeTurn);
+    window.SoundFX.click();
+    window.App.toast(`↩️ تم التراجع عن: ${snap.label}`);
+    render();
+  }
+
   async function loadRound(roundIdx) {
     stopTimer();
     clearTrapAlert();
@@ -301,6 +352,9 @@ window.Top10Mode = (function () {
       trapDeltaBlue: 0,
       trapDeltaRed: 0,
       trapBannerText: '',
+      pendingCloseMatch: null, // { input, score, slotIndex, slot }
+      smartInputValue: '',
+      undoStack: [],
       timeLeft: match.roundTimerSec,
       initialTime: match.roundTimerSec,
       timerRunning: false,
@@ -311,7 +365,7 @@ window.Top10Mode = (function () {
           rank,
           answer: item.answer,
           stat: item.stat || '',
-          points: getSlotPoints(rank), // Mandatory 100 -> 1000 reverse scoring!
+          points: getSlotPoints(rank),
           revealed: false,
           owner: null,
           awardedPoints: 0
@@ -403,14 +457,17 @@ window.Top10Mode = (function () {
     renderTimerOnly();
   }
 
-  function revealSlot(slotIndex) {
+  function revealSlot(slotIndex, shouldFocusSmart = false) {
     if (!state || state.finished) return;
     const slot = state.slots[slotIndex];
     if (!slot || slot.revealed) return;
 
+    pushUndoSnapshot(`كشف المركز #${slot.rank} (${slot.answer})`);
+    state.pendingCloseMatch = null;
+
     const team = state.activeTurn;
     const armed = match.armedLifeline;
-    let pts = slot.points; // Reverse points: 100..1000
+    let pts = slot.points;
 
     if (armed && armed.team === team && armed.type === 'double') {
       pts = slot.points * 2;
@@ -447,7 +504,7 @@ window.Top10Mode = (function () {
     window.App.setHeaderActiveTurn(state.activeTurn);
 
     const { revealedCount } = getRoundTotals();
-    render();
+    render(shouldFocusSmart);
 
     if (revealedCount === state.slots.length) {
       setTimeout(() => finishRound(), 450);
@@ -459,6 +516,7 @@ window.Top10Mode = (function () {
     const slot = state.slots[slotIndex];
     if (!slot || !slot.revealed || slot.owner === newOwner) return;
 
+    pushUndoSnapshot(`تبديل صاحب المركز #${slot.rank}`);
     const pts = slot.awardedPoints || slot.points;
     if (slot.owner === 'blue') window.StorageService.addScore('blue', -pts);
     if (slot.owner === 'red') window.StorageService.addScore('red', -pts);
@@ -473,19 +531,20 @@ window.Top10Mode = (function () {
   }
 
   /** Secret Forbidden Word Trap Trigger (-200 or -300 pts) */
-  function triggerForbiddenTrap(penalty) {
+  function triggerForbiddenTrap(penalty, shouldFocusSmart = false) {
     if (!state || state.finished) return;
+    const amount = Number(penalty) === 300 ? 300 : 200;
+    pushUndoSnapshot(`خصم كلمة محظورة (-${amount})`);
+    state.pendingCloseMatch = null;
+
     const team = state.activeTurn;
     const settings = window.StorageService.getSettings();
     const teamName = team === 'blue' ? settings.blueTeamName : settings.redTeamName;
-    const amount = Number(penalty) || match.forbiddenPenalty || 200;
 
-    // Consume `two_answers` if armed without shielding traps? No — traps always punish!
     if (match.armedLifeline && match.armedLifeline.team === team) {
       match.armedLifeline = null;
     }
 
-    // Deduct points (respecting StorageService allowNegativeScore setting)
     const before = window.StorageService.getScores()[team];
     const afterScores = window.StorageService.addScore(team, -amount);
     const actualDelta = afterScores[team] - before;
@@ -496,7 +555,6 @@ window.Top10Mode = (function () {
     window.App.refreshScoreboard();
     window.SoundFX.trap();
 
-    // Dramatic Screen Shake on #appShell
     const shell = document.getElementById('appShell');
     if (shell) {
       shell.classList.remove('trap-shake');
@@ -515,23 +573,25 @@ window.Top10Mode = (function () {
       }
     }, 3800);
 
-    // Switch turn to opposing team
     state.strikes = 0;
     state.activeTurn = team === 'blue' ? 'red' : 'blue';
     window.App.setHeaderActiveTurn(state.activeTurn);
     window.App.toast(`🚫 وقعت في الفخ! -${amount} نقطة على ${teamName}`);
-    render();
+    render(shouldFocusSmart);
   }
 
-  function registerWrongGuess() {
+  function registerWrongGuess(shouldFocusSmart = false) {
     if (!state || state.finished) return;
+    pushUndoSnapshot('إجابة خاطئة / تحويل الدور');
+    state.pendingCloseMatch = null;
+
     const armed = match.armedLifeline;
     if (armed && armed.team === state.activeTurn && armed.type === 'two_answers') {
       match.lifelines[state.activeTurn].two_answers = false;
       match.armedLifeline = null;
       window.SoundFX.lifeline();
       window.App.toast('✌️ تم تفعيل «جاوب جوابين»! لديكم محاولة ثانية بدون خسارة الدور!');
-      render();
+      render(shouldFocusSmart);
       return;
     }
 
@@ -540,26 +600,70 @@ window.Top10Mode = (function () {
     state.activeTurn = state.activeTurn === 'blue' ? 'red' : 'blue';
     window.App.setHeaderActiveTurn(state.activeTurn);
     window.App.toast('❌ إجابة خاطئة — ينتقل الدور للفريق المنافس');
-    render();
+    render(shouldFocusSmart);
+  }
+
+  /** Smart Answer Check Submission (when refereeBypassed or toggled on) */
+  function submitSmartAnswer(rawText) {
+    if (!state || state.finished) return;
+    const text = String(rawText || '').trim();
+    if (!text) return;
+
+    state.smartInputValue = '';
+    const traps = Array.isArray(state.game.forbidden_words) ? state.game.forbidden_words : [];
+    const result = window.SmartMatcher.evaluate(text, state.slots, traps);
+
+    if (result.status === 'already_revealed') {
+      window.SoundFX.click();
+      window.App.toast(`ℹ️ المركز #${result.slot.rank} (${result.slot.answer}) مكشوف بالفعل — جرّب إجابة أخرى!`);
+      render(true);
+      return;
+    }
+
+    if (result.status === 'exact') {
+      revealSlot(result.slotIndex, true);
+      return;
+    }
+
+    if (result.status === 'forbidden') {
+      // Auto-trigger trap penalty without exposing remaining hidden traps!
+      triggerForbiddenTrap(result.penalty, true);
+      return;
+    }
+
+    if (result.status === 'close') {
+      window.SoundFX.lifeline();
+      state.pendingCloseMatch = {
+        input: text,
+        score: result.score,
+        slotIndex: result.slotIndex,
+        slot: result.slot
+      };
+      render(false);
+      return;
+    }
+
+    // Miss (<75%)
+    registerWrongGuess(true);
   }
 
   function revealAllRemaining() {
     if (!state) return;
-    let changed = false;
+    const hasHidden = state.slots.some((s) => !s.revealed);
+    if (!hasHidden) return;
+    pushUndoSnapshot('كشف الكل');
+    state.pendingCloseMatch = null;
     for (const slot of state.slots) {
       if (!slot.revealed) {
         slot.revealed = true;
         slot.owner = 'none';
         slot.awardedPoints = 0;
-        changed = true;
       }
     }
-    if (changed) {
-      stopTimer();
-      window.SoundFX.reveal();
-      render();
-      window.App.toast('👁️ تم كشف جميع الإجابات المتبقية');
-    }
+    stopTimer();
+    window.SoundFX.reveal();
+    render();
+    window.App.toast('👁️ تم كشف جميع الإجابات المتبقية');
   }
 
   function finishRound() {
@@ -567,6 +671,7 @@ window.Top10Mode = (function () {
     stopTimer();
     clearTrapAlert();
     state.finished = true;
+    state.pendingCloseMatch = null;
 
     for (const slot of state.slots) {
       if (!slot.revealed) {
@@ -714,7 +819,49 @@ window.Top10Mode = (function () {
     `;
   }
 
-  function render() {
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderSmartAnswerBox(settings) {
+    if (!match.showSmartBox || state.finished) return '';
+    const activeTeamName = state.activeTurn === 'blue' ? settings.blueTeamName : settings.redTeamName;
+    const activeTeamIcon = state.activeTurn === 'blue' ? '🔵' : '🔴';
+    const close = state.pendingCloseMatch;
+
+    const closeCardHTML = close
+      ? `
+        <div class="smart-close-card">
+          <div class="smart-close-info">
+            <span class="played-pill" style="background:#F5B731;border:2px solid #11372F;">تطابق قريب ${close.score}%</span>
+            <span>إجابة الفريق: <strong>«${escapeHtml(close.input)}»</strong> — قريبة جداً من <strong>المركز #${close.slot.rank}</strong> (+${close.slot.points} نقطة)</span>
+          </div>
+          <div class="smart-close-actions">
+            <button type="button" class="nb-btn nb-btn-teal nb-btn-sm" id="smartApproveBtn">✅ اعتماد وكشف الخانة</button>
+            <button type="button" class="nb-btn nb-btn-red nb-btn-sm" id="smartRejectBtn">❌ رفض / تحويل الدور</button>
+          </div>
+        </div>
+      `
+      : '';
+
+    return `
+      <section class="smart-answer-box" aria-label="الكتابة الذكية للتحقق من إجابة الفريق">
+        <form id="smartAnswerForm" class="smart-form-row" autocomplete="off">
+          <span class="smart-turn-tag ${state.activeTurn}">${activeTeamIcon} ${activeTeamName}</span>
+          <input type="text" id="smartAnswerInput" class="smart-input" value="${escapeHtml(state.smartInputValue || '')}" placeholder="✍️ اكتب إجابة الفريق هنا (يدعم المرادفات والتقارب التلقائي وكشف الفخاخ)..." />
+          <button type="submit" class="nb-btn nb-btn-gold nb-btn-sm">فحص الإجابة ↵</button>
+        </form>
+        ${closeCardHTML}
+      </section>
+    `;
+  }
+
+  function render(focusSmartInput = false) {
     const root = document.getElementById('gameView');
     if (!root || !state || !match) return;
 
@@ -780,6 +927,12 @@ window.Top10Mode = (function () {
           <button class="nb-btn nb-btn-teal nb-btn-sm" id="t10RefQrBtn" type="button" title="إظهار باركود الحكم مرة أخرى">
             📱 باركود الحكم
           </button>
+          <button class="nb-btn ${match.showSmartBox ? 'nb-btn-gold' : 'nb-btn-cream'} nb-btn-sm" id="t10ToggleSmartBtn" type="button" title="إظهار أو إخفاء صندوق الكتابة الذكية">
+            ✍️ الكتابة الذكية ${match.showSmartBox ? '✓' : ''}
+          </button>
+          <button class="nb-btn nb-btn-cream nb-btn-sm" id="t10UndoBtn" type="button" ${state.undoStack.length ? '' : 'disabled'} title="التراجع عن آخر حركة">
+            ↩️ تراجع عن آخر حركة
+          </button>
         </div>
 
         <div class="arena-topbar-group">
@@ -803,7 +956,7 @@ window.Top10Mode = (function () {
       <!-- Enabled Lifelines Bar -->
       ${renderLifelinesBar(settings)}
 
-      <!-- Dramatic Forbidden Word Trap Alert Banner (shown on trigger) -->
+      <!-- Dramatic Forbidden Word Trap Alert Banner -->
       ${state.trapBannerText ? `<div class="trap-alert-banner" id="t10TrapBanner">${state.trapBannerText}</div>` : ''}
 
       <!-- Question Banner -->
@@ -817,13 +970,16 @@ window.Top10Mode = (function () {
         </div>
       </div>
 
-      <!-- 10 Reverse-Scored Covered/Revealed Slots (100 -> 1000) -->
+      <!-- Smart Answer Check Box (auto-shown when refereeBypassed = true, toggleable anytime) -->
+      ${renderSmartAnswerBox(settings)}
+
+      <!-- 10 Reverse-Scored Slots -->
       <div class="top10-board">${slotsHTML}</div>
 
-      <!-- Host Action Footer: Secret Forbidden Trap (-200 / -300) + Wrong + Reveal All + Finish -->
+      <!-- Host Action Footer: Secret Trap Deductions (-200 / -300) + Wrong + Reveal All + Finish -->
       <div class="arena-actions-bar">
         <div class="arena-topbar-group">
-          <div class="trap-controls-box" title="خصم فوري عند وقوع الفريق في كلمة محظورة (فخ من شاشة الحكم)">
+          <div class="trap-controls-box" title="خصم فوري عند وقوع الفريق في كلمة محظورة (فخ)">
             <span class="trap-controls-label">🚫 كلمة محظورة:</span>
             <button type="button" class="btn-trap-penalty ${match.forbiddenPenalty === 200 ? 'is-default' : ''}" id="t10Trap200Btn" ${state.finished ? 'disabled' : ''}>-200 نقطة</button>
             <button type="button" class="btn-trap-penalty ${match.forbiddenPenalty === 300 ? 'is-default' : ''}" id="t10Trap300Btn" ${state.finished ? 'disabled' : ''}>-300 نقطة</button>
@@ -845,6 +1001,12 @@ window.Top10Mode = (function () {
       window.SoundFX.click();
       openRefereeQrModal();
     });
+    root.querySelector('#t10ToggleSmartBtn')?.addEventListener('click', () => {
+      match.showSmartBox = !match.showSmartBox;
+      window.SoundFX.click();
+      render(match.showSmartBox);
+    });
+    root.querySelector('#t10UndoBtn')?.addEventListener('click', undoLastAction);
     root.querySelector('#t10TurnBlue')?.addEventListener('click', () => {
       state.activeTurn = 'blue';
       window.App.setHeaderActiveTurn('blue');
@@ -859,7 +1021,7 @@ window.Top10Mode = (function () {
     root.querySelector('#t10TimerReset')?.addEventListener('click', resetTimer);
     root.querySelector('#t10Trap200Btn')?.addEventListener('click', () => triggerForbiddenTrap(200));
     root.querySelector('#t10Trap300Btn')?.addEventListener('click', () => triggerForbiddenTrap(300));
-    root.querySelector('#t10WrongBtn')?.addEventListener('click', registerWrongGuess);
+    root.querySelector('#t10WrongBtn')?.addEventListener('click', () => registerWrongGuess(false));
     root.querySelector('#t10RevealAllBtn')?.addEventListener('click', revealAllRemaining);
     root.querySelector('#t10FinishBtn')?.addEventListener('click', () => {
       if (state.finished) {
@@ -869,6 +1031,25 @@ window.Top10Mode = (function () {
         finishRound();
       }
     });
+
+    // Smart Answer Box events
+    root.querySelector('#smartAnswerForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputEl = root.querySelector('#smartAnswerInput');
+      submitSmartAnswer(inputEl ? inputEl.value : '');
+    });
+    root.querySelector('#smartApproveBtn')?.addEventListener('click', () => {
+      if (state.pendingCloseMatch) {
+        revealSlot(state.pendingCloseMatch.slotIndex, true);
+      }
+    });
+    root.querySelector('#smartRejectBtn')?.addEventListener('click', () => {
+      registerWrongGuess(true);
+    });
+
+    if (focusSmartInput && match.showSmartBox) {
+      root.querySelector('#smartAnswerInput')?.focus();
+    }
 
     root.querySelectorAll('[data-jump-round]').forEach((btn) => {
       btn.addEventListener('click', () => {

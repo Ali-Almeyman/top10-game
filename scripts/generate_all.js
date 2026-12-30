@@ -10,6 +10,9 @@
  *   # Show current inventory & missing counts without making API calls:
  *   node scripts/generate_all.js --dry-run
  *
+ *   # Validate all local question banks (items, uniqueness, 6 Top 10 traps 3x-200 + 3x-300):
+ *   node scripts/generate_all.js --validate
+ *
  *   # Re-sync data/bundle.js from data/**/*.json files:
  *   node scripts/generate_all.js --sync-bundle
  *
@@ -57,11 +60,13 @@ function parseArgs(argv) {
     category: 'all',
     target: 20,
     dryRun: false,
+    validate: false,
     syncBundle: false,
     delayMs: 1200
   };
   for (const arg of argv.slice(2)) {
     if (arg === '--dry-run') opts.dryRun = true;
+    else if (arg === '--validate' || arg === '--check') opts.validate = true;
     else if (arg === '--sync-bundle') opts.syncBundle = true;
     else if (arg.startsWith('--mode=')) opts.mode = arg.split('=')[1];
     else if (arg.startsWith('--category=')) opts.category = arg.split('=')[1];
@@ -160,6 +165,35 @@ function validateGame(mode, game, existingGames) {
       it.rank = i + 1;
       it.stat = String(it.stat || '').trim();
     }
+    if (Array.isArray(game.forbidden_words)) {
+      if (game.forbidden_words.length !== 6) {
+        return { ok: false, reason: `Top 10 game must have exactly 6 forbidden_words (got ${game.forbidden_words.length})` };
+      }
+      const seenTraps = new Set();
+      let c200 = 0;
+      let c300 = 0;
+      for (const fw of game.forbidden_words) {
+        if (!fw || !fw.name || !String(fw.name).trim()) {
+          return { ok: false, reason: 'Missing forbidden_words name' };
+        }
+        const normFw = normalizeArabic(fw.name);
+        if (seenAnswers.has(normFw)) {
+          return { ok: false, reason: `Forbidden word overlaps Top 10 answer: ${fw.name}` };
+        }
+        if (seenTraps.has(normFw)) {
+          return { ok: false, reason: `Duplicate forbidden word: ${fw.name}` };
+        }
+        seenTraps.add(normFw);
+        const pen = Number(fw.penalty);
+        if (pen === 200) c200++;
+        else if (pen === 300) c300++;
+        else return { ok: false, reason: `Invalid forbidden_words penalty (${fw.penalty}) for ${fw.name}` };
+        fw.note = String(fw.note || '').trim();
+      }
+      if (c200 !== 3 || c300 !== 3) {
+        return { ok: false, reason: `Top 10 forbidden_words must be 3x200 and 3x300 (got ${c200}x200, ${c300}x300)` };
+      }
+    }
     return { ok: true };
   }
 
@@ -232,12 +266,21 @@ ${usedTitles || '(لا يوجد بعد)'}
 المتطلبات الصارمة:
 1. يجب أن تكون القائمة حقيقية وموثوقة وممتعة للتخمين الجماعي باللغة العربية.
 2. بالضبط 10 عناصر مرتبة من 1 إلى 10 مع إحصائية أو وصف قصير دقيق في الحقل stat.
-3. أرجع كائن JSON فقط بدون أي نص إضافي أو Markdown:
+3. أضف مصفوفة forbidden_words تضم بالضبط 6 كلمات محظورة (فخاخ) غير متقاطعة مع الإجابات العشر: 3 بخصم 200 نقطة و3 بخصم 300 نقطة مع name وnote قصير.
+4. أرجع كائن JSON فقط بدون أي نص إضافي أو Markdown:
 {
   "title": "عنوان القائمة بوضوح",
   "subtitle": "وصف قصير لمعيار الترتيب",
   "items": [
     { "rank": 1, "answer": "الاسم", "stat": "الإحصائية أو الرقم" }
+  ],
+  "forbidden_words": [
+    { "name": "إجابة فخ 1", "note": "المركز 11", "penalty": 200 },
+    { "name": "إجابة فخ 2", "note": "المركز 12", "penalty": 200 },
+    { "name": "إجابة فخ 3", "note": "المركز 13", "penalty": 200 },
+    { "name": "إجابة فخ ثقيل 1", "note": "فخ ثقيل", "penalty": 300 },
+    { "name": "إجابة فخ ثقيل 2", "note": "فخ ثقيل", "penalty": 300 },
+    { "name": "إجابة فخ ثقيل 3", "note": "فخ ثقيل", "penalty": 300 }
   ]
 }`;
   }
@@ -362,6 +405,35 @@ async function main() {
 
   if (opts.syncBundle) {
     syncBundleJS();
+    return;
+  }
+
+  if (opts.validate) {
+    let errors = 0;
+    let checked = 0;
+    for (const mode of MODES) {
+      for (const cat of CATEGORIES) {
+        const doc = readCategoryFile(mode, cat.id);
+        const seen = [];
+        for (const g of doc.games) {
+          checked++;
+          const check = validateGame(mode, g, seen);
+          if (!check.ok) {
+            console.error(`❌ [${mode}] ${cat.id} (${g.id}): ${check.reason}`);
+            errors++;
+          } else if (mode === 'top10' && (!Array.isArray(g.forbidden_words) || g.forbidden_words.length !== 6)) {
+            console.error(`❌ [top10] ${cat.id} (${g.id}): missing 6 forbidden_words`);
+            errors++;
+          }
+          seen.push(g);
+        }
+      }
+    }
+    if (errors) {
+      console.error(`\n❌ Bank validation failed with ${errors} error(s) across ${checked} games.`);
+      process.exit(1);
+    }
+    console.log(`✅ All ${checked} games validated cleanly (including 6 non-overlapping traps 3x200 + 3x300 for every Top 10 game).`);
     return;
   }
 

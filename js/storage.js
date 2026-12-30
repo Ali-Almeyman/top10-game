@@ -121,6 +121,17 @@ window.StorageService = (function () {
     return getPlayedIds(mode, categoryId, email).includes(gameId);
   }
 
+  /** Explicit manual reset of a single category's played list (only when user clicks Reset at 0 remaining) */
+  function resetCategoryProgress(mode, categoryId, email) {
+    const cleanEmail = email || getCurrentEmail();
+    const rec = getPlayedRecord(cleanEmail);
+    if (rec[mode] && Array.isArray(rec[mode][categoryId])) {
+      rec[mode][categoryId] = [];
+      savePlayedRecord(rec, cleanEmail);
+    }
+    return rec;
+  }
+
   /**
    * Permanently records a completed game for the active email under `played_games_${email}`.
    * Never resets previously played games!
@@ -246,6 +257,7 @@ window.StorageService = (function () {
     getPlayedIds,
     getPlayedCount,
     isGamePlayed,
+    resetCategoryProgress,
     markGamePlayed,
     getAllKnownEmails,
     getSettings,

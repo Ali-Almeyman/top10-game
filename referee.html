@@ -15,8 +15,10 @@
       --ink: #11372F;
       --ink-muted: #2B534A;
       --gold: #F5B731;
+      --orange: #E67E22;
+      --orange-dark: #B9580E;
       --red: #E05242;
-      --red-dark: #B42318;
+      --red-dark: #A61C12;
       --blue: #4282E8;
       --emerald-soft: #D3F2E7;
     }
@@ -299,18 +301,24 @@
       color: #FFFFFF;
     }
 
-    /* Prominent Red Forbidden Words Trap Box */
+    /* Split Forbidden Words Trap Boxes (-200 & -300) */
     .trap-box {
-      background: #FFE5E2;
-      border: 3.5px solid var(--red-dark);
+      border: 3.5px solid var(--ink);
       border-radius: 15px;
       box-shadow: 4px 5px 0 var(--ink);
       overflow: hidden;
     }
+    .trap-box-200 {
+      background: #FFF1E4;
+      border-color: var(--orange-dark);
+    }
+    .trap-box-300 {
+      background: #FFE3E0;
+      border-color: var(--red-dark);
+    }
     .trap-box-header {
-      background: linear-gradient(135deg, #D93829 0%, #B42318 100%);
       color: #FFFFFF;
-      padding: 11px 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -318,8 +326,14 @@
       flex-wrap: wrap;
       border-bottom: 3px solid var(--ink);
     }
+    .trap-box-200 .trap-box-header {
+      background: linear-gradient(135deg, #EB7D23 0%, #C45A0A 100%);
+    }
+    .trap-box-300 .trap-box-header {
+      background: linear-gradient(135deg, #D93829 0%, #9E190F 100%);
+    }
     .trap-box-title {
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 900;
     }
     .trap-penalty-tag {
@@ -332,36 +346,64 @@
       font-weight: 900;
     }
     .trap-list {
-      padding: 12px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .trap-item {
+      width: 100%;
       background: #FFFFFF;
-      border: 2.5px solid var(--red-dark);
+      border: 2.5px solid var(--ink);
       border-radius: 11px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 2px 2px 0 rgba(180, 35, 24, 0.25);
+      text-align: right;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(17, 55, 47, 0.22);
+      transition: opacity 0.12s ease, background 0.12s ease;
+    }
+    .trap-box-200 .trap-item { border-color: var(--orange-dark); }
+    .trap-box-300 .trap-item { border-color: var(--red-dark); }
+    .trap-item.hit {
+      opacity: 0.65;
+      background: #F4EFE6;
+    }
+    .trap-item.hit .trap-word {
+      text-decoration: line-through;
+    }
+    .trap-left-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
     .trap-word {
-      font-size: 1.04rem;
+      font-size: 1rem;
       font-weight: 900;
-      color: var(--red-dark);
     }
+    .trap-box-200 .trap-word { color: var(--orange-dark); }
+    .trap-box-300 .trap-word { color: var(--red-dark); }
     .trap-note {
-      background: #FFE5E2;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .trap-box-200 .trap-note {
+      background: #FFF1E4;
+      color: var(--orange-dark);
+      border: 1.5px solid var(--orange-dark);
+    }
+    .trap-box-300 .trap-note {
+      background: #FFE3E0;
       color: var(--red-dark);
       border: 1.5px solid var(--red-dark);
-      border-radius: 999px;
-      padding: 2px 10px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      white-space: nowrap;
     }
     .trap-empty-notice {
       background: #FFF7DE;
@@ -416,7 +458,6 @@
       const matchTitle = compactMeta.t || params.get('t') || 'تحدي الاستراحة';
       const blueTeam = compactMeta.b || params.get('b') || 'الفريق الأزرق';
       const redTeam = compactMeta.r || params.get('r') || 'الفريق الأحمر';
-      const defaultPenalty = (compactMeta.p || params.get('p')) === '300' || compactMeta.p === 300 ? 300 : 200;
       const gParam = (params.get('g') || '').trim();
 
       const builtinList = window.BUILTIN_CATEGORIES || [];
@@ -427,15 +468,16 @@
 
       const CHECK_STORE_KEY = 'top10_ref_checks_' + window.location.search;
       let checkedMap = {};
+      let hitTrapsMap = {};
       try {
-        checkedMap = JSON.parse(sessionStorage.getItem(CHECK_STORE_KEY) || '{}') || {};
-      } catch (_) {
-        checkedMap = {};
-      }
+        const parsed = JSON.parse(sessionStorage.getItem(CHECK_STORE_KEY) || '{}') || {};
+        checkedMap = parsed.answers || {};
+        hitTrapsMap = parsed.traps || {};
+      } catch (_) {}
 
       function saveChecks() {
         try {
-          sessionStorage.setItem(CHECK_STORE_KEY, JSON.stringify(checkedMap));
+          sessionStorage.setItem(CHECK_STORE_KEY, JSON.stringify({ answers: checkedMap, traps: hitTrapsMap }));
         } catch (_) {}
       }
 
@@ -501,8 +543,10 @@
         let currentIdx = 0;
 
         function getCheckedSet(rIdx) {
-          const arr = checkedMap[rIdx];
-          return new Set(Array.isArray(arr) ? arr : []);
+          return new Set(Array.isArray(checkedMap[rIdx]) ? checkedMap[rIdx] : []);
+        }
+        function getHitTrapSet(rIdx) {
+          return new Set(Array.isArray(hitTrapsMap[rIdx]) ? hitTrapsMap[rIdx] : []);
         }
 
         function toggleRankCheck(rIdx, rank) {
@@ -514,11 +558,51 @@
           render();
         }
 
+        function toggleTrapHit(rIdx, trapKey) {
+          const set = getHitTrapSet(rIdx);
+          if (set.has(trapKey)) set.delete(trapKey);
+          else set.add(trapKey);
+          hitTrapsMap[rIdx] = Array.from(set);
+          saveChecks();
+          render();
+        }
+
+        function renderTrapSection(traps, penalty, title, cls, emoji) {
+          const hitSet = getHitTrapSet(currentIdx);
+          const listHTML = traps
+            .map((tr, i) => {
+              const key = `${penalty}_${i}`;
+              const isHit = hitSet.has(key);
+              return `
+                <button type="button" class="trap-item ${isHit ? 'hit' : ''}" data-toggle-trap="${key}">
+                  <span class="trap-left-wrap">
+                    <span class="ans-check" style="width:22px;height:22px;font-size:0.8rem;">${isHit ? '✕' : ''}</span>
+                    <span class="trap-word">${emoji} ${tr.name}</span>
+                  </span>
+                  ${tr.note ? `<span class="trap-note">${tr.note}</span>` : ''}
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <section class="trap-box ${cls}">
+              <div class="trap-box-header">
+                <span class="trap-box-title">${title}</span>
+                <span class="trap-penalty-tag">خصم -${penalty} نقطة</span>
+              </div>
+              <div class="trap-list">${listHTML}</div>
+            </section>
+          `;
+        }
+
         function render() {
           const r = rounds[currentIdx];
           const checkedSet = getCheckedSet(currentIdx);
           const items = (r.game.items || []).slice(0, 10);
-          const traps = Array.isArray(r.game.forbidden_words) ? r.game.forbidden_words : [];
+          const trapsAll = Array.isArray(r.game.forbidden_words) ? r.game.forbidden_words : [];
+          const traps200 = trapsAll.filter((t) => Number(t.penalty) !== 300);
+          const traps300 = trapsAll.filter((t) => Number(t.penalty) === 300);
 
           const navHTML = rounds
             .map((rd, idx) => {
@@ -555,21 +639,41 @@
             })
             .join('');
 
-          const trapsHTML = traps.length
-            ? traps
-                .map(
-                  (tr) => `
-                    <div class="trap-item">
-                      <span class="trap-word">🚫 ${tr.name}</span>
-                      ${tr.note ? `<span class="trap-note">${tr.note}</span>` : ''}
-                    </div>
-                  `
-                )
-                .join('')
-            : `<div class="trap-empty-notice">
-                 ⚠️ لم تُعبّأ كلمات محظورة (فخ) لهذه الجولة بعد.<br>
-                 يمكنك إكمال الجولة بدون فخ أو تشغيل <code>scripts/add_forbidden_words.js</code> لاحقاً.
-               </div>`;
+          let trapsBlocksHTML = '';
+          if (!trapsAll.length) {
+            trapsBlocksHTML = `
+              <section class="trap-box trap-box-300">
+                <div class="trap-box-header">
+                  <span class="trap-box-title">🚫 الكلمات المحظورة (الفخ)</span>
+                </div>
+                <div class="trap-list">
+                  <div class="trap-empty-notice">
+                    ⚠️ لم تُعبّأ كلمات محظورة (فخ) لهذه الجولة بعد.<br>
+                    يمكنك إكمال الجولة بدون فخ أو تشغيل <code>scripts/add_forbidden_words.js</code> لاحقاً.
+                  </div>
+                </div>
+              </section>
+            `;
+          } else {
+            if (traps200.length) {
+              trapsBlocksHTML += renderTrapSection(
+                traps200,
+                200,
+                `🚫 فخاخ (-200 نقطة) — ${traps200.length} كلمات`,
+                'trap-box-200',
+                '🚫'
+              );
+            }
+            if (traps300.length) {
+              trapsBlocksHTML += renderTrapSection(
+                traps300,
+                300,
+                `🔥 فخاخ ثقيلة (-300 نقطة) — ${traps300.length} كلمات`,
+                'trap-box-300',
+                '🔥'
+              );
+            }
+          }
 
           shell.innerHTML = `
             <header class="ref-header">
@@ -606,13 +710,7 @@
               ${answersHTML}
             </section>
 
-            <section class="trap-box">
-              <div class="trap-box-header">
-                <span class="trap-box-title">🚫 الكلمات المحظورة (الفخ — خصم 200 / 300)</span>
-                <span class="trap-penalty-tag">الافتراضي: -${defaultPenalty}</span>
-              </div>
-              <div class="trap-list">${trapsHTML}</div>
-            </section>
+            ${trapsBlocksHTML}
           `;
 
           shell.querySelectorAll('[data-ref-tab]').forEach((btn) => {
@@ -629,8 +727,15 @@
             });
           });
 
+          shell.querySelectorAll('[data-toggle-trap]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              toggleTrapHit(currentIdx, btn.getAttribute('data-toggle-trap'));
+            });
+          });
+
           shell.querySelector('#resetChecksBtn')?.addEventListener('click', () => {
             checkedMap[currentIdx] = [];
+            hitTrapsMap[currentIdx] = [];
             saveChecks();
             render();
           });

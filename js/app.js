@@ -103,12 +103,42 @@ window.App = (function () {
     if (blueBadge) blueBadge.hidden = team !== 'blue';
   }
 
+  function getCategoryCounts(mode, catId, email) {
+    const total = window.DataLoader.getActualGameCount(mode, catId);
+    const playedRaw = window.StorageService.getPlayedCount(mode, catId, email);
+    const played = Math.min(playedRaw, total);
+    const remaining = Math.max(0, total - played);
+    return { total, played, remaining };
+  }
+
   function updateVersionFooter() {
     const cats = window.DataLoader.getAllCategories();
-    const totalPerMode = cats.reduce((sum, c) => sum + (c.totalGames || 20), 0);
+    const email = window.StorageService.getCurrentEmail();
     const pill = document.getElementById('versionPill');
-    if (pill) {
-      pill.textContent = `الإصدار 1.0 — ${cats.length} فئة (${totalPerMode} لعبة لكل وضع)`;
+    if (!pill) return;
+
+    const homeVisible = !document.getElementById('homeView')?.hidden;
+    if (homeVisible) {
+      let totalAll = 0;
+      let remAll = 0;
+      ['top10', 'seen_jeem', 'charades'].forEach((mk) => {
+        cats.forEach((c) => {
+          const { total, remaining } = getCategoryCounts(mk, c.id, email);
+          totalAll += total;
+          remAll += remaining;
+        });
+      });
+      pill.textContent = `الإصدار 1.0 — باقي ${remAll} / ${totalAll} لعبة (${cats.length} فئة)`;
+    } else {
+      let totalMode = 0;
+      let remMode = 0;
+      cats.forEach((c) => {
+        const { total, remaining } = getCategoryCounts(activeMode, c.id, email);
+        totalMode += total;
+        remMode += remaining;
+      });
+      const modeName = window.GAME_MODES[activeMode]?.name || activeMode;
+      pill.textContent = `الإصدار 1.0 — باقي ${remMode} / ${totalMode} لعبة في ${modeName}`;
     }
   }
 
@@ -119,17 +149,24 @@ window.App = (function () {
 
     const email = window.StorageService.getCurrentEmail();
     const cats = window.DataLoader.getAllCategories();
-    const totalPerMode = cats.reduce((sum, c) => sum + (c.totalGames || 20), 0);
     const order = ['top10', 'seen_jeem', 'charades'];
 
     grid.innerHTML = order
       .map((modeKey) => {
         const m = window.GAME_MODES[modeKey];
-        const playedTotal = cats.reduce(
-          (sum, c) => sum + window.StorageService.getPlayedCount(modeKey, c.id, email),
-          0
-        );
-        const pillClass = playedTotal >= totalPerMode ? 'completed' : playedTotal > 0 ? 'has-progress' : '';
+        let totalAvail = 0;
+        let totalRemaining = 0;
+        cats.forEach((c) => {
+          const { total, remaining } = getCategoryCounts(modeKey, c.id, email);
+          totalAvail += total;
+          totalRemaining += remaining;
+        });
+        const pillClass =
+          totalAvail > 0 && totalRemaining === 0
+            ? 'completed'
+            : totalRemaining < totalAvail
+              ? 'has-progress'
+              : '';
         const isFeatured = modeKey === 'top10';
 
         return `
@@ -142,8 +179,8 @@ window.App = (function () {
               <h2 class="mode-hub-title">${m.name}</h2>
               <p class="mode-hub-desc">${m.description}</p>
               <div class="mode-hub-stats">
-                <span class="played-pill">🎮 ${cats.length} فئة جاهزة</span>
-                <span class="played-pill ${pillClass}">لُعبت ${playedTotal}</span>
+                <span class="played-pill">🎮 ${cats.length} فئة</span>
+                <span class="played-pill ${pillClass}">باقي ${totalRemaining} / ${totalAvail}</span>
               </div>
             </div>
             <button type="button" class="mode-hub-cta" data-enter-mode-btn="${modeKey}">
@@ -334,15 +371,19 @@ window.App = (function () {
 
         const cardsHTML = sec.categories
           .map((cat) => {
-            const total = cat.totalGames || 20;
-            const played = window.StorageService.getPlayedCount(activeMode, cat.id, email);
-            const pillClass = played >= total ? 'completed' : played > 0 ? 'has-progress' : '';
+            const { total, remaining } = getCategoryCounts(activeMode, cat.id, email);
+            const pillClass = total > 0 && remaining === 0 ? 'completed' : remaining < total ? 'has-progress' : '';
             const selIdx = selectedCategoryIds.indexOf(cat.id);
             const isSelected = selIdx !== -1;
 
             const deleteBtn = cat.custom
               ? `<button type="button" class="custom-delete-btn" data-del-cat="${cat.id}" title="حذف الفئة المخصصة">✕</button>`
               : '';
+
+            const resetBtnHTML =
+              total > 0 && remaining === 0
+                ? `<button type="button" class="cat-reset-btn" data-reset-cat="${cat.id}" title="إعادة تصفير ألعاب هذه الفئة فقط">↺ إعادة تصفير الفئة</button>`
+                : '';
 
             return `
               <article class="category-card ${isSelected ? 'is-selected' : ''}" data-cat-id="${cat.id}">
@@ -352,9 +393,10 @@ window.App = (function () {
                     <h3 class="card-title">${cat.name}</h3>
                     <div class="card-meta">
                       <span aria-hidden="true">🎮</span>
-                      <span>${total} لعبة متوفرة</span>
+                      <span>${total} لعبة متاحة</span>
                     </div>
-                    <span class="played-pill ${pillClass}">لُعبت ${played}/${total}</span>
+                    <span class="played-pill ${pillClass}">باقي ${remaining} / ${total}</span>
+                    ${resetBtnHTML}
                   </div>
                   <div class="card-icon-wrap">
                     ${renderCatIconHTML(cat, 'card')}
@@ -417,6 +459,19 @@ window.App = (function () {
         window.DataLoader.invalidateCache();
         refreshAll();
         toast('🗑️ تم حذف الفئة المخصصة');
+      });
+    });
+
+    // Bind explicit per-category reset when remaining == 0
+    container.querySelectorAll('[data-reset-cat]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const catId = btn.getAttribute('data-reset-cat');
+        const cat = window.DataLoader.getCategoryById(catId);
+        window.StorageService.resetCategoryProgress(activeMode, catId);
+        window.SoundFX.click();
+        refreshAll();
+        toast(`↺ تم إعادة تصفير فئة «${cat?.name || catId}» بنجاح!`);
       });
     });
 
@@ -573,6 +628,7 @@ window.App = (function () {
     setupDraft.allowNegativeScore = !!s.allowNegativeScore;
 
     renderSections();
+    updateVersionFooter();
   }
 
   // ==================== SCREEN 3: GAME SETUP SCREEN ====================

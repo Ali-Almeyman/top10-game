@@ -1,0 +1,135 @@
+{
+  "version": "1.0",
+  "policy": "Upgrade one section per run: ban obvious/trivial questions, enforce 200/400/600 difficulty escalation in Seen Jeem, review Top 10 accuracy + reverse-scoring progression + 6 non-overlapping traps (3x-200 & 3x-300), re-sync data/bundle.js, mark section done, and push automatically to GitHub.",
+  "sections": [
+    {
+      "order": 1,
+      "id": "saudi",
+      "title": "السعودية",
+      "status": "done",
+      "completedAt": "2026-12-30",
+      "categories": [
+        "saudi-general",
+        "haramain",
+        "saudi-regions",
+        "saudi-restaurants",
+        "riyadh-season",
+        "saudi-brands",
+        "saudi-dialect",
+        "saudi-heritage"
+      ],
+      "notes": "Upgraded all 8 Saudi Seen Jeem rounds (zero trivialities, strict 200/400/600 escalation) and reviewed all 8 Saudi Top 10 lists (single-item factual rankings + 6 curated non-overlapping traps 3x-200 & 3x-300)."
+    },
+    {
+      "order": 2,
+      "id": "islamic",
+      "title": "إسلاميات",
+      "status": "pending",
+      "completedAt": null,
+      "categories": [
+        "quran",
+        "seerah",
+        "sahaba",
+        "prophets",
+        "islamic-history"
+      ],
+      "notes": ""
+    },
+    {
+      "order": 3,
+      "id": "football",
+      "title": "كرة القدم",
+      "status": "pending",
+      "completedAt": null,
+      "categories": [
+        "ucl",
+        "saudi-league",
+        "premier-league",
+        "world-cup",
+        "al-hilal",
+        "al-nassr",
+        "al-ittihad",
+        "al-ahli"
+      ],
+      "notes": ""
+    },
+    {
+      "order": 4,
+      "id": "other_sports",
+      "title": "رياضات أخرى",
+      "status": "pending",
+      "completedAt": null,
+      "categories": [
+        "nba",
+        "wrestling",
+        "ufc",
+        "formula1",
+        "tennis",
+        "padel"
+      ],
+      "notes": ""
+    },
+    {
+      "order": 5,
+      "id": "anime",
+      "title": "أنمي",
+      "status": "pending",
+      "completedAt": null,
+      "categories": [
+        "anime-all",
+        "one-piece",
+        "naruto",
+        "bleach",
+        "dragon-ball",
+        "aot",
+        "conan",
+        "silent-anime"
+      ],
+      "notes": ""
+    },
+    {
+      "order": 6,
+      "id": "movies_series",
+      "title": "أفلام ومسلسلات",
+      "status": "pending",
+      "completedAt": null,
+      "categories": [
+        "marvel",
+        "dc",
+        "foreign-series",
+        "gulf-series"
+      ],
+      "notes": ""
+    },
+    {
+      "order": 7,
+      "id": "geography",
+      "title": "دول وجغرافيا",
+      "status": "pending",
+      "completedAt": null,
+      "categories": [
+        "capitals",
+        "flags",
+        "travel",
+        "aviation",
+        "world-history"
+      ],
+      "notes": ""
+    },
+    {
+      "order": 8,
+      "id": "games_general",
+      "title": "ألعاب وعام",
+      "status": "pending",
+      "completedAt": null,
+      "categories": [
+        "video-games",
+        "gta-series",
+        "cars",
+        "tech",
+        "general-knowledge"
+      ],
+      "notes": ""
+    }
+  ]
+}

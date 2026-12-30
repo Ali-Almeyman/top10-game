@@ -32,7 +32,7 @@ window.GAME_MODES = {
     name: 'ولا كلمة',
     image: 'assets/icons/mode_charades.png',
     badge: 'الباركود السري QR',
-    description: 'جولات تمثيل صامت من 6 فئات بنظام الباركود QR — يظهر التحدي للممثل وحده في صفحة reveal.html!',
+    description: 'جولات تمثيل صامت من 6 فئات بنظام الباركود QR — يظهر التحدي على جوال الممثل وحده!',
     subtitle: 'ولا كلمة — التمثيل الصامت بنظام الباركود السري QR',
     hintText: 'اختر 6 فئات لجولات التمثيل الصامت بنظام الباركود QR',
     folder: 'charades',

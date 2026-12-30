@@ -282,16 +282,18 @@ window.Modals = (function () {
 
     const rowsHTML = cats
       .map((cat) => {
-        const c1 = window.StorageService.getPlayedCount('top10', cat.id, email);
-        const c2 = window.StorageService.getPlayedCount('seen_jeem', cat.id, email);
-        const c3 = window.StorageService.getPlayedCount('charades', cat.id, email);
-        const total = cat.totalGames || 20;
+        const t1 = window.DataLoader.getActualGameCount('top10', cat.id);
+        const t2 = window.DataLoader.getActualGameCount('seen_jeem', cat.id);
+        const t3 = window.DataLoader.getActualGameCount('charades', cat.id);
+        const r1 = Math.max(0, t1 - window.StorageService.getPlayedCount('top10', cat.id, email));
+        const r2 = Math.max(0, t2 - window.StorageService.getPlayedCount('seen_jeem', cat.id, email));
+        const r3 = Math.max(0, t3 - window.StorageService.getPlayedCount('charades', cat.id, email));
         return `
           <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px;align-items:center;padding:7px 10px;background:#FFFDF7;border:2px solid #11372F;border-radius:9px;font-weight:800;font-size:0.84rem;">
             <span>${cat.name}</span>
-            <span style="text-align:center;">🏆 ${c1}/${total}</span>
-            <span style="text-align:center;">💬 ${c2}/${total}</span>
-            <span style="text-align:center;">🤫 ${c3}/${total}</span>
+            <span style="text-align:center;">🏆 باقي ${r1}/${t1}</span>
+            <span style="text-align:center;">💬 باقي ${r2}/${t2}</span>
+            <span style="text-align:center;">🤫 باقي ${r3}/${t3}</span>
           </div>
         `;
       })
@@ -335,7 +337,7 @@ window.Modals = (function () {
         </div>
 
         <div class="form-group">
-          <div class="form-label">تقدم الفئات (لُعبت من 20 — بدون تصفير):</div>
+          <div class="form-label">الألعاب المتبقية لكل فئة (العدد الفعلي — بدون تصفير تلقائي):</div>
           <div style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;">${rowsHTML}</div>
         </div>
 
@@ -371,22 +373,22 @@ window.Modals = (function () {
       wide: true,
       bodyHTML: `
         <div class="info-box" style="background:#FFF3CC;">
-          <strong>🏆 1. وضع توب 10 (النقاط العكسية + الكلمات المحظورة + باركود الحكم):</strong><br>
-          • <strong>النقاط العكسية:</strong> المركز 1 = 100 نقطة، المركز 2 = 200... حتى المركز 10 = <strong>1000 نقطة</strong> (وُتضاعف عند دبل ×2)!<br>
-          • <strong>باركود الحكم السري:</strong> قبل الجولة 1 يمسح الحكم الباركود بجواله لتفتح صفحة <code>referee.html</code> بكل إجابات الجولات الـ 6 والكلمات المحظورة.<br>
-          • <strong>الكلمات المحظورة (الفخ):</strong> إذا ذكر الفريق كلمة من الفخ (المراكز 11–13) يضغط الحكم/المقدم زر «🚫 كلمة محظورة» لخصم 200 أو 300 نقطة وتحويل الدور!
+          <strong>🏆 1. وضع توب 10 (النقاط العكسية + 6 فخاخ + باركود الحكم / الكتابة الذكية):</strong><br>
+          • <strong>النقاط العكسية:</strong> المركز 1 = 100 نقطة، المركز 2 = 200... حتى المركز 10 = <strong>1000 نقطة</strong> (وتُضاعف عند دبل ×2)!<br>
+          • <strong>باركود الحكم السري:</strong> قبل الجولة 1 يمسح الحكم الباركود بجواله لعرض الإجابات الـ 10 و<strong>6 كلمات محظورة (3 فخاخ -200 و3 فخاخ ثقيلة -300)</strong>، أو اختر «تخطي» لتفعيل <strong>✍️ الكتابة الذكية</strong> مع زر «↩️ تراجع عن آخر حركة».<br>
+          • <strong>الكلمات المحظورة (الفخ):</strong> إذا ذكر الفريق كلمة محظورة يُخصم 200 أو 300 نقطة مع تنبيه واهتزاز وتحويل الدور!
         </div>
 
         <div class="info-box" style="background:#E4F6EF;">
           <strong>💬 2. وضع س ج — أسئلة وأجوبة (200 / 400 / 600):</strong><br>
-          • العب فئة واحدة مباشرة أو اضغط «دمج فئات متعددة» لبناء لوحة من 2 إلى 6 فئات.<br>
-          • لكل فريق 3 وسائل مساعدة (مرة واحدة): <strong>×2 دبل النقاط</strong>، <strong>📞 اتصال بصديق (+30ث)</strong>، و<strong>🕳️ الحفرة</strong> (تخصم نصف قيمة السؤال من الخصم عند الإجابة الصحيحة).
+          • لوحة الـ 6 فئات × 6 أسئلة (36 سؤالاً بقيم 200 / 400 / 600).<br>
+          • لكل فريق وسائل مساعدة: <strong>×2 دبل النقاط</strong>، <strong>📞 اتصال بصديق (+30ث)</strong>، <strong>🕳️ حفرة الخصم</strong>، و<strong>✌️ جاوب جوابين</strong>.
         </div>
 
         <div class="info-box" style="background:#E8F1FF;">
           <strong>🤫 3. وضع ولا كلمة (التمثيل الصامت بالباركود QR):</strong><br>
           • يظهر باركود محلي فوري على الشاشة الرئيسية لكل بطاقة.<br>
-          • يمسح الممثل الباركود بجواله لتفتح صفحة <code>reveal.html</code> السرية وتعرض الكلمة له وحده!<br>
+          • يمسح الممثل الباركود بجواله ليظهر التحدي على جوال الممثل وحده!<br>
           • يشغّل المقدم المؤقت ويبدأ التمثيل بدون أي كلام حتى يخمّن فريقه الإجابة.
         </div>
       `,

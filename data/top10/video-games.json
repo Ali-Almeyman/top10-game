@@ -61,16 +61,34 @@
       ],
       "forbidden_words": [
         {
-          "name": "فورتنايت (Fortnite)",
-          "note": "فخ شهير — مجانية لا تُحتسب في المبيعات!"
+          "name": "أوفرواتش (Overwatch)",
+          "note": "المركز 11 — 50 مليون نسخة",
+          "penalty": 200
         },
         {
-          "name": "كول أوف ديوتي (Call of Duty)",
-          "note": "فخ شهير — سلسلة وليست لعبة مفردة"
+          "name": "بوكيمون ريد/بلو",
+          "note": "المركز 12 — 47.5 مليون",
+          "penalty": 200
+        },
+        {
+          "name": "تيراريا (Terraria)",
+          "note": "المركز 13 — 44.5 مليون",
+          "penalty": 200
+        },
+        {
+          "name": "فورتنايت (Fortnite)",
+          "note": "فخ ثقيل شهير — مجانية لا تُحتسب بالمبيعات!",
+          "penalty": 300
+        },
+        {
+          "name": "كول أوف ديوتي",
+          "note": "فخ ثقيل — سلسلة كاملة وليست لعبة واحدة!",
+          "penalty": 300
         },
         {
           "name": "فيفا (FIFA / EA FC)",
-          "note": "فخ شهير — أجزاء سنوية منفصلة"
+          "note": "فخ ثقيل — أجزاء سنوية منفصلة!",
+          "penalty": 300
         }
       ]
     },
@@ -132,16 +150,34 @@
       ],
       "forbidden_words": [
         {
-          "name": "ميدير التنين (Darkeater Midir)",
-          "note": "المركز 11 — Dark Souls III"
+          "name": "ميدير التنين (Midir)",
+          "note": "المركز 11 — Dark Souls III",
+          "penalty": 200
         },
         {
           "name": "مليكيث النصل الأسود",
-          "note": "المركز 12 — Elden Ring"
+          "note": "المركز 12 — Elden Ring",
+          "penalty": 200
         },
         {
           "name": "جيرمان الصياد الأول",
-          "note": "المركز 13 — Bloodborne"
+          "note": "المركز 13 — Bloodborne",
+          "penalty": 200
+        },
+        {
+          "name": "مارغيت (Margit)",
+          "note": "فخ ثقيل — أول زعيم في إلدن رينغ",
+          "penalty": 300
+        },
+        {
+          "name": "ميسمر المخوزق",
+          "note": "فخ ثقيل — إضافة Shadow of the Erdtree",
+          "penalty": 300
+        },
+        {
+          "name": "كراتوس (God of War)",
+          "note": "فخ ثقيل — ليس من ألعاب FromSoftware!",
+          "penalty": 300
         }
       ]
     }

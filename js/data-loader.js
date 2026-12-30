@@ -73,6 +73,21 @@ window.DataLoader = (function () {
     return { games, game: games[0], index: 0, allPlayed: true };
   }
 
+  function getActualGameCount(mode, categoryId) {
+    const cacheKey = `${mode}:${categoryId}`;
+    if (Array.isArray(cache[cacheKey])) return cache[cacheKey].length;
+
+    const customCat = window.StorageService.getCustomCategories().find((c) => c.id === categoryId);
+    if (customCat && customCat.games && Array.isArray(customCat.games[mode])) {
+      return customCat.games[mode].length;
+    }
+
+    const bundled = window.PREGENERATED_DATA?.[mode]?.[categoryId];
+    if (Array.isArray(bundled)) return bundled.length;
+    if (bundled && Array.isArray(bundled.games)) return bundled.games.length;
+    return 0;
+  }
+
   function invalidateCache(mode, categoryId) {
     if (mode && categoryId) delete cache[`${mode}:${categoryId}`];
     else Object.keys(cache).forEach((k) => delete cache[k]);
@@ -81,6 +96,7 @@ window.DataLoader = (function () {
   return {
     getAllCategories,
     getCategoryById,
+    getActualGameCount,
     loadCategoryGames,
     pickNextUnplayedGame,
     invalidateCache

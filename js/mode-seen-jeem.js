@@ -106,13 +106,15 @@ window.SeenJeemMode = (function () {
     let timerRunning = true;
     let hintShown = false;
 
-    let effectivePoints = q.points;
+    const bluePts = armed && armed.type === 'double' && armed.team === 'blue' ? q.points * 2 : q.points;
+    const redPts = armed && armed.type === 'double' && armed.team === 'red' ? q.points * 2 : q.points;
     let lifelineBanner = '';
+    let titleSuffix = `سؤال ${q.points} نقطة`;
     if (armed) {
       const armedTeamName = armed.team === 'blue' ? settings.blueTeamName : settings.redTeamName;
       if (armed.type === 'double') {
-        effectivePoints = q.points * 2;
-        lifelineBanner = `<div class="info-box" style="background:#FCE6A6;">⚡ <strong>×2 دبل النقاط مفعّل لـ ${armedTeamName}!</strong> قيمة السؤال: <strong>${effectivePoints} نقطة</strong></div>`;
+        titleSuffix = `سؤال ${q.points} نقطة (⚡ ×2 = ${q.points * 2} لـ ${armedTeamName})`;
+        lifelineBanner = `<div class="info-box" style="background:#FCE6A6;">⚡ <strong>×2 دبل النقاط مفعّل لـ ${armedTeamName}!</strong> يحصل على <strong>${q.points * 2} نقطة</strong> عند الإجابة الصحيحة (والخصم على ${q.points} نقطة).</div>`;
       } else if (armed.type === 'pit') {
         lifelineBanner = `<div class="info-box" style="background:#FFE2DF;">🕳️ <strong>حفرة الخصم مفعّلة لـ ${armedTeamName}!</strong> عند إجابته الصحيحة يُخصم ${Math.round(q.points / 2)} نقطة من المنافس!</div>`;
       } else if (armed.type === 'call') {
@@ -127,7 +129,7 @@ window.SeenJeemMode = (function () {
     window.SoundFX.click();
 
     window.Modals.open({
-      title: `💬 ${col.category.name} — سؤال ${effectivePoints} نقطة`,
+      title: `💬 ${col.category.name} — ${titleSuffix}`,
       wide: true,
       bodyHTML: `
         ${lifelineBanner}
@@ -143,8 +145,13 @@ window.SeenJeemMode = (function () {
           </div>
         </div>
 
-        <div class="top10-question-banner" style="padding:24px 20px;">
+        <div class="top10-question-banner" style="padding:20px 18px;">
           <div class="top10-q-title" style="font-size:1.38rem;">${q.question}</div>
+          ${
+            q.question_image
+              ? `<div class="sj-qa-img-wrap"><img class="sj-qa-img" src="${q.question_image}" alt="صورة السؤال" style="object-fit: contain" /></div>`
+              : ''
+          }
           <div id="sjHintBox" ${hintShown ? '' : 'hidden'} style="margin-top:12px;background:#FFFDF7;border:2px dashed #11372F;border-radius:9px;padding:8px 12px;font-weight:800;font-size:0.9rem;">
             💡 تلميح: ${q.hint || 'لا يوجد تلميح لهذا السؤال'}
           </div>
@@ -153,6 +160,11 @@ window.SeenJeemMode = (function () {
         <div id="sjAnswerBox" hidden style="background:#D3F2E7;border:3px solid #11372F;border-radius:13px;padding:16px;text-align:center;">
           <div style="font-size:0.85rem;font-weight:800;color:#11372F;margin-bottom:4px;">الإجابة الصحيحة</div>
           <div style="font-size:1.45rem;font-weight:900;color:#11372F;">${q.answer}</div>
+          ${
+            q.answer_image
+              ? `<div class="sj-qa-img-wrap"><img class="sj-qa-img" src="${q.answer_image}" alt="${q.answer}" style="object-fit: contain" /></div>`
+              : ''
+          }
         </div>
 
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
@@ -161,8 +173,8 @@ window.SeenJeemMode = (function () {
         </div>
       `,
       footerHTML: `
-        <button type="button" class="nb-btn nb-btn-blue" id="sjAwardBlue">🔵 ${settings.blueTeamName} (+${effectivePoints})</button>
-        <button type="button" class="nb-btn nb-btn-red" id="sjAwardRed">🔴 ${settings.redTeamName} (+${effectivePoints})</button>
+        <button type="button" class="nb-btn nb-btn-blue" id="sjAwardBlue">🔵 ${settings.blueTeamName} (+${bluePts})</button>
+        <button type="button" class="nb-btn nb-btn-red" id="sjAwardRed">🔴 ${settings.redTeamName} (+${redPts})</button>
         <button type="button" class="nb-btn nb-btn-cream" id="sjAwardNone">⚪ لا أحد أجاب</button>
       `,
       onClose() {
@@ -441,8 +453,8 @@ window.SeenJeemMode = (function () {
 
       ${renderLifelinesBar(settings)}
 
-      <!-- Full 6-Category x 6-Question (36 Tiles) Board -->
-      <div class="sj-board-grid" style="grid-template-columns:repeat(3, 1fr);">
+      <!-- Full 6-Category x 6-Question (36 Tiles) Board (responsive via CSS) -->
+      <div class="sj-board-grid">
         ${columnsHTML}
       </div>
 
