@@ -316,6 +316,19 @@ window.SmartMatcher = (function () {
     return best;
   }
 
+  /** Scores user input against a slot's canonical answer plus all declared aliases */
+  function scoreAgainstSlot(rawInput, slot) {
+    let best = scoreAgainstTarget(rawInput, slot.answer);
+    if (best === 100) return 100;
+    const aliases = Array.isArray(slot.aliases) ? slot.aliases : [];
+    for (const al of aliases) {
+      const sc = scoreAgainstTarget(rawInput, al);
+      if (sc > best) best = sc;
+      if (best === 100) return 100;
+    }
+    return best;
+  }
+
   /**
    * Evaluates a typed team answer against all 10 slots and all 6 forbidden_words.
    */
@@ -327,7 +340,7 @@ window.SmartMatcher = (function () {
     let bestRevealed = null;
     slots.forEach((slot, idx) => {
       if (!slot.revealed) return;
-      const sc = scoreAgainstTarget(clean, slot.answer);
+      const sc = scoreAgainstSlot(clean, slot);
       if (sc >= 90 && (!bestRevealed || sc > bestRevealed.score)) {
         bestRevealed = { status: 'already_revealed', score: sc, slotIndex: idx, slot };
       }
@@ -337,7 +350,7 @@ window.SmartMatcher = (function () {
     let bestOpen = null;
     slots.forEach((slot, idx) => {
       if (slot.revealed) return;
-      const sc = scoreAgainstTarget(clean, slot.answer);
+      const sc = scoreAgainstSlot(clean, slot);
       if (!bestOpen || sc > bestOpen.score) {
         bestOpen = { slotIndex: idx, slot, score: sc };
       }

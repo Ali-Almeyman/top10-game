@@ -364,6 +364,7 @@ window.Top10Mode = (function () {
         return {
           rank,
           answer: item.answer,
+          aliases: Array.isArray(item.aliases) ? item.aliases : [],
           stat: item.stat || '',
           points: getSlotPoints(rank),
           revealed: false,

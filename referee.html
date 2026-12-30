@@ -625,6 +625,7 @@
               const rank = it.rank || i + 1;
               const pts = rank * 100;
               const isChecked = checkedSet.has(rank);
+              const aliases = Array.isArray(it.aliases) ? it.aliases.filter(Boolean) : [];
               return `
                 <button type="button" class="ans-row ${isChecked ? 'checked' : ''}" data-toggle-rank="${rank}">
                   <span class="ans-check" aria-hidden="true">${isChecked ? '✓' : ''}</span>
@@ -632,6 +633,7 @@
                   <div class="ans-body">
                     <div class="ans-name">${it.answer}</div>
                     ${it.stat ? `<div class="ans-stat">${it.stat}</div>` : ''}
+                    ${aliases.length ? `<div class="ans-stat" style="color:#1E7F6E;margin-top:2px;">مرادفات مقبولة: ${aliases.join('، ')}</div>` : ''}
                   </div>
                   <span class="ans-pts ${pts >= 800 ? 'high' : ''}">${pts} نقطة</span>
                 </button>
