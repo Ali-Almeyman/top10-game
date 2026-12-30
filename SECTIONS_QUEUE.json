@@ -39,8 +39,8 @@
       "order": 3,
       "id": "football",
       "title": "كرة القدم",
-      "status": "pending",
-      "completedAt": null,
+      "status": "done",
+      "completedAt": "2026-12-30",
       "categories": [
         "ucl",
         "saudi-league",
@@ -51,7 +51,7 @@
         "al-ittihad",
         "al-ahli"
       ],
-      "notes": ""
+      "notes": "Upgraded all 12 Football Seen Jeem games across 8 categories (72 unique questions: zero trivialities, 200 medium / 400 advanced / 600 historical, 2025/26 updated incl. PSG UCL 2025, Al-Ahli ACL Elite 2025, Al-Ittihad RSL 2024-25, Milner PL apps record) and audited all 12 Football Top 10 games (updated UCL & EPL scorers/assists to 2025/26, single-entity #10 slots across all 12 games, 0 overlap between items and 72 traps 3x-200 & 3x-300)."
     },
     {
       "order": 4,
