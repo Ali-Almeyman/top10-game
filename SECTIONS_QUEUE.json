@@ -24,8 +24,8 @@
       "order": 2,
       "id": "islamic",
       "title": "إسلاميات",
-      "status": "pending",
-      "completedAt": null,
+      "status": "done",
+      "completedAt": "2026-12-30",
       "categories": [
         "quran",
         "seerah",
@@ -33,7 +33,7 @@
         "prophets",
         "islamic-history"
       ],
-      "notes": ""
+      "notes": "Upgraded all 5 Islamic Seen Jeem rounds (zero trivialities, 200 medium / 400 advanced / 600 historical, 0 cross-category duplicates) and audited all 5 Top 10 lists (fixed Surah Tawbah/Nahl 9-10 rank swap, refined Seerah to Prophet-led Ghazawat, upgraded Prophets to exact Quranic name frequency, upgraded Islamic History to post-Prophetic decisive battles + 6 curated non-overlapping traps 3x-200 & 3x-300)."
     },
     {
       "order": 3,
