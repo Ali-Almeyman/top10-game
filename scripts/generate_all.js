@@ -127,7 +127,7 @@ function syncBundleJS() {
   }
   const outPath = path.join(DATA_DIR, 'bundle.js');
   const content =
-    '/* Auto-synced local mirror of data/**/*.json for file:// fallback */\n' +
+    '// Auto-synced local mirror of local JSON question banks for file:// fallback\n' +
     'window.PREGENERATED_DATA = ' +
     JSON.stringify(bundle, null, 2) +
     ';\n';

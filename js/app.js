@@ -103,6 +103,12 @@ window.App = (function () {
     if (blueBadge) blueBadge.hidden = team !== 'blue';
   }
 
+  function isCategoryAvailableForMode(cat, mode) {
+    if (!cat) return false;
+    if (Array.isArray(cat.excludedModes) && cat.excludedModes.includes(mode)) return false;
+    return true;
+  }
+
   function getCategoryCounts(mode, catId, email) {
     const total = window.DataLoader.getActualGameCount(mode, catId);
     const playedRaw = window.StorageService.getPlayedCount(mode, catId, email);
@@ -123,6 +129,7 @@ window.App = (function () {
       let remAll = 0;
       ['top10', 'seen_jeem', 'charades'].forEach((mk) => {
         cats.forEach((c) => {
+          if (!isCategoryAvailableForMode(c, mk)) return;
           const { total, remaining } = getCategoryCounts(mk, c.id, email);
           totalAll += total;
           remAll += remaining;
@@ -133,6 +140,7 @@ window.App = (function () {
       let totalMode = 0;
       let remMode = 0;
       cats.forEach((c) => {
+        if (!isCategoryAvailableForMode(c, activeMode)) return;
         const { total, remaining } = getCategoryCounts(activeMode, c.id, email);
         totalMode += total;
         remMode += remaining;
@@ -154,9 +162,10 @@ window.App = (function () {
     grid.innerHTML = order
       .map((modeKey) => {
         const m = window.GAME_MODES[modeKey];
+        const modeCats = cats.filter((c) => isCategoryAvailableForMode(c, modeKey));
         let totalAvail = 0;
         let totalRemaining = 0;
-        cats.forEach((c) => {
+        modeCats.forEach((c) => {
           const { total, remaining } = getCategoryCounts(modeKey, c.id, email);
           totalAvail += total;
           totalRemaining += remaining;
@@ -179,7 +188,7 @@ window.App = (function () {
               <h2 class="mode-hub-title">${m.name}</h2>
               <p class="mode-hub-desc">${m.description}</p>
               <div class="mode-hub-stats">
-                <span class="played-pill">🎮 ${cats.length} فئة</span>
+                <span class="played-pill">🎮 ${modeCats.length} فئة</span>
                 <span class="played-pill ${pillClass}">باقي ${totalRemaining} / ${totalAvail}</span>
               </div>
             </div>
@@ -205,9 +214,9 @@ window.App = (function () {
   function getOrganizedSections() {
     const sections = window.CATEGORY_SECTIONS.map((sec) => ({
       ...sec,
-      categories: sec.categories.slice()
-    }));
-    const customCats = window.StorageService.getCustomCategories();
+      categories: sec.categories.filter((c) => isCategoryAvailableForMode(c, activeMode))
+    })).filter((sec) => sec.categories.length > 0);
+    const customCats = window.StorageService.getCustomCategories().filter((c) => isCategoryAvailableForMode(c, activeMode));
     if (customCats.length) {
       sections.unshift({
         id: 'custom',
@@ -605,6 +614,12 @@ window.App = (function () {
   function setMode(mode) {
     if (!window.GAME_MODES[mode]) return;
     activeMode = mode;
+
+    // Remove any selected category that is excluded from the newly active mode (e.g. silent-anime in seen_jeem)
+    selectedCategoryIds = selectedCategoryIds.filter((id) => {
+      const cat = window.DataLoader.getCategoryById(id);
+      return isCategoryAvailableForMode(cat, activeMode);
+    });
 
     document.querySelectorAll('.mode-tab').forEach((tab) => {
       const isMatch = tab.getAttribute('data-mode') === mode;

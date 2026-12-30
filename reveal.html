@@ -142,8 +142,10 @@
     </div>
   </main>
 
+  <script src="data/bundle.js"></script>
+  <script src="js/categories.js"></script>
   <script>
-    (function () {
+    (async function () {
       function decodeBase64Url(str) {
         const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
         const binary = atob(padded);
@@ -152,13 +154,52 @@
         return JSON.parse(new TextDecoder().decode(bytes));
       }
 
+      async function loadCharadesCategory(catId) {
+        if (window.location.protocol !== 'file:') {
+          try {
+            const res = await fetch(`data/charades/${encodeURIComponent(catId)}.json`, { cache: 'no-store' });
+            if (res.ok) {
+              const doc = await res.json();
+              return Array.isArray(doc) ? doc : (doc.games || []);
+            }
+          } catch (_) {}
+        }
+        const bundled = window.PREGENERATED_DATA?.charades?.[catId];
+        return Array.isArray(bundled) ? bundled : (bundled?.games || []);
+      }
+
       const params = new URLSearchParams(window.location.search);
       const raw = params.get('d');
+      const catParam = (params.get('c') || '').trim();
       const stage = document.getElementById('stage');
       const btn = document.getElementById('toggleBtn');
 
       let card = null;
-      if (raw) {
+
+      // 1. Compact format: reveal.html?c=<builtinIdxOrId>&g=<gameIdx>&i=<cardIdx>
+      if (catParam !== '') {
+        const builtin = window.BUILTIN_CATEGORIES || [];
+        const isNum = /^\d+$/.test(catParam);
+        const catObj = isNum ? builtin[Number(catParam)] : builtin.find((x) => x.id === catParam);
+        const catId = catObj ? catObj.id : catParam;
+        const gIdx = Math.max(0, Number(params.get('g')) || 0);
+        const cIdx = Math.max(0, Number(params.get('i')) || 0);
+
+        const games = await loadCharadesCategory(catId);
+        const game = games[gIdx] || games[0];
+        const found = game && Array.isArray(game.cards) ? (game.cards[cIdx] || game.cards[0]) : null;
+        if (found && found.word) {
+          card = {
+            w: found.word,
+            c: catObj ? catObj.name : catId,
+            h: found.hint || '',
+            d: found.difficulty || 'متوسط'
+          };
+        }
+      }
+
+      // 2. Legacy / custom category format: reveal.html?d=<base64url>
+      if (!card && raw) {
         try {
           card = decodeBase64Url(raw);
         } catch (err) {

@@ -32,25 +32,36 @@ window.CharadesMode = (function () {
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
-  function buildRevealUrl(card, categoryName) {
-    const payload = encodePayloadBase64Url({
-      w: card.word,
-      c: categoryName,
-      h: card.hint || '',
-      d: card.difficulty || 'متوسط'
-    });
+  function buildRevealUrl(card) {
+    const builtin = window.BUILTIN_CATEGORIES || [];
+    const bIdx = card.category ? builtin.findIndex((c) => c.id === card.category.id) : -1;
+
+    // Ultra-short URL for built-in categories (`reveal.html?c=<idx>&g=<gameIdx>&i=<cardIdx>`)
+    // to guarantee QR codes stay compact and scannable on any domain (including GitHub Pages).
+    let relUrl = '';
+    if (bIdx !== -1 && typeof card.gameIndex === 'number' && typeof card.cardIndex === 'number') {
+      relUrl = `reveal.html?c=${bIdx}&g=${card.gameIndex}&i=${card.cardIndex}`;
+    } else {
+      const payload = encodePayloadBase64Url({
+        w: card.word,
+        c: card.category ? card.category.name : 'ولا كلمة',
+        h: card.hint || '',
+        d: card.difficulty || 'متوسط'
+      });
+      relUrl = `reveal.html?d=${payload}`;
+    }
 
     const settings = window.StorageService.getSettings();
     const customBase = (settings.qrBaseUrl || '').trim();
     if (customBase) {
       const normalized = customBase.endsWith('/') ? customBase : customBase + '/';
-      return `${normalized}reveal.html?d=${payload}`;
+      return `${normalized}${relUrl}`;
     }
 
     try {
-      return new URL(`reveal.html?d=${payload}`, window.location.href).href;
+      return new URL(relUrl, window.location.href).href;
     } catch (_) {
-      return `reveal.html?d=${payload}`;
+      return relUrl;
     }
   }
 
@@ -76,10 +87,12 @@ window.CharadesMode = (function () {
       sourceGames.push({ category: cat, game });
       // Take 2 cards per selected category (1 for Team 1, 1 for Team 2 -> 12 turns across 6 categories)
       const slice = (game.cards || []).slice(0, 2);
-      slice.forEach((c) => {
+      slice.forEach((c, cardIdx) => {
         cards.push({
           ...c,
           category: cat,
+          gameIndex: picked.index,
+          cardIndex: cardIdx,
           status: 'pending'
         });
       });
@@ -344,7 +357,7 @@ window.CharadesMode = (function () {
 
     const settings = window.StorageService.getSettings();
     const card = state.cards[state.currentCardIdx];
-    const revealUrl = buildRevealUrl(card, card.category.name);
+    const revealUrl = buildRevealUrl(card);
     let qrSVG = '';
     try {
       qrSVG = window.LocalQRCode.renderSVG(revealUrl, { fg: '#11372F', bg: '#FFFFFF', margin: 3 });
@@ -399,7 +412,7 @@ window.CharadesMode = (function () {
               يمثّل الآن أحد أعضاء: <span style="color:${state.activeTurn === 'blue' ? '#2E6CD1' : '#C84032'};">${activeName}</span>
             </h3>
             <p style="font-size:0.86rem;font-weight:700;color:#2B534A;margin-top:4px;">
-              يفتح الباركود صفحة <code>reveal.html</code> السرية على جوال الممثل فقط!
+              يفتح الباركود شاشة الممثل السرية على جواله وحده!
             </p>
           </div>
 
@@ -407,7 +420,7 @@ window.CharadesMode = (function () {
 
           <div style="display:flex;flex-direction:column;gap:8px;">
             <a class="nb-btn nb-btn-gold nb-btn-sm" href="${revealUrl}" target="_blank" rel="noopener">
-              🔗 فتح صفحة الكشف للممثل (reveal.html) ↗
+              🔗 فتح شاشة الممثل السرية ↗
             </a>
             <div class="lan-url-row">
               <input type="text" class="lan-url-input" id="chLanBaseInput" value="${settings.qrBaseUrl || ''}" placeholder="اختياري للواي فاي: http://192.168.1.5:8000" />

@@ -479,8 +479,12 @@ window.Top10Mode = (function () {
       match.armedLifeline = null;
       const opp = team === 'blue' ? 'red' : 'blue';
       const pen = Math.round(slot.points / 2);
-      window.StorageService.addScore(opp, -pen);
-      window.App.toast(`🕳️ حفرة ناجحة! خُصم ${pen} نقطة من المنافس!`);
+      const beforeOpp = window.StorageService.getScores()[opp];
+      const afterOpp = window.StorageService.addScore(opp, -pen);
+      const actualOppDelta = afterOpp[opp] - beforeOpp;
+      if (opp === 'blue') state.trapDeltaBlue += actualOppDelta;
+      else state.trapDeltaRed += actualOppDelta;
+      window.App.toast(`🕳️ حفرة ناجحة! خُصم ${Math.abs(actualOppDelta)} نقطة من المنافس!`);
     } else if (armed && armed.team === team && armed.type === 'two_answers') {
       match.lifelines[team].two_answers = false;
       match.armedLifeline = null;

@@ -140,7 +140,7 @@ window.CATEGORY_SECTIONS = [
       { id: 'dragon-ball', name: 'دراغون بول', icon: 'assets/icons/dragonball.png', totalGames: 20, keywords: ['دراغون بول', 'غوكو', 'فيجيتا', 'dragon ball'] },
       { id: 'aot', name: 'هجوم العمالقة', icon: 'assets/icons/aot.png', totalGames: 20, keywords: ['هجوم العمالقة', 'إيرين', 'ليفاي', 'aot', 'عمالقة'] },
       { id: 'conan', name: 'المحقق كونان', icon: 'assets/icons/conan.png', totalGames: 20, keywords: ['كونان', 'سينشي', 'المنظمة السوداء', 'المحقق'] },
-      { id: 'silent-anime', name: 'ولا كلمة أنمي', icon: 'assets/icons/charades.png', totalGames: 20, keywords: ['ولا كلمة أنمي', 'ولا كلمة', 'أنمي', 'تمثيل', 'صامت'] }
+      { id: 'silent-anime', name: 'ولا كلمة أنمي', icon: 'assets/icons/charades.png', totalGames: 20, excludedModes: ['seen_jeem'], keywords: ['ولا كلمة أنمي', 'ولا كلمة', 'أنمي', 'تمثيل', 'صامت'] }
     ]
   },
   {

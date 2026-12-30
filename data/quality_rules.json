@@ -1,0 +1,101 @@
+{
+  "version": "1.0",
+  "description": "Registry of question-bank quality standards and recurring error rules enforced automatically by scripts/validate_banks.py.",
+  "schema_rules": {
+    "expected_categories_count": 49,
+    "seen_jeem": {
+      "questions_per_game": 6,
+      "required_points_order": [200, 200, 400, 400, 600, 600],
+      "excluded_categories": ["silent-anime"]
+    },
+    "top10": {
+      "items_per_game": 10,
+      "forbidden_words_per_game": 6,
+      "required_penalty_distribution": {
+        "200": 3,
+        "300": 3
+      },
+      "forbid_item_trap_overlap": true
+    },
+    "charades": {
+      "cards_per_game": 6
+    },
+    "assets": {
+      "official_icon_count": 60,
+      "max_icon_size_kb": 300
+    }
+  },
+  "banned_content_rules": [
+    {
+      "id": "no_tashkeel_or_hajjaj_in_quran",
+      "mode": "seen_jeem",
+      "categories": ["quran"],
+      "min_points": 200,
+      "banned_keywords": [
+        "التشكيل",
+        "التنقيط",
+        "الحجاج",
+        "أبو الأسود الدؤلي",
+        "ابو الاسود الدولي",
+        "نصر بن عاصم",
+        "يحيى بن يعمر",
+        "نقط الإعراب",
+        "نقط الاعراب",
+        "نقط الإعجام",
+        "نقط الاعجام"
+      ],
+      "reason": "منع أسئلة التشكيل والتنقيط والحجاج في فئة القرآن الكريم؛ يجب أن تركز أسئلة الفئة على سور القرآن وآياته وموضوعاته وعلومه المباشرة."
+    },
+    {
+      "id": "no_memes_or_viral_scenes_in_anime_600",
+      "mode": "seen_jeem",
+      "categories": [
+        "anime-all",
+        "one-piece",
+        "naruto",
+        "bleach",
+        "dragon-ball",
+        "aot",
+        "conan",
+        "silent-anime"
+      ],
+      "min_points": 600,
+      "banned_keywords": [
+        "ميم",
+        "ميمات",
+        "لقطات الإنترنت",
+        "لقطات الانترنت",
+        "مشية المواجهة",
+        "Approach Pose",
+        "نقرة الجبين",
+        "ركضة النينجا",
+        "عض اليد للتحول",
+        "سيفاً ثالثاً بين أسنانها"
+      ],
+      "reason": "منع الميمات واللقطات المشهورة جداً في أسئلة 600 لقسم الأنمي؛ فئة 600 مخصصة للور العميق والتفاصيل الدقيقة فقط."
+    },
+    {
+      "id": "no_trivial_questions_in_saudi",
+      "mode": "seen_jeem",
+      "categories": [
+        "saudi-general",
+        "haramain",
+        "saudi-regions",
+        "saudi-restaurants",
+        "riyadh-season",
+        "saudi-brands",
+        "saudi-dialect",
+        "saudi-heritage"
+      ],
+      "min_points": 200,
+      "banned_keywords": [
+        "ما عاصمة السعودية",
+        "كم عدد أشواط الطواف",
+        "ما هو الطبق الوطني السعودي الأشهر المكوّن من الأرز",
+        "ماذا تعني كلمة «ازهلها»",
+        "ما اسم الوجبة الشهيرة في مطعم البيك المكوّنة من قطع دجاج بدون عظم"
+      ],
+      "reason": "منع البديهيات في أسئلة قسم السعودية؛ الحد الأدنى 200 متوسط فعلي ثم 400 متقدم ثم 600 تاريخي/تراثي عميق."
+    }
+  ]
+}

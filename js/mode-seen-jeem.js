@@ -29,8 +29,9 @@ window.SeenJeemMode = (function () {
     const columns = [];
 
     for (const catId of ids) {
+      if (catId === 'silent-anime') continue;
       const cat = window.DataLoader.getCategoryById(catId);
-      if (!cat) continue;
+      if (!cat || (Array.isArray(cat.excludedModes) && cat.excludedModes.includes('seen_jeem'))) continue;
       const picked = await window.DataLoader.pickNextUnplayedGame('seen_jeem', catId);
       if (!picked.games.length) continue;
 
@@ -171,11 +172,14 @@ window.SeenJeemMode = (function () {
           ${q.hint ? `<button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="sjShowHintBtn">${hintShown ? 'إخفاء التلميح' : '💡 عرض تلميح'}</button>` : ''}
           <button type="button" class="nb-btn nb-btn-gold" id="sjRevealAnsBtn">👁️ إظهار الإجابة الصحيحة</button>
         </div>
+        <div id="sjLockHint" style="text-align:center;font-size:0.84rem;font-weight:800;color:#5D756F;">
+          🔒 اضغط «👁️ إظهار الإجابة الصحيحة» أولاً لتفعيل أزرار احتساب النقاط
+        </div>
       `,
       footerHTML: `
-        <button type="button" class="nb-btn nb-btn-blue" id="sjAwardBlue">🔵 ${settings.blueTeamName} (+${bluePts})</button>
-        <button type="button" class="nb-btn nb-btn-red" id="sjAwardRed">🔴 ${settings.redTeamName} (+${redPts})</button>
-        <button type="button" class="nb-btn nb-btn-cream" id="sjAwardNone">⚪ لا أحد أجاب</button>
+        <button type="button" class="nb-btn nb-btn-blue" id="sjAwardBlue" disabled>🔵 ${settings.blueTeamName} (+${bluePts})</button>
+        <button type="button" class="nb-btn nb-btn-red" id="sjAwardRed" disabled>🔴 ${settings.redTeamName} (+${redPts})</button>
+        <button type="button" class="nb-btn nb-btn-cream" id="sjAwardNone" disabled>⚪ لا أحد أجاب</button>
       `,
       onClose() {
         stopQuestionTimer();
@@ -226,6 +230,12 @@ window.SeenJeemMode = (function () {
           stopQuestionTimer();
           const ab = dialog.querySelector('#sjAnswerBox');
           if (ab) ab.hidden = false;
+          const lh = dialog.querySelector('#sjLockHint');
+          if (lh) lh.hidden = true;
+          ['#sjAwardBlue', '#sjAwardRed', '#sjAwardNone'].forEach((sel) => {
+            const btn = dialog.querySelector(sel);
+            if (btn) btn.disabled = false;
+          });
           e.currentTarget.disabled = true;
           window.SoundFX.reveal();
         });

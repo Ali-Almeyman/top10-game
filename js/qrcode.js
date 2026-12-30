@@ -1,7 +1,7 @@
 /**
  * qrcode.js
  * 100% local, zero-dependency, standards-compliant ISO/IEC 18004 QR Code SVG generator.
- * Supports Byte mode (UTF-8), Error Correction Level M, automatic version selection (V1–V14),
+ * Supports Byte mode (UTF-8), Error Correction Level M, automatic version selection (V1–V20),
  * Reed-Solomon error correction, and all 8 mask penalty evaluations.
  */
 window.LocalQRCode = (function () {
@@ -51,7 +51,7 @@ window.LocalQRCode = (function () {
     return rem;
   }
 
-  // Version tables for Error Correction Level M (index = version 1..14)
+  // Version tables for Error Correction Level M (index = version 1..20)
   // [totalCodewords, ecPerBlock, numBlocksGroup1, dataPerBlockG1, numBlocksGroup2, dataPerBlockG2]
   const EC_M_TABLE = [
     null,
@@ -68,7 +68,13 @@ window.LocalQRCode = (function () {
     [404, 30, 1, 50, 4, 51],   // V11 (61x61)  max 251 bytes
     [466, 22, 6, 36, 2, 37],   // V12 (65x65)  max 287 bytes
     [532, 22, 8, 37, 1, 38],   // V13 (69x69)  max 331 bytes
-    [581, 24, 4, 40, 5, 41]    // V14 (73x73)  max 362 bytes
+    [581, 24, 4, 40, 5, 41],   // V14 (73x73)  max 362 bytes
+    [655, 24, 5, 41, 5, 42],   // V15 (77x77)  max 412 bytes
+    [733, 28, 7, 45, 3, 46],   // V16 (81x81)  max 450 bytes
+    [815, 28, 10, 46, 1, 47],  // V17 (85x85)  max 504 bytes
+    [901, 26, 9, 43, 4, 44],   // V18 (89x89)  max 560 bytes
+    [991, 26, 3, 44, 11, 45],  // V19 (93x93)  max 624 bytes
+    [1085, 26, 3, 41, 13, 42]  // V20 (97x97)  max 666 bytes
   ];
 
   const ALIGNMENT_POS = [
@@ -86,7 +92,13 @@ window.LocalQRCode = (function () {
     [6, 30, 54],
     [6, 32, 58],
     [6, 34, 62],
-    [6, 26, 46, 66]
+    [6, 26, 46, 66],
+    [6, 26, 48, 70],
+    [6, 26, 50, 74],
+    [6, 30, 54, 78],
+    [6, 30, 56, 82],
+    [6, 30, 58, 86],
+    [6, 34, 62, 90]
   ];
 
   // Format information strings for EC Level M (00) and masks 0..7 (15 bits pre-XORed with 0x5412)
@@ -95,10 +107,12 @@ window.LocalQRCode = (function () {
     0x45f9, 0x40ce, 0x4f97, 0x4aa0
   ];
 
-  // Version information bits for V7..V14 (18 bits)
+  // Version information bits for V7..V20 (18-bit BCH(18,6) ISO/IEC 18004)
   const VERSION_BITS = {
     7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3,
-    11: 0x0bbf6, 12: 0x0c762, 13: 0x0d847, 14: 0x0e60d
+    11: 0x0bbf6, 12: 0x0c762, 13: 0x0d847, 14: 0x0e60d,
+    15: 0x0f928, 16: 0x10b78, 17: 0x1145d, 18: 0x12a17,
+    19: 0x13532, 20: 0x149a6
   };
 
   function toUTF8Bytes(str) {
