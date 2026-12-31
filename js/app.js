@@ -286,43 +286,50 @@ window.App = (function () {
   }
 
   function renderSelectionDock() {
-    const countBadge = document.getElementById('dockCountBadge');
     const slotsEl = document.getElementById('dockSlots');
     const proceedBtn = document.getElementById('goToSetupBtn');
     const n = selectedCategoryIds.length;
-
-    if (countBadge) {
-      countBadge.textContent = `${n} / ${MAX_SELECTION}`;
-      countBadge.classList.toggle('ready', n === MAX_SELECTION);
-    }
+    const settings = window.StorageService.getSettings();
 
     if (slotsEl) {
-      let html = '';
-      for (let i = 0; i < MAX_SELECTION; i++) {
-        const teamCls = i < 3 ? 'team1-slot' : 'team2-slot';
-        const teamHint = i < 3 ? `فريق 1 — ${i + 1}` : `فريق 2 — ${i - 2}`;
-        const catId = selectedCategoryIds[i];
-        const cat = catId ? window.DataLoader.getCategoryById(catId) : null;
-
-        if (cat) {
-          html += `
-            <div class="dock-slot filled ${teamCls}">
-              <div class="dock-slot-info" title="${cat.name}">
-                ${renderCatIconHTML(cat, 'dock')}
-                <span class="dock-slot-name">${cat.name}</span>
+      const buildTeamSlots = (startIdx, teamCls, label, dotCls) => {
+        let items = '';
+        for (let i = startIdx; i < startIdx + 3; i++) {
+          const slotNum = i - startIdx + 1;
+          const catId = selectedCategoryIds[i];
+          const cat = catId ? window.DataLoader.getCategoryById(catId) : null;
+          if (cat) {
+            items += `
+              <div class="dock-slot filled ${teamCls}">
+                <div class="dock-slot-info" title="${cat.name}">
+                  ${renderCatIconHTML(cat, 'dock')}
+                  <span class="dock-slot-name">${cat.name}</span>
+                </div>
+                <button type="button" class="dock-slot-remove" data-remove-cat="${cat.id}" aria-label="إزالة ${cat.name}">×</button>
               </div>
-              <button type="button" class="dock-slot-remove" data-remove-cat="${cat.id}" aria-label="إزالة ${cat.name}">×</button>
-            </div>
-          `;
-        } else {
-          html += `
-            <div class="dock-slot ${teamCls}">
-              <span>${teamHint}</span>
-            </div>
-          `;
+            `;
+          } else {
+            items += `
+              <div class="dock-slot ${teamCls}">
+                <span>خانة ${slotNum} (فارغة)</span>
+              </div>
+            `;
+          }
         }
-      }
-      slotsEl.innerHTML = html;
+        return `
+          <div class="dock-team-col ${teamCls}-col">
+            <div class="dock-team-heading">
+              <span class="team-dot ${dotCls}" aria-hidden="true"></span>
+              <span>${label}</span>
+            </div>
+            <div class="dock-team-slots-row">${items}</div>
+          </div>
+        `;
+      };
+
+      slotsEl.innerHTML =
+        buildTeamSlots(0, 'team1-slot', settings.blueTeamName || 'الفريق الأزرق', 'dot-blue') +
+        buildTeamSlots(3, 'team2-slot', settings.redTeamName || 'الفريق الأحمر', 'dot-red');
 
       slotsEl.querySelectorAll('[data-remove-cat]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -335,8 +342,8 @@ window.App = (function () {
       const ready = n === MAX_SELECTION;
       proceedBtn.disabled = !ready;
       proceedBtn.textContent = ready
-        ? 'تم اختيار جميع الفئات (6/6) — اذهب إلى إعداد اللعبة ◀'
-        : `اختر ${MAX_SELECTION - n} فئات متبقية للمتابعة إلى إعداد اللعبة (${n}/${MAX_SELECTION})`;
+        ? '← تم اختيار جميع الفئات (6/6) — اذهب إلى إعداد اللعبة'
+        : `← اختر 6 فئات للمتابعة إلى إعداد اللعبة (${n}/${MAX_SELECTION})`;
     }
   }
 
@@ -397,19 +404,16 @@ window.App = (function () {
             return `
               <article class="category-card ${isSelected ? 'is-selected' : ''}" data-cat-id="${cat.id}" data-has-games="${total > 0 ? '1' : '0'}">
                 ${isSelected ? `<span class="selected-check-badge">✓ #${selIdx + 1}</span>` : deleteBtn}
-                <div class="card-body">
-                  <div class="card-info">
-                    <h3 class="card-title">${cat.name}</h3>
-                    <div class="card-meta">
-                      <span aria-hidden="true">🎮</span>
-                      <span>${total > 0 ? `${total} لعبة متاحة` : 'قريباً (بانتظار الأسئلة)'}</span>
-                    </div>
-                    <span class="played-pill ${pillClass}">${total > 0 ? `باقي ${remaining} / ${total}` : 'قريباً'}</span>
-                    ${resetBtnHTML}
+                <div class="card-icon-wrap">
+                  ${renderCatIconHTML(cat, 'card')}
+                </div>
+                <div class="card-info">
+                  <h3 class="card-title">${cat.name}</h3>
+                  <div class="card-meta-pills">
+                    <span class="played-pill">${total > 0 ? `${total} ألعاب متاحة` : 'قريباً'}</span>
+                    <span class="played-pill ${pillClass}">${total > 0 ? `باقي ${remaining}/${total}` : 'بانتظار الأسئلة'}</span>
                   </div>
-                  <div class="card-icon-wrap">
-                    ${renderCatIconHTML(cat, 'card')}
-                  </div>
+                  ${resetBtnHTML}
                 </div>
                 <div class="card-play-btn">
                   <span>${isSelected ? '✓ تم الاختيار' : 'اختر الفئة +'}</span>
@@ -631,7 +635,7 @@ window.App = (function () {
 
     const modeMeta = window.GAME_MODES[mode];
     const subtitle = document.getElementById('brandSubtitle');
-    if (subtitle) subtitle.textContent = modeMeta.subtitle;
+    if (subtitle) subtitle.textContent = `منصة ألعاب الاستراحة الجماعية — اختيار فئات ${modeMeta.name}`;
 
     // Sync default timer & trap settings in draft to active mode's saved preference
     const s = window.StorageService.getSettings();
@@ -875,9 +879,17 @@ window.App = (function () {
     const teams = document.getElementById('headerTeams');
     const backHome = document.getElementById('backToHomeBtn');
     const backCats = document.getElementById('backToCategoriesBtn');
+    const homeBrand = document.getElementById('homeBrandPill');
+    const homeActions = document.getElementById('homeHeaderActions');
+    const centerBrand = document.getElementById('centerBrandWrap');
+    const accBtn = document.getElementById('accountBtn');
     if (teams) teams.hidden = true;
     if (backHome) backHome.hidden = true;
     if (backCats) backCats.hidden = true;
+    if (homeBrand) homeBrand.hidden = true;
+    if (homeActions) homeActions.hidden = true;
+    if (centerBrand) centerBrand.hidden = true;
+    if (accBtn) accBtn.hidden = false;
   }
 
   function showHomeView() {
@@ -886,11 +898,16 @@ window.App = (function () {
     window.CharadesMode.cleanup();
     hideAllMainViews();
 
+    document.getElementById('appShell')?.setAttribute('data-view', 'home');
     const home = document.getElementById('homeView');
     const game = document.getElementById('gameView');
+    const homeBrand = document.getElementById('homeBrandPill');
+    const homeActions = document.getElementById('homeHeaderActions');
     const subtitle = document.getElementById('brandSubtitle');
     if (home) home.hidden = false;
     if (game) game.innerHTML = '';
+    if (homeBrand) homeBrand.hidden = false;
+    if (homeActions) homeActions.hidden = false;
     if (subtitle) subtitle.textContent = 'منصة ألعاب الاستراحة الجماعية — 3 أوضاع مستقلة';
 
     setHeaderActiveTurn(null);
@@ -903,12 +920,15 @@ window.App = (function () {
     window.CharadesMode.cleanup();
     hideAllMainViews();
 
+    document.getElementById('appShell')?.setAttribute('data-view', 'lobby');
     const lobby = document.getElementById('lobbyView');
     const game = document.getElementById('gameView');
     const backHome = document.getElementById('backToHomeBtn');
+    const centerBrand = document.getElementById('centerBrandWrap');
     if (lobby) lobby.hidden = false;
     if (game) game.innerHTML = '';
     if (backHome) backHome.hidden = false;
+    if (centerBrand) centerBrand.hidden = false;
 
     setHeaderActiveTurn(null);
     setMode(optionalMode || activeMode);
@@ -923,11 +943,14 @@ window.App = (function () {
     }
     hideAllMainViews();
 
+    document.getElementById('appShell')?.setAttribute('data-view', 'setup');
     const setup = document.getElementById('setupView');
     const backCats = document.getElementById('backToCategoriesBtn');
+    const centerBrand = document.getElementById('centerBrandWrap');
     const subtitle = document.getElementById('brandSubtitle');
     if (setup) setup.hidden = false;
     if (backCats) backCats.hidden = false;
+    if (centerBrand) centerBrand.hidden = false;
     if (subtitle) subtitle.textContent = `إعداد الجلسة — ${window.GAME_MODES[activeMode].name}`;
 
     setHeaderActiveTurn(null);
@@ -938,10 +961,17 @@ window.App = (function () {
   function showGameView() {
     hideAllMainViews();
 
+    document.getElementById('appShell')?.setAttribute('data-view', 'game');
     const game = document.getElementById('gameView');
     const teams = document.getElementById('headerTeams');
+    const centerBrand = document.getElementById('centerBrandWrap');
+    const accBtn = document.getElementById('accountBtn');
+    const subtitle = document.getElementById('brandSubtitle');
     if (game) game.hidden = false;
     if (teams) teams.hidden = false; // Team scorecards visible ONLY in Screen 4 (Actual Gameplay)!
+    if (centerBrand) centerBrand.hidden = false;
+    if (accBtn) accBtn.hidden = true; // Compact bar inside gameplay handles navigation cleanly
+    if (subtitle) subtitle.textContent = `جلسة اللعب — ${window.GAME_MODES[activeMode]?.name || ''}`;
 
     refreshScoreboard();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -963,6 +993,10 @@ window.App = (function () {
       window.Modals.openAccountModal();
     });
     document.getElementById('homeLogoBtn')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      showHomeView();
+    });
+    document.getElementById('homeBrandPill')?.addEventListener('click', () => {
       window.SoundFX.click();
       showHomeView();
     });
