@@ -23,7 +23,12 @@ window.StorageService = (function () {
     charadesTimerSec: 60,
     forbiddenPenalty: 200, // 200 or 300 default trap deduction in Top 10
     allowNegativeScore: false, // allow going below 0 on trap deductions
-    soundEnabled: true,
+    soundEnabled: true, // synced with sfxEnabled for legacy compatibility
+    sfxEnabled: true,
+    bgmEnabled: true,
+    masterVolume: 0.45,
+    transitionsEnabled: true,
+    customBgmUrl: '', // Optional local MP3 override e.g. 'assets/audio/retro-swing.mp3'
     qrBaseUrl: '' // Optional custom LAN URL e.g. http://192.168.1.5:8000
   };
 
@@ -185,11 +190,23 @@ window.StorageService = (function () {
 
   // ---- Settings ----
   function getSettings() {
-    return Object.assign({}, DEFAULT_SETTINGS, safeParse(localStorage.getItem(SETTINGS_KEY), {}));
+    const merged = Object.assign({}, DEFAULT_SETTINGS, safeParse(localStorage.getItem(SETTINGS_KEY), {}));
+    if (typeof merged.sfxEnabled !== 'boolean') merged.sfxEnabled = !!merged.soundEnabled;
+    if (typeof merged.bgmEnabled !== 'boolean') merged.bgmEnabled = true;
+    if (typeof merged.transitionsEnabled !== 'boolean') merged.transitionsEnabled = true;
+    if (typeof merged.masterVolume !== 'number' || Number.isNaN(merged.masterVolume)) {
+      merged.masterVolume = 0.45;
+    }
+    merged.masterVolume = Math.max(0, Math.min(1, merged.masterVolume));
+    merged.soundEnabled = merged.sfxEnabled;
+    return merged;
   }
 
   function saveSettings(partial) {
-    const merged = Object.assign({}, getSettings(), partial);
+    const next = Object.assign({}, partial);
+    if (typeof next.sfxEnabled === 'boolean') next.soundEnabled = next.sfxEnabled;
+    else if (typeof next.soundEnabled === 'boolean') next.sfxEnabled = next.soundEnabled;
+    const merged = Object.assign({}, getSettings(), next);
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
     return merged;
   }

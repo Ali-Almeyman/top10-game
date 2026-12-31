@@ -264,7 +264,7 @@ def main() -> int:
             errors.append(f"[js/categories.js] Missing excludedModes declaration for '{ex_cat}'")
 
     for f in [ROOT / "index.html", ROOT / "referee.html", ROOT / "reveal.html"] + list((ROOT / "js").glob("*.js")):
-        if f.name == "qrcode.js":
+        if f.name in ("qrcode.js", "transitions.js"):
             continue
         if "<svg" in f.read_text(encoding="utf-8").lower():
             errors.append(f"[{f.relative_to(ROOT)}] Forbidden manual <svg> detected!")

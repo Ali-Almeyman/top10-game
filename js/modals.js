@@ -237,18 +237,55 @@ window.Modals = (function () {
           <input type="text" class="form-input" style="direction:ltr;text-align:left;" id="setQrBase" value="${s.qrBaseUrl || ''}" placeholder="مثال: http://192.168.1.10:8000" />
         </div>
 
-        <label style="display:flex;align-items:center;gap:10px;font-weight:900;cursor:pointer;">
-          <input type="checkbox" id="setSound" ${s.soundEnabled ? 'checked' : ''} style="width:20px;height:20px;" />
-          <span>🔊 تفعيل المؤثرات الصوتية</span>
-        </label>
+        <div class="settings-audio-panel">
+          <div class="settings-audio-title">🎺 الصوتيات ومشاهد الانتقالات الكرتونية (1930s Swing)</div>
+
+          <label class="settings-check-row">
+            <input type="checkbox" id="setTransitions" ${s.transitionsEnabled !== false ? 'checked' : ''} />
+            <span>🎬 تفعيل مشاهد الانتقالات الكرتونية الكوميدية (قابلة للتخطي بالضغط)</span>
+          </label>
+
+          <label class="settings-check-row">
+            <input type="checkbox" id="setBgm" ${s.bgmEnabled !== false ? 'checked' : ''} />
+            <span>🎵 تفعيل موسيقى الجاز الكرتونية الخلفية (تتوقف تلقائياً أثناء الأسئلة)</span>
+          </label>
+
+          <label class="settings-check-row">
+            <input type="checkbox" id="setSound" ${s.sfxEnabled !== false ? 'checked' : ''} />
+            <span>🔊 تفعيل المؤثرات الصوتية الكرتونية (SFX)</span>
+          </label>
+
+          <div class="settings-vol-row">
+            <label class="form-label" for="setVolume" style="margin:0;">🎚️ مستوى الصوت العام: <strong id="setVolVal">${Math.round((s.masterVolume ?? 0.45) * 100)}%</strong></label>
+            <input type="range" id="setVolume" class="settings-vol-slider" min="0" max="100" step="5" value="${Math.round((s.masterVolume ?? 0.45) * 100)}" />
+          </div>
+
+          <div class="form-group" style="margin-top:4px;">
+            <label class="form-label" style="font-size:0.82rem;">🎼 ملف موسيقى محلي بديل (اختياري — مثال: assets/audio/retro-swing.mp3)</label>
+            <input type="text" class="form-input" style="direction:ltr;text-align:left;font-size:0.84rem;" id="setCustomBgm" value="${s.customBgmUrl || ''}" placeholder="اتركه فارغاً لاستخدام محرك الجاز المدمج تلقائياً" />
+          </div>
+        </div>
       `,
       footerHTML: `
         <button type="button" class="nb-btn nb-btn-cream" id="cancelSetBtn">إلغاء</button>
         <button type="button" class="nb-btn nb-btn-gold" id="saveSetBtn">حفظ الإعدادات ✓</button>
       `,
       onMount(dialog) {
+        const volSlider = dialog.querySelector('#setVolume');
+        const volVal = dialog.querySelector('#setVolVal');
+        volSlider?.addEventListener('input', () => {
+          const pct = Number(volSlider.value) || 0;
+          if (volVal) volVal.textContent = `${pct}%`;
+          window.SoundFX?.setMasterVolume(pct / 100);
+        });
+
         dialog.querySelector('#cancelSetBtn')?.addEventListener('click', close);
         dialog.querySelector('#saveSetBtn')?.addEventListener('click', () => {
+          const sfxOn = dialog.querySelector('#setSound').checked;
+          const bgmOn = dialog.querySelector('#setBgm').checked;
+          const transOn = dialog.querySelector('#setTransitions').checked;
+          const vol01 = Math.max(0, Math.min(1, (Number(volSlider?.value) || 45) / 100));
+
           window.StorageService.saveSettings({
             redTeamName: dialog.querySelector('#setRedName').value.trim() || 'الفريق الأحمر',
             blueTeamName: dialog.querySelector('#setBlueName').value.trim() || 'الفريق الأزرق',
@@ -258,12 +295,19 @@ window.Modals = (function () {
             forbiddenPenalty: Number(dialog.querySelector('#setForbiddenPenalty').value) === 300 ? 300 : 200,
             allowNegativeScore: dialog.querySelector('#setAllowNeg').checked,
             qrBaseUrl: dialog.querySelector('#setQrBase').value.trim(),
-            soundEnabled: dialog.querySelector('#setSound').checked
+            soundEnabled: sfxOn,
+            sfxEnabled: sfxOn,
+            bgmEnabled: bgmOn,
+            transitionsEnabled: transOn,
+            masterVolume: vol01,
+            customBgmUrl: dialog.querySelector('#setCustomBgm')?.value.trim() || ''
           });
-          window.SoundFX.reveal();
+          window.SoundFX?.refreshAudioSettings();
+          window.SoundFX?.reveal();
+          window.App.refreshAudioQuickButtons?.();
           close();
           window.App.refreshScoreboard();
-          window.App.toast('⚙️ تم حفظ إعدادات اللعبة بنجاح');
+          window.App.toast('⚙️ تم حفظ إعدادات اللعبة والصوتيات بنجاح');
         });
       }
     });

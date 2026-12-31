@@ -5794,3 +5794,574 @@ button, input, textarea, select {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   QUICK HEADER AUDIO CONTROLS & SETTINGS AUDIO PANEL
+   ========================================================================== */
+.quick-audio-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.audio-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: #FFFDF8;
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 0.86rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+  white-space: nowrap;
+}
+
+.audio-pill-btn:hover {
+  background: #FCEBA2;
+  transform: translateY(-1px);
+}
+
+.audio-pill-btn.is-muted {
+  background: #EAE5D9;
+  color: #677A75;
+  opacity: 0.78;
+  box-shadow: 0 2px 0 rgba(30, 86, 78, 0.45);
+  text-decoration: line-through;
+}
+
+.app-shell[data-view="lobby"] .audio-pill-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+  padding: 7px 14px;
+}
+
+.app-shell[data-view="lobby"] .audio-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: #FFFFFF;
+}
+
+.app-shell[data-view="lobby"] .audio-pill-btn.is-muted {
+  background: rgba(0, 0, 0, 0.18);
+  color: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.settings-audio-panel {
+  background: #F6F0E0;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-audio-title {
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: var(--ink);
+  border-bottom: 2px dashed rgba(30, 86, 78, 0.25);
+  padding-bottom: 6px;
+}
+
+.settings-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.settings-check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #1E564E;
+  flex-shrink: 0;
+}
+
+.settings-vol-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.settings-vol-slider {
+  width: 100%;
+  accent-color: #1E564E;
+  cursor: pointer;
+  height: 8px;
+}
+
+/* ==========================================================================
+   1930s RETRO CARTOON / CUPHEAD-INSPIRED TRANSITION SCENES (GPU 60FPS)
+   ========================================================================== */
+
+/* Cartoon Gravity Drop applied to current UI during Scene 1 ("ابدأ اللعب") */
+.app-shell.ct-gravity-drop main:not([hidden]) {
+  animation: ctGravityDrop 0.48s cubic-bezier(0.55, 0.05, 0.85, 0.35) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ctGravityDrop {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  25%  { transform: translateY(-18px) rotate(-0.8deg); opacity: 1; }
+  100% { transform: translateY(115vh) rotate(5deg); opacity: 0.2; }
+}
+
+.ct-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #FAF6EE;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+}
+
+.ct-overlay[hidden] {
+  display: none !important;
+}
+
+.ct-overlay.is-active {
+  opacity: 1;
+}
+
+/* Unified Camera Fade-in + Subtle Zoom-in (Scale 1 -> 1.06) on ALL 4 scenes */
+.ct-camera {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform-origin: center center;
+  animation: ctCameraZoom 2.45s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ctCameraZoom {
+  0%   { opacity: 0; transform: scale(1.0); }
+  10%  { opacity: 1; transform: scale(1.012); }
+  100% { opacity: 1; transform: scale(1.06); }
+}
+
+/* Subtle 1930s Vintage Halftone Dots + Vignette Overlay */
+.ct-halftone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background-image:
+    radial-gradient(rgba(30, 86, 78, 0.085) 1.5px, transparent 1.5px),
+    radial-gradient(circle at center, transparent 58%, rgba(17, 55, 47, 0.22) 100%);
+  background-size: 14px 14px, 100% 100%;
+}
+
+.ct-stage-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ct-caption-pill {
+  position: absolute;
+  top: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  background: #1E564E;
+  color: #FAF6EE;
+  border: 3px solid #F2B705;
+  border-radius: 999px;
+  box-shadow: 0 5px 0 rgba(17, 55, 47, 0.32);
+  padding: 8px 26px;
+  font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ct-skip-pill {
+  position: absolute;
+  bottom: 38px;
+  left: 52px;
+  z-index: 9;
+  background: rgba(250, 246, 238, 0.94);
+  color: #1E564E;
+  border: 2.5px solid #1E564E;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #1E564E;
+  padding: 7px 18px;
+  font-size: 0.86rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* ---------- SCENE 1: START GAME (FLOATIE -> WAVE SURGE & BUBBLES) ---------- */
+.ct-wave-back {
+  animation: ctWaveBackRise 2.4s ease-in-out forwards;
+  will-change: transform;
+}
+
+@keyframes ctWaveBackRise {
+  0%   { transform: translate(0, 260px); }
+  24%  { transform: translate(-45px, 0); }
+  62%  { transform: translate(35px, -10px); }
+  100% { transform: translate(-30px, -20px); }
+}
+
+.ct-wave-front {
+  animation: ctWaveFrontRise 2.4s ease-in-out forwards;
+  will-change: transform;
+}
+
+@keyframes ctWaveFrontRise {
+  0%   { transform: translate(0, 280px); }
+  25%  { transform: translate(30px, 0); }
+  60%  { transform: translate(-40px, 6px); }
+  100% { transform: translate(20px, -15px); }
+}
+
+.ct-floater-group {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ctFloaterRide 2.4s ease-in-out forwards;
+  will-change: transform;
+}
+
+@keyframes ctFloaterRide {
+  0%   { transform: translateY(270px) rotate(0deg); }
+  24%  { transform: translateY(-10px) rotate(-3deg); }
+  42%  { transform: translateY(10px) rotate(3.5deg); }
+  58%  { transform: translateY(-8px) rotate(-2.5deg); }
+  74%  { transform: translateY(45px) rotate(-18deg) scale(0.95); }
+  100% { transform: translateY(250px) rotate(-36deg) scale(0.8); }
+}
+
+.ct-umbrella {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: ctUmbrellaSway 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes ctUmbrellaSway {
+  0%   { transform: translate(52px, -25px) rotate(-5deg); }
+  100% { transform: translate(52px, -25px) rotate(7deg); }
+}
+
+.ct-surge-wave {
+  transform: translateY(720px);
+  animation: ctSurgeFlood 2.4s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes ctSurgeFlood {
+  0%, 54% { transform: translateY(720px); }
+  82%     { transform: translateY(-95px); }
+  100%    { transform: translateY(-120px); }
+}
+
+.ct-bub {
+  opacity: 0;
+  animation: ctBubbleFloat 0.95s ease-out 1.48s forwards;
+  will-change: transform, opacity;
+}
+.ct-bub.b2 { animation-delay: 1.56s; }
+.ct-bub.b3 { animation-delay: 1.52s; }
+.ct-bub.b4 { animation-delay: 1.62s; }
+.ct-bub.b5 { animation-delay: 1.66s; }
+.ct-bub.b6 { animation-delay: 1.70s; }
+.ct-bub.b7 { animation-delay: 1.58s; }
+.ct-bub.b8 { animation-delay: 1.64s; }
+
+@keyframes ctBubbleFloat {
+  0%   { opacity: 0; transform: translateY(90px) scale(0.4); }
+  25%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-290px) scale(1.18); }
+}
+
+/* ---------- SCENE 2: CHARADES (SIUUU MIME -> "ميسي!" -> COMEDIC SIGH) ---------- */
+.ct-siuuu-pose {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ctSiuuuJump 2.5s cubic-bezier(0.25, 0.72, 0.35, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ctSiuuuJump {
+  0%   { opacity: 1; transform: translateY(0) scale(1, 1); }
+  12%  { opacity: 1; transform: translateY(14px) scale(1.16, 0.84); }
+  28%  { opacity: 1; transform: translateY(-108px) scale(0.92, 1.12) rotate(-8deg); }
+  40%  { opacity: 1; transform: translateY(8px) scale(1.18, 0.86) rotate(0deg); }
+  48%  { opacity: 1; transform: translateY(0) scale(1, 1); }
+  53%  { opacity: 1; transform: translateY(0) scale(1, 1); }
+  55%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.ct-action-lines {
+  opacity: 0;
+  animation: ctFlashLines 0.55s ease-out 0.65s forwards;
+}
+
+@keyframes ctFlashLines {
+  0%   { opacity: 0; }
+  35%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.ct-raise-arm {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  transform: rotate(72deg);
+  animation: ctRaiseArm 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) 0.86s forwards;
+}
+
+@keyframes ctRaiseArm {
+  0%   { transform: rotate(72deg); }
+  100% { transform: rotate(-4deg); }
+}
+
+.ct-messi-bubble {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  opacity: 0;
+  animation: ctBubblePop 0.34s cubic-bezier(0.2, 1.35, 0.45, 1) 0.98s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ctBubblePop {
+  0%   { opacity: 0; transform: translate(355px, 225px) scale(0.2); }
+  100% { opacity: 1; transform: translate(355px, 225px) scale(1); }
+}
+
+.ct-sigh-pose {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ctSighReveal 1.15s ease-out 1.36s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ctSighReveal {
+  0%   { opacity: 1; transform: scale(1.12, 0.88) translateY(8px); }
+  22%  { opacity: 1; transform: scale(0.98, 1.03) translateY(0); }
+  100% { opacity: 1; transform: scale(1.02, 0.95) translateY(6px); }
+}
+
+.ct-sigh-cloud {
+  opacity: 0;
+  animation: ctSighCloudDrift 1.05s ease-out 1.44s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ctSighCloudDrift {
+  0%   { opacity: 0; transform: translate(-65px, -85px) scale(0.35); }
+  30%  { opacity: 1; transform: translate(-145px, -100px) scale(1.05); }
+  100% { opacity: 0.92; transform: translate(-205px, -124px) scale(1.12); }
+}
+
+/* ---------- SCENE 3: SEEN JEEM (EXPLAIN -> RED X -> SMASH -> STOMP OFF) ---------- */
+.ct-pointer-arm {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: ctPointerTap 0.9s ease-in-out forwards;
+}
+
+@keyframes ctPointerTap {
+  0%   { transform: rotate(8deg); }
+  28%  { transform: rotate(-10deg); }
+  52%  { transform: rotate(10deg); }
+  78%  { transform: rotate(-6deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.ct-red-x {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ctRedXSlam 0.36s cubic-bezier(0.2, 1.4, 0.4, 1) 0.92s forwards;
+}
+
+@keyframes ctRedXSlam {
+  0%   { opacity: 0; transform: scale(2.4) rotate(-18deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.ct-qa-board-intact {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ctBoardBreakHide 1.5s linear forwards;
+}
+
+@keyframes ctBoardBreakHide {
+  0%, 60%   { opacity: 1; transform: translate(650px, 315px); }
+  63%       { opacity: 1; transform: translate(662px, 308px) rotate(3deg); }
+  93%       { opacity: 1; transform: translate(650px, 315px); }
+  95%, 100% { opacity: 0; }
+}
+
+.ct-qa-shards {
+  opacity: 0;
+  animation: ctShardsShow 1.1s ease-out 1.42s forwards;
+}
+
+@keyframes ctShardsShow {
+  0%   { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+.ct-shard {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.ct-shard.s1 { animation: ctFlyS1 0.95s cubic-bezier(0.2, 0.7, 0.4, 1) 1.42s forwards; }
+.ct-shard.s2 { animation: ctFlyS2 0.95s cubic-bezier(0.2, 0.7, 0.4, 1) 1.42s forwards; }
+.ct-shard.s3 { animation: ctFlyS3 0.95s cubic-bezier(0.2, 0.7, 0.4, 1) 1.42s forwards; }
+.ct-shard.s4 { animation: ctFlyS4 0.95s cubic-bezier(0.2, 0.7, 0.4, 1) 1.42s forwards; }
+.ct-shard.s5 { animation: ctFlyS5 0.95s cubic-bezier(0.2, 0.7, 0.4, 1) 1.42s forwards; }
+
+@keyframes ctFlyS1 { to { transform: translate(-240px, -160px) rotate(-42deg); opacity: 0.2; } }
+@keyframes ctFlyS2 { to { transform: translate(260px, -150px) rotate(48deg); opacity: 0.2; } }
+@keyframes ctFlyS3 { to { transform: translate(-220px, 190px) rotate(-55deg); opacity: 0.2; } }
+@keyframes ctFlyS4 { to { transform: translate(250px, 175px) rotate(52deg); opacity: 0.2; } }
+@keyframes ctFlyS5 { to { transform: translate(40px, -210px) rotate(85deg) scale(0.7); opacity: 0; } }
+
+.ct-smash-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ctBurstPop 0.42s ease-out 1.42s forwards;
+}
+
+@keyframes ctBurstPop {
+  0%   { opacity: 1; transform: scale(0.3); }
+  50%  { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+.ct-qa-happy {
+  animation: ctHideAtSmash 1.32s linear forwards;
+}
+
+@keyframes ctHideAtSmash {
+  0%, 96% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
+.ct-qa-angry {
+  opacity: 0;
+  animation: ctShowAtSmash 0.1s linear 1.28s forwards;
+}
+
+@keyframes ctShowAtSmash {
+  to { opacity: 1; }
+}
+
+.ct-qa-mascot-wrap {
+  animation: ctMascotSmashAndStomp 2.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes ctMascotSmashAndStomp {
+  0%, 50% { transform: translate(335px, 455px); }
+  58%     { transform: translate(470px, 445px) rotate(8deg); }
+  65%     { transform: translate(360px, 455px) rotate(-4deg); }
+  74%     { transform: translate(240px, 442px) rotate(-6deg); }
+  84%     { transform: translate(90px, 460px) rotate(4deg); }
+  100%    { transform: translate(-220px, 448px) rotate(-8deg); }
+}
+
+/* ---------- SCENE 4: TOP 10 (PROUD -> FALLING GOLD "10" SQUASH -> STARS -> EXPAND) ---------- */
+.ct-giant-10 {
+  transform: translateY(-640px);
+  animation: ctDrop10 2.45s cubic-bezier(0.55, 0.04, 0.85, 0.32) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ctDrop10 {
+  0%, 28% { transform: translateY(-640px); opacity: 1; }
+  47%     { transform: translateY(85px); opacity: 1; }
+  54%     { transform: translateY(25px) rotate(-5deg); opacity: 1; }
+  62%     { transform: translateY(68px) rotate(2deg); opacity: 1; }
+  78%     { transform: translateY(68px) rotate(2deg); opacity: 1; }
+  100%    { transform: translateY(68px) scale(0.9); opacity: 0.3; }
+}
+
+.ct-t10-mascot-squash {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ctMascotSquash 2.45s ease-out forwards;
+  will-change: transform;
+}
+
+@keyframes ctMascotSquash {
+  0%, 45% { transform: scale(1, 1); }
+  49%     { transform: scale(1.48, 0.38); }
+  58%     { transform: scale(0.92, 1.08); }
+  66%     { transform: scale(1.16, 0.78); }
+  76%, 100% { transform: scale(1.08, 0.84); }
+}
+
+.ct-t10-head-happy {
+  animation: ctT10HideHappy 1.18s linear forwards;
+}
+@keyframes ctT10HideHappy {
+  0%, 96% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
+.ct-t10-head-dizzy {
+  opacity: 0;
+  animation: ctT10ShowDizzy 0.08s linear 1.16s forwards;
+}
+@keyframes ctT10ShowDizzy {
+  to { opacity: 1; }
+}
+
+.ct-dizzy-stars {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ctStarsOrbit 1.25s linear 1.18s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes ctStarsOrbit {
+  0%   { opacity: 1; transform: translate(0, -172px) rotate(0deg) scale(0.7); }
+  30%  { opacity: 1; transform: translate(0, -178px) rotate(120deg) scale(1.05); }
+  100% { opacity: 1; transform: translate(0, -178px) rotate(420deg) scale(1); }
+}
+
+.ct-t10-board {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ctT10BoardExpand 2.45s cubic-bezier(0.25, 0.75, 0.35, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes ctT10BoardExpand {
+  0%, 72% { transform: translate(740px, 335px) scale(1); }
+  100%    { transform: translate(600px, 335px) scale(1.42); }
+}
+
+@media (max-width: 720px) {
+  .audio-pill-txt {
+    display: none;
+  }
+  .ct-caption-pill {
+    font-size: 0.96rem;
+    padding: 6px 18px;
+  }
+}

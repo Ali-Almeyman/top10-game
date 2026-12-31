@@ -51,8 +51,19 @@
         </button>
       </div>
 
-      <!-- Left (RTL End): Utility Buttons on Screen 1 | Back Pill on Screens 2-3 -->
+      <!-- Left (RTL End): Utility Buttons on Screen 1 | Quick Audio + Back Pill on Screens 2-3 -->
       <div class="header-left">
+        <div class="quick-audio-bar" id="quickAudioBar" aria-label="التحكم السريع بالصوت">
+          <button class="audio-pill-btn" id="quickBgmBtn" type="button" title="تشغيل / كتم موسيقى الجاز الخلفية">
+            <span aria-hidden="true">🎵</span>
+            <span class="audio-pill-txt">الموسيقى</span>
+          </button>
+          <button class="audio-pill-btn" id="quickSfxBtn" type="button" title="تشغيل / كتم المؤثرات الصوتية">
+            <span aria-hidden="true">🔊</span>
+            <span class="audio-pill-txt">المؤثرات</span>
+          </button>
+        </div>
+
         <div class="home-header-actions" id="homeHeaderActions">
           <button class="header-util-btn util-cream" id="howToPlayBtn" type="button">
             <span aria-hidden="true">❓</span>
@@ -245,6 +256,9 @@
     <div class="modal-dialog" id="modalDialog"></div>
   </div>
 
+  <!-- ==================== 1930s RETRO CARTOON TRANSITION STAGE ==================== -->
+  <div class="ct-overlay" id="cartoonTransitionOverlay" hidden aria-live="polite"></div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
@@ -253,6 +267,7 @@
   <script src="js/categories.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/sound.js"></script>
+  <script src="js/transitions.js"></script>
   <script src="js/qrcode.js"></script>
   <script src="js/data-loader.js"></script>
   <script src="js/smart-matcher.js"></script>

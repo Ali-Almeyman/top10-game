@@ -234,7 +234,11 @@ window.App = (function () {
       card.addEventListener('click', () => {
         const mode = card.getAttribute('data-enter-mode');
         window.SoundFX.click();
-        showLobbyView(mode);
+        if (window.CartoonTransitions) {
+          window.CartoonTransitions.playForMode(mode, () => showLobbyView(mode));
+        } else {
+          showLobbyView(mode);
+        }
       });
     });
 
@@ -1010,7 +1014,11 @@ window.App = (function () {
         enabledLifelines: { ...setupDraft.enabledLifelines }
       };
 
-      launchConfiguredMatch(matchConfig);
+      if (window.CartoonTransitions) {
+        window.CartoonTransitions.playStartGame(() => launchConfiguredMatch(matchConfig));
+      } else {
+        launchConfiguredMatch(matchConfig);
+      }
     });
   }
 
@@ -1068,6 +1076,8 @@ window.App = (function () {
     if (subtitle) subtitle.textContent = 'منصة ألعاب الاستراحة الجماعية — 3 أوضاع مستقلة';
 
     setHeaderActiveTurn(null);
+    window.SoundFX?.setScreenContext('home');
+    refreshAudioQuickButtons();
     refreshAll();
   }
 
@@ -1091,6 +1101,8 @@ window.App = (function () {
     activeSectionFilter = 'all';
     setHeaderActiveTurn(null);
     setMode(optionalMode || activeMode);
+    window.SoundFX?.setScreenContext('lobby');
+    refreshAudioQuickButtons();
     refreshAccountHeader();
     updateVersionFooter();
   }
@@ -1114,6 +1126,7 @@ window.App = (function () {
     if (subtitle) subtitle.textContent = `إعداد الجلسة — ${window.GAME_MODES[activeMode].name}`;
 
     setHeaderActiveTurn(null);
+    window.SoundFX?.setScreenContext('setup');
     renderSetupScreen();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1123,6 +1136,7 @@ window.App = (function () {
 
     document.getElementById('appShell')?.setAttribute('data-view', 'game');
     document.getElementById('appShell')?.setAttribute('data-game-mode', activeMode);
+    window.SoundFX?.setScreenContext('game');
     const game = document.getElementById('gameView');
     const teams = document.getElementById('headerTeams');
     const centerBrand = document.getElementById('centerBrandWrap');
@@ -1148,7 +1162,36 @@ window.App = (function () {
     }
   }
 
+  function refreshAudioQuickButtons() {
+    const s = window.StorageService.getSettings();
+    const bgmBtn = document.getElementById('quickBgmBtn');
+    const sfxBtn = document.getElementById('quickSfxBtn');
+    if (bgmBtn) {
+      bgmBtn.classList.toggle('is-muted', !s.bgmEnabled);
+      bgmBtn.setAttribute('aria-pressed', String(!!s.bgmEnabled));
+      const ico = bgmBtn.querySelector('span[aria-hidden]');
+      if (ico) ico.textContent = s.bgmEnabled ? '🎵' : '🔇';
+    }
+    if (sfxBtn) {
+      sfxBtn.classList.toggle('is-muted', !s.sfxEnabled);
+      sfxBtn.setAttribute('aria-pressed', String(!!s.sfxEnabled));
+      const ico = sfxBtn.querySelector('span[aria-hidden]');
+      if (ico) ico.textContent = s.sfxEnabled ? '🔊' : '🔕';
+    }
+  }
+
   function init() {
+    document.getElementById('quickBgmBtn')?.addEventListener('click', () => {
+      const on = window.SoundFX.toggleBgm();
+      refreshAudioQuickButtons();
+      toast(on ? '🎵 تم تشغيل موسيقى الجاز الكرتونية' : '🔇 تم كتم الموسيقى الخلفية');
+    });
+    document.getElementById('quickSfxBtn')?.addEventListener('click', () => {
+      const on = window.SoundFX.toggleSfx();
+      refreshAudioQuickButtons();
+      toast(on ? '🔊 تم تفعيل المؤثرات الصوتية' : '🔕 تم كتم المؤثرات الصوتية');
+    });
+
     document.getElementById('accountBtn')?.addEventListener('click', () => {
       window.SoundFX.click();
       window.Modals.openAccountModal();
@@ -1185,8 +1228,14 @@ window.App = (function () {
     // Mode Tabs in Screen 2
     document.querySelectorAll('.mode-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
+        const nextMode = tab.getAttribute('data-mode');
+        if (!nextMode || nextMode === activeMode) return;
         window.SoundFX.click();
-        setMode(tab.getAttribute('data-mode'));
+        if (window.CartoonTransitions) {
+          window.CartoonTransitions.playForMode(nextMode, () => setMode(nextMode));
+        } else {
+          setMode(nextMode);
+        }
       });
     });
 
@@ -1253,6 +1302,7 @@ window.App = (function () {
     toast,
     refreshAll,
     refreshScoreboard,
+    refreshAudioQuickButtons,
     setHeaderActiveTurn,
     showHomeView,
     showLobbyView,
