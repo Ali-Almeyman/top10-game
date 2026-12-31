@@ -186,7 +186,11 @@ def main() -> int:
                                     )
 
                         # Duplicate check across all seen_jeem categories
-                        qk = norm_ar(q_text)
+                        clues_list = q.get("clues") if isinstance(q.get("clues"), list) else []
+                        if clues_list:
+                            qk = norm_ar(q_text + " || " + " || ".join(str(c) for c in clues_list))
+                        else:
+                            qk = norm_ar(q_text)
                         if qk in global_sj_questions:
                             errors.append(
                                 f"[seen_jeem/{gid}] Duplicate question with {global_sj_questions[qk]}: {q_text}"
