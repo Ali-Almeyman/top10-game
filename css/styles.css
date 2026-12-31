@@ -4919,3 +4919,878 @@ button, input, textarea, select {
     height: 60px;
   }
 }
+
+/* ==========================================================================
+   SCREEN 2: CALM HARMONIOUS CATEGORY PICKER (MATCHING MOCKUP)
+   ========================================================================== */
+
+/* Deep Emerald Full-Bleed Top Header on Screen 2 */
+.app-shell[data-view="lobby"] {
+  padding: 0;
+  gap: 0;
+  background: #FAF6EE;
+}
+
+.app-shell[data-view="lobby"] .top-header {
+  background: #1E564E;
+  color: #FFFFFF;
+  border-bottom: 3px solid #133C36;
+  padding: 12px 28px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.app-shell[data-view="lobby"] .header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app-shell[data-view="lobby"] .header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell[data-view="lobby"] #accountBtn {
+  order: 2;
+  background: #FFFDF8;
+  color: #1E564E;
+  border: 2px solid #FFFDF8;
+  border-radius: 999px;
+  box-shadow: none;
+  padding: 8px 18px;
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+
+.app-shell[data-view="lobby"] #accountBtn:hover {
+  background: #F4EAD0;
+}
+
+.app-shell[data-view="lobby"] #backToHomeBtn {
+  background: transparent;
+  color: #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  box-shadow: none;
+  padding: 8px 18px;
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+
+.app-shell[data-view="lobby"] #backToHomeBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #FFFFFF;
+}
+
+/* Move account button visually next to Back button on the left in lobby view */
+.app-shell[data-view="lobby"] .header-right {
+  flex: 1;
+  justify-content: space-between;
+}
+
+.app-shell[data-view="lobby"] .lobby-brand-group:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lobby-brand-logo-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.lobby-brand-logo-btn img {
+  height: 54px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.lobby-brand-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: right;
+}
+
+.lobby-brand-heading {
+  font-size: 1.48rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.lobby-brand-sub {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Hide bottom golden app footer on lobby because sticky emerald dock sits flush at bottom */
+.app-shell[data-view="lobby"] .bottom-footer {
+  display: none;
+}
+
+/* Main Lobby Workspace Area */
+.app-shell[data-view="lobby"] #lobbyView {
+  width: 100%;
+  max-width: 1840px;
+  margin: 0 auto;
+  padding: 20px 28px 132px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Centered Clean Controls Row (Random Pick | Wide Search | Collapse | Subtle Mode Switcher) */
+.app-shell[data-view="lobby"] .lobby-toolbar {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.app-shell[data-view="lobby"] #randomPickBtn {
+  background: #F2B705;
+  color: #11372F;
+  border: 2.5px solid #1E564E;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #1E564E;
+  padding: 11px 24px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  min-height: 48px;
+}
+
+.app-shell[data-view="lobby"] #randomPickBtn:hover {
+  background: #FFD13B;
+  transform: translateY(-1px);
+}
+
+.app-shell[data-view="lobby"] .control-search-wrap {
+  flex: 1 1 360px;
+  max-width: 560px;
+  background: #FFFFFF;
+  border: 2px solid #1E564E;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 rgba(30, 86, 78, 0.14);
+  padding: 4px 18px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell[data-view="lobby"] .search-icon {
+  position: static !important;
+  transform: none !important;
+  flex-shrink: 0;
+  font-size: 1.05rem;
+}
+
+.app-shell[data-view="lobby"] .search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #11372F;
+  padding: 6px 4px !important;
+  box-shadow: none !important;
+}
+
+.lobby-collapse-btn {
+  background: #FFFFFF;
+  color: #1E564E;
+  border: 2px solid #1E564E;
+  border-radius: 999px;
+  padding: 10px 20px;
+  min-height: 48px;
+  font-size: 0.94rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.lobby-collapse-btn:hover {
+  background: #F4EAD0;
+  transform: translateY(-1px);
+}
+
+.app-shell[data-view="lobby"] .lobby-mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #EFE7D3;
+  border: 2px solid rgba(30, 86, 78, 0.28);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.app-shell[data-view="lobby"] .lobby-mode-switcher .mode-tab {
+  border-radius: 999px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: #1E564E;
+  padding: 6px 14px;
+  font-size: 0.86rem;
+  font-weight: 900;
+  min-height: 36px;
+}
+
+.app-shell[data-view="lobby"] .lobby-mode-switcher .mode-tab.active {
+  background: #1E564E;
+  color: #FFFFFF;
+}
+
+/* Centered Section Filter Pills Bar (الكل + 8 Sections) */
+.app-shell[data-view="lobby"] .section-jump-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 2px 0 6px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.app-shell[data-view="lobby"] .section-jump-pill {
+  background: #FFFFFF;
+  color: #1E564E;
+  border: 2px solid #1E564E;
+  border-radius: 999px;
+  box-shadow: none;
+  padding: 6px 16px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.app-shell[data-view="lobby"] .section-jump-pill:hover {
+  background: #F4EAD0;
+  transform: translateY(-1px);
+}
+
+.app-shell[data-view="lobby"] .section-jump-pill.is-active {
+  background: #1E564E;
+  color: #FFFFFF;
+  border-color: #1E564E;
+}
+
+.app-shell[data-view="lobby"] .section-jump-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.jump-sel-count {
+  background: #F2B705;
+  color: #11372F;
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+/* Soft Sand-Beige Section Containers with Floating Centered Emerald Capsule */
+.app-shell[data-view="lobby"] .sections-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-top: 14px;
+}
+
+.app-shell[data-view="lobby"] .cat-section {
+  background: #EFE7D3;
+  border: none;
+  box-shadow: none;
+  border-radius: 22px;
+  padding: 0 22px 24px;
+  position: relative;
+  overflow: visible !important;
+}
+
+.app-shell[data-view="lobby"] .cat-section.collapsed {
+  padding-bottom: 12px;
+}
+
+.cat-section-cap-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: -22px;
+  margin-bottom: 18px;
+}
+
+.app-shell[data-view="lobby"] .cat-section.collapsed .cat-section-cap-wrap {
+  margin-bottom: 4px;
+}
+
+.app-shell[data-view="lobby"] .cat-section-header {
+  width: auto;
+  min-width: 230px;
+  background: #1E564E;
+  color: #FFFFFF;
+  border: 2.5px solid #1E564E;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(30, 86, 78, 0.18);
+  padding: 7px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.app-shell[data-view="lobby"] .cat-section-header:hover {
+  background: #184942;
+  transform: translateY(-1px);
+}
+
+.app-shell[data-view="lobby"] .cat-section-title-group {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-shell[data-view="lobby"] .section-header-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.sec-count-pill {
+  background: #F2B705;
+  color: #11372F;
+  border-radius: 999px;
+  padding: 2px 11px;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.sec-sel-pill {
+  background: #FFFFFF;
+  color: #1E564E;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.sec-chevron {
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Harmonious 6-8 Column Compact Poster Grid */
+.app-shell[data-view="lobby"] .cat-section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(182px, 1fr));
+  gap: 20px 16px;
+  padding-top: 8px;
+}
+
+.app-shell[data-view="lobby"] .cat-section.collapsed .cat-section-grid {
+  display: none;
+}
+
+/* Poster-Style Category Card (Mint Art + Floating Dark Top Pill + Warm Gold Bottom Band) */
+.app-shell[data-view="lobby"] .category-card {
+  background: #EAF4F0;
+  border: 2.5px solid #1E564E;
+  border-radius: 18px;
+  box-shadow: 0 3px 0 rgba(30, 86, 78, 0.22);
+  padding: 0;
+  min-height: 214px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0;
+  overflow: visible;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.app-shell[data-view="lobby"] .category-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(30, 86, 78, 0.18);
+}
+
+.app-shell[data-view="lobby"] .category-card.is-selected {
+  background: #EFF8F4;
+  border-color: #F2B705;
+  box-shadow: 0 0 0 3px #F2B705, 0 6px 14px rgba(30, 86, 78, 0.2);
+}
+
+/* Preserve iconic slot-machine Random Pick Highlight cleanly on new card */
+.app-shell[data-view="lobby"] .category-card.random-highlight {
+  transform: scale(1.06) translateY(-4px);
+  border-color: #F2B705 !important;
+  box-shadow: 0 0 0 5px #F2B705, 0 10px 22px rgba(242, 183, 5, 0.45) !important;
+  background: #FFF7D6 !important;
+  z-index: 10;
+}
+
+.cat-top-status {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1E564E;
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  white-space: nowrap;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 4px rgba(17, 55, 47, 0.18);
+}
+
+.cat-top-status.status-empty {
+  background: #356B63;
+}
+
+.cat-top-status.status-done {
+  background: #C84B31;
+}
+
+.cat-mini-reset {
+  background: #F2B705;
+  color: #11372F;
+  border: none;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cat-info-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.8px solid #1E564E;
+  background: #FFFFFF;
+  color: #1E564E;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 0.8rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  opacity: 0.82;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+
+.cat-info-btn:hover {
+  opacity: 1;
+  background: #FCEBA2;
+}
+
+.app-shell[data-view="lobby"] .selected-check-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  left: auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #F2B705;
+  color: #11372F;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 5px rgba(17, 55, 47, 0.25);
+  font-size: 0.9rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 4;
+}
+
+.app-shell[data-view="lobby"] .category-card .card-icon-wrap {
+  flex: 1;
+  width: 100%;
+  height: 146px;
+  padding: 20px 14px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.app-shell[data-view="lobby"] .category-card .card-icon {
+  width: auto;
+  height: 100%;
+  max-width: 118px;
+  max-height: 118px;
+  object-fit: contain;
+  mix-blend-mode: normal;
+  display: block;
+}
+
+.card-gold-footer {
+  background: #F2B705;
+  border-radius: 0 0 15px 15px;
+  padding: 9px 10px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-top: 2px solid rgba(30, 86, 78, 0.14);
+}
+
+.app-shell[data-view="lobby"] .category-card .card-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #11372F;
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* Dashed "Add Custom Category" Slot Card */
+.app-shell[data-view="lobby"] .category-card.add-custom-card {
+  background: transparent;
+  border: 2.5px dashed rgba(30, 86, 78, 0.45);
+  box-shadow: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #1E564E;
+}
+
+.app-shell[data-view="lobby"] .category-card.add-custom-card:hover {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: #1E564E;
+}
+
+.add-custom-plus {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 2px solid #1E564E;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.add-custom-label {
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+/* Sticky Full-Width Deep Emerald Bottom Selection Dock (Exact Match to Mockup) */
+.app-shell[data-view="lobby"] .selection-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 950;
+  background: #1E564E;
+  color: #FFFFFF;
+  border: none;
+  border-top: 3px solid #F2B705;
+  border-radius: 0;
+  box-shadow: 0 -6px 24px rgba(17, 55, 47, 0.28);
+  padding: 12px 28px;
+}
+
+.app-shell[data-view="lobby"] .dock-main-row {
+  max-width: 1840px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 22px;
+}
+
+.dock-summary-avatars {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dock-count-text {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.dock-count-text strong {
+  color: #F2B705;
+  font-size: 1.15rem;
+}
+
+.dock-avatars-list {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dock-avatar-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.12s ease;
+}
+
+.dock-avatar-circle.empty {
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.dock-avatar-circle.filled {
+  background: #FFFDF8;
+  border: 2.5px solid #F2B705;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.dock-avatar-circle.filled:hover {
+  transform: scale(1.08);
+}
+
+.dock-avatar-circle.filled img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dock-avatar-x {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #D94E3B;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.dock-avatar-circle.filled:hover .dock-avatar-x {
+  opacity: 1;
+}
+
+/* Center Two-Row Team Slot Summary inside Emerald Dock */
+.app-shell[data-view="lobby"] .dock-team-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-self: center;
+  width: 100%;
+  max-width: 560px;
+}
+
+.dock-team-row {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.dock-team-pill {
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-team-pill.team1-slot-pill {
+  background: #2E6CD1;
+}
+
+.dock-team-pill.team2-slot-pill {
+  background: #D94E3B;
+}
+
+.app-shell[data-view="lobby"] .dock-team-slots-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.app-shell[data-view="lobby"] .dock-slot {
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px dashed rgba(255, 255, 255, 0.34);
+  color: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.app-shell[data-view="lobby"] .dock-slot.filled {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(242, 183, 5, 0.75);
+  color: #FFFFFF;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.app-shell[data-view="lobby"] .dock-slot.filled:hover {
+  background: rgba(217, 78, 59, 0.4);
+}
+
+.app-shell[data-view="lobby"] .dock-slot-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-slot-x {
+  font-size: 0.85rem;
+  font-weight: 900;
+  opacity: 0.8;
+}
+
+/* Left CTA Buttons inside Emerald Dock */
+.app-shell[data-view="lobby"] .dock-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dock-clear-pill {
+  background: transparent;
+  color: #FFFFFF;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 0.94rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.dock-clear-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #FFFFFF;
+}
+
+.app-shell[data-view="lobby"] .dock-proceed-btn {
+  background: #F2B705;
+  color: #11372F;
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  padding: 12px 28px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  animation: none !important;
+  transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+}
+
+.app-shell[data-view="lobby"] .dock-proceed-btn:hover:not(:disabled) {
+  background: #FFD13B;
+  transform: translateY(-1px);
+}
+
+.app-shell[data-view="lobby"] .dock-proceed-btn:disabled {
+  background: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.65);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1180px) {
+  .app-shell[data-view="lobby"] .dock-main-row {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 10px;
+  }
+  .app-shell[data-view="lobby"] #lobbyView {
+    padding-bottom: 200px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell[data-view="lobby"] .top-header {
+    padding: 10px 14px;
+  }
+  .app-shell[data-view="lobby"] #lobbyView {
+    padding: 14px 12px 220px;
+  }
+  .app-shell[data-view="lobby"] .cat-section-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+  .dock-team-groups {
+    display: none !important;
+  }
+}

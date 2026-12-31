@@ -10,6 +10,7 @@ window.App = (function () {
   const MAX_SELECTION = 6;
   let activeMode = 'top10';
   let searchQuery = '';
+  let activeSectionFilter = 'all';
   let isPickingRandom = false;
   let selectedCategoryIds = []; // ordered array of up to 6 category IDs
   const collapsedSections = new Set(); // section IDs currently collapsed
@@ -346,76 +347,104 @@ window.App = (function () {
     const bar = document.getElementById('sectionJumpBar');
     if (!bar) return;
 
-    bar.innerHTML = sections
+    const allPill = `
+      <button type="button" class="section-jump-pill ${activeSectionFilter === 'all' ? 'is-active' : ''}" data-filter-sec="all">
+        <span>الكل</span>
+      </button>
+    `;
+
+    const secPills = sections
       .map((sec) => {
         const selCount = sec.categories.filter((c) => selectedCategoryIds.includes(c.id)).length;
+        const isActive = activeSectionFilter === sec.id;
         return `
-          <button type="button" class="section-jump-pill ${selCount > 0 ? 'has-sel' : ''}" data-jump-sec="${sec.id}">
+          <button type="button" class="section-jump-pill ${isActive ? 'is-active' : ''} ${selCount > 0 ? 'has-sel' : ''}" data-filter-sec="${sec.id}">
             ${renderSectionIconHTML(sec, 'section-jump-icon')}
             <span>${sec.title}</span>
-            ${selCount > 0 ? `<span style="background:#11372F;color:#F5B731;border-radius:999px;padding:0 6px;font-size:0.74rem;">${selCount}</span>` : ''}
+            ${selCount > 0 ? `<span class="jump-sel-count">${selCount}</span>` : ''}
           </button>
         `;
       })
       .join('');
 
-    bar.querySelectorAll('[data-jump-sec]').forEach((btn) => {
+    bar.innerHTML = allPill + secPills;
+
+    bar.querySelectorAll('[data-filter-sec]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const secId = btn.getAttribute('data-jump-sec');
-        collapsedSections.delete(secId);
-        renderSections();
-        const el = document.getElementById(`sec-${secId}`);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const secId = btn.getAttribute('data-filter-sec');
+        if (secId === 'all' || activeSectionFilter === secId) {
+          activeSectionFilter = 'all';
+        } else {
+          activeSectionFilter = secId;
+          collapsedSections.delete(secId);
+        }
         window.SoundFX.click();
+        renderSections();
       });
     });
   }
 
   function renderSelectionDock() {
+    const avatarRow = document.getElementById('dockAvatarRow');
     const slotsEl = document.getElementById('dockSlots');
     const proceedBtn = document.getElementById('goToSetupBtn');
     const n = selectedCategoryIds.length;
     const settings = window.StorageService.getSettings();
 
+    if (avatarRow) {
+      let circles = '';
+      for (let i = 0; i < MAX_SELECTION; i++) {
+        const catId = selectedCategoryIds[i];
+        const cat = catId ? window.DataLoader.getCategoryById(catId) : null;
+        if (cat) {
+          circles += `
+            <button type="button" class="dock-avatar-circle filled" data-remove-cat="${cat.id}" title="إزالة ${cat.name}">
+              ${cat.icon ? `<img src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />` : `<span>${cat.emoji || '⭐'}</span>`}
+              <span class="dock-avatar-x" aria-hidden="true">×</span>
+            </button>
+          `;
+        } else {
+          circles += `<span class="dock-avatar-circle empty" aria-hidden="true">${i + 1}</span>`;
+        }
+      }
+      avatarRow.innerHTML = `
+        <div class="dock-count-text">اخترت <strong>${n}</strong> من ${MAX_SELECTION}</div>
+        <div class="dock-avatars-list">${circles}</div>
+      `;
+      avatarRow.querySelectorAll('[data-remove-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => toggleCategorySelection(btn.getAttribute('data-remove-cat')));
+      });
+    }
+
     if (slotsEl) {
-      const buildTeamSlots = (startIdx, teamCls, label, dotCls) => {
-        let items = '';
+      const buildTeamRow = (startIdx, teamCls, label) => {
+        let pills = '';
         for (let i = startIdx; i < startIdx + 3; i++) {
           const slotNum = i - startIdx + 1;
           const catId = selectedCategoryIds[i];
           const cat = catId ? window.DataLoader.getCategoryById(catId) : null;
           if (cat) {
-            items += `
-              <div class="dock-slot filled ${teamCls}">
-                <div class="dock-slot-info" title="${cat.name}">
-                  ${renderCatIconHTML(cat, 'dock')}
-                  <span class="dock-slot-name">${cat.name}</span>
-                </div>
-                <button type="button" class="dock-slot-remove" data-remove-cat="${cat.id}" aria-label="إزالة ${cat.name}">×</button>
-              </div>
+            pills += `
+              <button type="button" class="dock-slot filled ${teamCls}" data-remove-cat="${cat.id}" title="إزالة ${cat.name}">
+                <span class="dock-slot-name">${cat.name}</span>
+                <span class="dock-slot-x" aria-hidden="true">×</span>
+              </button>
             `;
           } else {
-            items += `
-              <div class="dock-slot ${teamCls}">
-                <span>خانة ${slotNum} (فارغة)</span>
-              </div>
-            `;
+            pills += `<div class="dock-slot ${teamCls}"><span>خانة ${slotNum}</span></div>`;
           }
         }
         return `
-          <div class="dock-team-col ${teamCls}-col">
-            <div class="dock-team-heading">
-              <span class="team-dot ${dotCls}" aria-hidden="true"></span>
-              <span>${label}</span>
-            </div>
-            <div class="dock-team-slots-row">${items}</div>
+          <div class="dock-team-row ${teamCls}-row">
+            <span class="dock-team-pill ${teamCls}-pill">${label}</span>
+            <div class="dock-team-slots-row">${pills}</div>
           </div>
         `;
       };
 
       slotsEl.innerHTML =
-        buildTeamSlots(0, 'team1-slot', settings.blueTeamName || 'الفريق الأزرق', 'dot-blue') +
-        buildTeamSlots(3, 'team2-slot', settings.redTeamName || 'الفريق الأحمر', 'dot-red');
+        buildTeamRow(0, 'team1-slot', settings.blueTeamName || 'الفريق الأزرق') +
+        buildTeamRow(3, 'team2-slot', settings.redTeamName || 'الفريق الأحمر');
 
       slotsEl.querySelectorAll('[data-remove-cat]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -428,8 +457,8 @@ window.App = (function () {
       const ready = n === MAX_SELECTION;
       proceedBtn.disabled = !ready;
       proceedBtn.textContent = ready
-        ? '← تم اختيار جميع الفئات (6/6) — اذهب إلى إعداد اللعبة'
-        : `← اختر 6 فئات للمتابعة إلى إعداد اللعبة (${n}/${MAX_SELECTION})`;
+        ? 'ابدأ إعداد اللعبة ‹'
+        : `اختر ${MAX_SELECTION - n} فئات أخرى (${n}/${MAX_SELECTION})`;
     }
   }
 
@@ -443,7 +472,12 @@ window.App = (function () {
     const q = searchQuery.trim().toLowerCase();
     const email = window.StorageService.getCurrentEmail();
 
-    const visibleSections = allSections
+    const filteredByTab =
+      !q && activeSectionFilter !== 'all'
+        ? allSections.filter((sec) => sec.id === activeSectionFilter)
+        : allSections;
+
+    const visibleSections = filteredByTab
       .map((sec) => ({
         ...sec,
         categories: sec.categories.filter((cat) => categoryMatchesSearch(cat, q))
@@ -462,67 +496,82 @@ window.App = (function () {
 
     const allCollapsed = visibleSections.every((s) => collapsedSections.has(s.id));
     if (toggleAllBtn) {
-      toggleAllBtn.textContent = allCollapsed ? '📂 فتح كل الأقسام' : '📁 طي كل الأقسام';
+      toggleAllBtn.textContent = allCollapsed ? '+ فتح كل الأقسام' : '− طي كل الأقسام';
     }
 
     container.innerHTML = visibleSections
-      .map((sec) => {
-        // Auto-expand when user is actively searching
+      .map((sec, secIdx) => {
         const isCollapsed = !q && collapsedSections.has(sec.id);
         const selectedInSec = sec.categories.filter((c) => selectedCategoryIds.includes(c.id)).length;
+        const isLastSec = secIdx === visibleSections.length - 1;
 
         const cardsHTML = sec.categories
           .map((cat) => {
             const { total, remaining } = getCategoryCounts(activeMode, cat.id, email);
-            const pillClass = total > 0 && remaining === 0 ? 'completed' : remaining < total ? 'has-progress' : '';
             const selIdx = selectedCategoryIds.indexOf(cat.id);
             const isSelected = selIdx !== -1;
+
+            const statusText =
+              total === 0
+                ? 'بانتظار الأسئلة'
+                : remaining === 0
+                  ? `مكتملة ${total}/${total}`
+                  : `باقي ${remaining}/${total}`;
+            const statusCls = total === 0 ? 'status-empty' : remaining === 0 ? 'status-done' : '';
 
             const deleteBtn = cat.custom
               ? `<button type="button" class="custom-delete-btn" data-del-cat="${cat.id}" title="حذف الفئة المخصصة">✕</button>`
               : '';
 
-            const resetBtnHTML =
+            const resetInline =
               total > 0 && remaining === 0
-                ? `<button type="button" class="cat-reset-btn" data-reset-cat="${cat.id}" title="إعادة تصفير ألعاب هذه الفئة فقط">↺ إعادة تصفير الفئة</button>`
+                ? `<button type="button" class="cat-mini-reset" data-reset-cat="${cat.id}" title="إعادة تصفير ألعاب هذه الفئة">↺</button>`
                 : '';
 
             return `
               <article class="category-card ${isSelected ? 'is-selected' : ''}" data-cat-id="${cat.id}" data-has-games="${total > 0 ? '1' : '0'}">
-                ${isSelected ? `<span class="selected-check-badge">✓ #${selIdx + 1}</span>` : deleteBtn}
+                <div class="cat-top-status ${statusCls}">
+                  <span>${statusText}</span>
+                  ${resetInline}
+                </div>
+                <button type="button" class="cat-info-btn" data-info-cat="${cat.id}" title="تفاصيل فئة ${cat.name}" aria-label="تفاصيل ${cat.name}">i</button>
+                ${isSelected ? `<span class="selected-check-badge" title="مختار #${selIdx + 1}">✓</span>` : deleteBtn}
                 <div class="card-icon-wrap">
                   ${renderCatIconHTML(cat, 'card')}
                 </div>
-                <div class="card-info">
+                <div class="card-gold-footer">
                   <h3 class="card-title">${cat.name}</h3>
-                  <div class="card-meta-pills">
-                    <span class="played-pill">${total > 0 ? `${total} ألعاب متاحة` : 'قريباً'}</span>
-                    <span class="played-pill ${pillClass}">${total > 0 ? `باقي ${remaining}/${total}` : 'بانتظار الأسئلة'}</span>
-                  </div>
-                  ${resetBtnHTML}
-                </div>
-                <div class="card-play-btn">
-                  <span>${isSelected ? '✓ تم الاختيار' : 'اختر الفئة +'}</span>
                 </div>
               </article>
             `;
           })
           .join('');
 
+        const addCustomCardHTML = isLastSec
+          ? `
+            <button type="button" class="category-card add-custom-card" id="lobbyAddCustomCard">
+              <span class="add-custom-plus" aria-hidden="true">+</span>
+              <span class="add-custom-label">أضف فئة مخصصة</span>
+            </button>
+          `
+          : '';
+
         return `
           <div class="cat-section ${isCollapsed ? 'collapsed' : ''}" id="sec-${sec.id}">
-            <button type="button" class="cat-section-header" data-toggle-sec="${sec.id}">
-              <span class="cat-section-title-group">
-                ${renderSectionIconHTML(sec, 'section-header-icon')}
-                <span>${sec.title}</span>
-              </span>
-              <span class="cat-section-badges">
-                ${selectedInSec > 0 ? `<span class="played-pill" style="background:#F5B731;border:2px solid #11372F;">✓ مختار ${selectedInSec}</span>` : ''}
-                <span class="played-pill">${sec.categories.length} فئات</span>
-                <span style="font-size:1rem;font-weight:900;">${isCollapsed ? '◂' : '▾'}</span>
-              </span>
-            </button>
-            <div class="cat-section-grid">${cardsHTML}</div>
+            <div class="cat-section-cap-wrap">
+              <button type="button" class="cat-section-header" data-toggle-sec="${sec.id}">
+                <span class="cat-section-title-group">
+                  ${renderSectionIconHTML(sec, 'section-header-icon')}
+                  <span>${sec.title}</span>
+                </span>
+                <span class="cat-section-badges">
+                  ${selectedInSec > 0 ? `<span class="sec-sel-pill">✓ ${selectedInSec}</span>` : ''}
+                  <span class="sec-count-pill">${sec.categories.length} فئات</span>
+                  <span class="sec-chevron" aria-hidden="true">${isCollapsed ? '◂' : '▾'}</span>
+                </span>
+              </button>
+            </div>
+            <div class="cat-section-grid">${cardsHTML}${addCustomCardHTML}</div>
           </div>
         `;
       })
@@ -546,6 +595,24 @@ window.App = (function () {
         const catId = card.getAttribute('data-cat-id');
         toggleCategorySelection(catId);
       });
+    });
+
+    // Bind info button on card
+    container.querySelectorAll('[data-info-cat]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const catId = btn.getAttribute('data-info-cat');
+        const cat = window.DataLoader.getCategoryById(catId);
+        const { total, remaining } = getCategoryCounts(activeMode, catId, email);
+        window.SoundFX.click();
+        toast(`ℹ️ ${cat?.name || catId}: ${total > 0 ? `${total} ألعاب متاحة (متبقي ${remaining})` : 'بانتظار إضافة الأسئلة قريباً'}`);
+      });
+    });
+
+    // Bind add custom category card
+    container.querySelector('#lobbyAddCustomCard')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openAddCustomCategoryModal();
     });
 
     // Bind custom delete
@@ -590,15 +657,13 @@ window.App = (function () {
         if (!badge) {
           badge = document.createElement('span');
           badge.className = 'selected-check-badge';
-          card.prepend(badge);
+          card.appendChild(badge);
         }
-        badge.textContent = `✓ #${selIdx + 1}`;
+        badge.textContent = '✓';
+        badge.title = `مختار #${selIdx + 1}`;
       } else if (badge) {
         badge.remove();
       }
-
-      const btnSpan = card.querySelector('.card-play-btn span');
-      if (btnSpan) btnSpan.textContent = isSel ? '✓ تم الاختيار' : 'اختر الفئة +';
     });
 
     // Update section selected counts & jump pills & sticky dock
@@ -611,11 +676,11 @@ window.App = (function () {
       const badgesWrap = secEl.querySelector('.cat-section-badges');
       if (badgesWrap) {
         const isCol = secEl.classList.contains('collapsed');
-        const visibleCards = secEl.querySelectorAll('.category-card').length;
+        const visibleCards = secEl.querySelectorAll('.category-card[data-cat-id]').length;
         badgesWrap.innerHTML = `
-          ${selCount > 0 ? `<span class="played-pill" style="background:#F5B731;border:2px solid #11372F;">✓ مختار ${selCount}</span>` : ''}
-          <span class="played-pill">${visibleCards} فئات</span>
-          <span style="font-size:1rem;font-weight:900;">${isCol ? '◂' : '▾'}</span>
+          ${selCount > 0 ? `<span class="sec-sel-pill">✓ ${selCount}</span>` : ''}
+          <span class="sec-count-pill">${visibleCards} فئات</span>
+          <span class="sec-chevron" aria-hidden="true">${isCol ? '◂' : '▾'}</span>
         `;
       }
     });
@@ -630,9 +695,10 @@ window.App = (function () {
   function pickRandomCategories() {
     if (isPickingRandom) return;
 
-    // Ensure all sections are open so every candidate card visibly participates in the animation
-    if (collapsedSections.size > 0) {
+    // Ensure all sections are open & unfiltered so every candidate card visibly participates in the animation
+    if (collapsedSections.size > 0 || activeSectionFilter !== 'all') {
       collapsedSections.clear();
+      activeSectionFilter = 'all';
       renderSections();
     }
 
@@ -722,6 +788,8 @@ window.App = (function () {
     const modeMeta = window.GAME_MODES[mode];
     const subtitle = document.getElementById('brandSubtitle');
     if (subtitle) subtitle.textContent = `منصة ألعاب الاستراحة الجماعية — اختيار فئات ${modeMeta.name}`;
+    const lobbyHeading = document.getElementById('lobbyBrandHeading');
+    if (lobbyHeading) lobbyHeading.textContent = `اختيار فئات ${modeMeta.name}`;
 
     // Sync default timer & trap settings in draft to active mode's saved preference
     const s = window.StorageService.getSettings();
@@ -966,6 +1034,7 @@ window.App = (function () {
     const backHome = document.getElementById('backToHomeBtn');
     const backCats = document.getElementById('backToCategoriesBtn');
     const homeBrand = document.getElementById('homeBrandPill');
+    const lobbyBrand = document.getElementById('lobbyBrandGroup');
     const homeActions = document.getElementById('homeHeaderActions');
     const centerBrand = document.getElementById('centerBrandWrap');
     const accBtn = document.getElementById('accountBtn');
@@ -973,6 +1042,7 @@ window.App = (function () {
     if (backHome) backHome.hidden = true;
     if (backCats) backCats.hidden = true;
     if (homeBrand) homeBrand.hidden = true;
+    if (lobbyBrand) lobbyBrand.hidden = true;
     if (homeActions) homeActions.hidden = true;
     if (centerBrand) centerBrand.hidden = true;
     if (accBtn) accBtn.hidden = false;
@@ -1012,12 +1082,13 @@ window.App = (function () {
     const lobby = document.getElementById('lobbyView');
     const game = document.getElementById('gameView');
     const backHome = document.getElementById('backToHomeBtn');
-    const centerBrand = document.getElementById('centerBrandWrap');
+    const lobbyBrand = document.getElementById('lobbyBrandGroup');
     if (lobby) lobby.hidden = false;
     if (game) game.innerHTML = '';
     if (backHome) backHome.hidden = false;
-    if (centerBrand) centerBrand.hidden = false;
+    if (lobbyBrand) lobbyBrand.hidden = false;
 
+    activeSectionFilter = 'all';
     setHeaderActiveTurn(null);
     setMode(optionalMode || activeMode);
     refreshAccountHeader();
@@ -1087,6 +1158,10 @@ window.App = (function () {
       showHomeView();
     });
     document.getElementById('homeBrandPill')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      showHomeView();
+    });
+    document.getElementById('lobbyLogoHomeBtn')?.addEventListener('click', () => {
       window.SoundFX.click();
       showHomeView();
     });
