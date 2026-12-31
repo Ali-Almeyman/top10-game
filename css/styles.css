@@ -2971,37 +2971,59 @@ button, input, textarea, select {
 }
 
 .home-brand-pill {
-  background: linear-gradient(135deg, #2D7D72 0%, #246A60 100%);
-  color: #FFFFFF;
-  border: 3px solid var(--ink);
-  border-radius: 16px;
-  box-shadow: 0 4px 0 var(--ink);
-  padding: 10px 22px;
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 2px 6px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: right;
+  align-items: center;
+  text-align: center;
   cursor: pointer;
-  transition: transform 0.12s ease;
+  transition: transform 0.14s ease;
 }
 
 .home-brand-pill:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
-.home-brand-title {
-  font-size: 2.15rem;
-  font-weight: 900;
-  line-height: 1.05;
-  color: var(--gold);
-  text-shadow: 2px 2px 0 rgba(17, 55, 47, 0.85);
+.home-brand-logo {
+  height: 62px;
+  width: auto;
+  max-width: 190px;
+  object-fit: contain;
+  display: block;
 }
 
 .home-brand-sub {
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: #EAF7F4;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--ink);
   margin-top: 2px;
+}
+
+.brand-logo-img {
+  height: 54px;
+  width: auto;
+  max-width: 170px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.footer-brand-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-logo-img {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  display: inline-block;
 }
 
 .home-header-actions {
@@ -3094,11 +3116,11 @@ button, input, textarea, select {
 
 .home-intro-bar {
   width: 100%;
-  background: var(--card-bg);
+  background: var(--gold);
   border: 2.5px solid var(--ink);
   border-radius: 14px;
   box-shadow: 0 3px 0 var(--ink);
-  padding: 10px 18px;
+  padding: 9px 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3107,18 +3129,18 @@ button, input, textarea, select {
 }
 
 .home-intro-badge {
-  background: var(--gold);
+  background: var(--card-bg);
   color: var(--ink);
   border: 2px solid var(--ink);
   border-radius: 999px;
-  padding: 4px 16px;
-  font-size: 0.92rem;
+  padding: 3px 14px;
+  font-size: 0.88rem;
   font-weight: 900;
 }
 
 .home-intro-text {
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 900;
   color: var(--ink);
 }
 
@@ -3147,17 +3169,18 @@ button, input, textarea, select {
   box-shadow: 0 8px 0 var(--ink);
 }
 
-.mode-hub-card.featured {
-  background: var(--card-bg);
+.mode-hub-card.featured,
+.mode-hub-card.featured .mode-hub-artwork {
+  background: var(--card-bg) !important;
   border-color: var(--ink);
 }
 
 .mode-hub-artwork {
   position: relative;
-  background: #FAF6EE;
-  border-bottom: 2.5px solid var(--ink);
-  height: clamp(220px, 31vh, 310px);
-  padding: 12px;
+  background: transparent;
+  border-bottom: none;
+  height: clamp(265px, 37vh, 355px);
+  padding: 46px 16px 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3166,8 +3189,8 @@ button, input, textarea, select {
 .mode-hub-badge {
   position: absolute;
   top: 12px;
-  left: 12px;
-  right: auto;
+  right: 14px;
+  left: auto;
   width: auto;
   background: var(--ink);
   color: #FFFFFF;
@@ -3183,7 +3206,8 @@ button, input, textarea, select {
   height: 100%;
   max-height: 100%;
   object-fit: contain;
-  border-radius: 10px;
+  background: transparent;
+  border-radius: 0;
 }
 
 .mode-hub-body {
@@ -3221,6 +3245,7 @@ button, input, textarea, select {
 }
 
 .mode-hub-cta {
+  width: calc(100% - 36px);
   margin: 0 18px 16px;
   padding: 12px 18px;
   background: var(--gold);
@@ -3299,20 +3324,33 @@ button, input, textarea, select {
 
 .category-card .card-icon-wrap {
   width: 100%;
-  height: 134px;
+  height: 158px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  padding: 2px;
   flex-shrink: 0;
 }
 
 .category-card .card-icon {
   width: auto;
   height: 100%;
-  max-width: 88%;
-  max-height: 128px;
+  max-width: 92%;
+  max-height: 152px;
   object-fit: contain;
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+
+.dock-cat-icon,
+.setup-cat-icon,
+.sj-center-icon,
+.sj-fs-cat-icon {
+  background: transparent !important;
+  mix-blend-mode: multiply;
 }
 
 .category-card .card-info {
@@ -3571,13 +3609,16 @@ button, input, textarea, select {
   font-weight: 900;
 }
 
+.sj-cat-header img,
 .sj-hdr-icon {
-  width: 24px;
-  height: 24px;
-  background: #FFFFFF;
-  border-radius: 6px;
-  padding: 2px;
+  width: 28px;
+  height: 28px;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
   object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 
 .sj-card-3col {
@@ -3596,22 +3637,22 @@ button, input, textarea, select {
 }
 
 .sj-center-brand {
-  background: #FAF6EE;
-  border: 2px solid var(--ink);
+  background: transparent;
+  border: none;
   border-radius: 12px;
-  padding: 12px 8px;
+  padding: 8px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   text-align: center;
 }
 
 .sj-center-icon {
   width: 100%;
-  max-width: 132px;
-  height: 112px;
+  max-width: 158px;
+  height: 138px;
   object-fit: contain;
 }
 
