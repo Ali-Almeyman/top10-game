@@ -227,20 +227,22 @@ def main() -> int:
                     if len(set(words)) != len(words):
                         errors.append(f"[charades/{gid}] Duplicate words in cards")
 
-    # 2. Validate official 60+5 PNG icons
+    # 2. Validate official 60+5+3 PNG icons
     if ICONS_MAP.exists():
         imap = json.loads(ICONS_MAP.read_text(encoding="utf-8"))
         pngs = list(ICONS_DIR.glob("*.png"))
-        expected_icons = schema.get("assets", {}).get("official_icon_count", 65)
+        expected_icons = schema.get("assets", {}).get("official_icon_count", 68)
         huroof_icons = set(schema.get("assets", {}).get("huroof_icons", []))
+        extra_icons = set(schema.get("assets", {}).get("extra_category_icons", []))
+        exempt_size_icons = huroof_icons | extra_icons
         max_kb = schema.get("assets", {}).get("max_icon_size_kb", 300)
         if len(pngs) != expected_icons:
             errors.append(f"[assets/icons] Expected {expected_icons} PNG files, found {len(pngs)}")
-        for hi in huroof_icons:
+        for hi in sorted(exempt_size_icons):
             if not (ICONS_DIR / hi).exists():
-                errors.append(f"[assets/icons] Missing required Huroof icon: {hi}")
+                errors.append(f"[assets/icons] Missing required category icon: {hi}")
         for png in pngs:
-            if png.name in huroof_icons:
+            if png.name in exempt_size_icons:
                 continue
             kb = png.stat().st_size / 1024
             if kb > max_kb:

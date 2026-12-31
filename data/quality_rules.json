@@ -38,14 +38,15 @@
     "expected_categories_count": 49,
     "expected_files_per_mode": {
       "top10": 49,
-      "seen_jeem": 54,
+      "seen_jeem": 57,
       "charades": 49
     },
     "seen_jeem": {
       "questions_per_game": 6,
       "required_points_order": [200, 200, 400, 400, 600, 600],
       "excluded_categories": ["silent-anime"],
-      "huroof_categories": ["huroof", "huroof-anime", "huroof-cars", "huroof-series", "huroof-general"]
+      "huroof_categories": ["huroof", "huroof-anime", "huroof-cars", "huroof-series", "huroof-general"],
+      "football_extra_categories": ["la-liga", "el-clasico", "guess-the-player"]
     },
     "top10": {
       "items_per_game": 10,
@@ -60,13 +61,18 @@
       "cards_per_game": 6
     },
     "assets": {
-      "official_icon_count": 65,
+      "official_icon_count": 68,
       "huroof_icons": [
         "huroof.png",
         "huroof_anime.png",
         "huroof_cars.png",
         "huroof_series.png",
         "huroof_general.png"
+      ],
+      "extra_category_icons": [
+        "la-liga.png",
+        "el-clasico.png",
+        "guess-the-player.png"
       ],
       "max_icon_size_kb": 300
     }

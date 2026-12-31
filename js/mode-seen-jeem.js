@@ -165,6 +165,34 @@ window.SeenJeemMode = (function () {
           }
           <div class="top10-q-title" style="font-size:1.38rem;">${q.question}</div>
           ${
+            Array.isArray(q.clues) && q.clues.length
+              ? `
+                <div class="gtp-clues-stage" id="gtpCluesStage">
+                  ${q.clues
+                    .map(
+                      (cl, idx) => `
+                        <div class="gtp-clue-card" data-clue-idx="${idx}" ${idx === 0 ? '' : 'hidden'}>
+                          <span class="gtp-clue-num">تلميح ${idx + 1}</span>
+                          <span class="gtp-clue-text">${cl}</span>
+                        </div>
+                      `
+                    )
+                    .join('')}
+                  <div class="gtp-clue-actions" id="gtpClueActions">
+                    ${
+                      q.clues.length > 1
+                        ? `
+                          <button type="button" class="nb-btn nb-btn-gold nb-btn-sm" id="gtpNextClueBtn">➕ كشف التلميح التالي (2 / ${q.clues.length})</button>
+                          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="gtpRevealAllCluesBtn">👁️ كشف كل التلميحات</button>
+                        `
+                        : ''
+                    }
+                  </div>
+                </div>
+              `
+              : ''
+          }
+          ${
             q.question_image
               ? `<div class="sj-qa-img-wrap"><img class="sj-qa-img" src="${q.question_image}" alt="صورة السؤال" style="object-fit: contain" /></div>`
               : ''
@@ -241,6 +269,40 @@ window.SeenJeemMode = (function () {
           e.currentTarget.textContent = hintShown ? 'إخفاء التلميح' : '💡 عرض تلميح';
           window.SoundFX.click();
         });
+
+        // Progressive cumulative clues for «خمن اللاعب» (guess-the-player)
+        if (Array.isArray(q.clues) && q.clues.length > 1) {
+          let revealedClues = 1;
+          const nextClueBtn = dialog.querySelector('#gtpNextClueBtn');
+          const allCluesBtn = dialog.querySelector('#gtpRevealAllCluesBtn');
+          const clueCards = dialog.querySelectorAll('.gtp-clue-card');
+
+          const syncCluesUI = () => {
+            clueCards.forEach((card, idx) => {
+              card.hidden = idx >= revealedClues;
+            });
+            if (revealedClues >= q.clues.length) {
+              if (nextClueBtn) nextClueBtn.hidden = true;
+              if (allCluesBtn) allCluesBtn.hidden = true;
+            } else if (nextClueBtn) {
+              nextClueBtn.textContent = `➕ كشف التلميح التالي (${revealedClues + 1} / ${q.clues.length})`;
+            }
+          };
+
+          nextClueBtn?.addEventListener('click', () => {
+            if (revealedClues < q.clues.length) {
+              revealedClues += 1;
+              syncCluesUI();
+              window.SoundFX.click();
+            }
+          });
+
+          allCluesBtn?.addEventListener('click', () => {
+            revealedClues = q.clues.length;
+            syncCluesUI();
+            window.SoundFX.click();
+          });
+        }
 
         dialog.querySelector('#sjRevealAnsBtn')?.addEventListener('click', (e) => {
           stopQuestionTimer();
