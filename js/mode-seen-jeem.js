@@ -663,7 +663,7 @@ window.SeenJeemMode = (function () {
           ${podsHTML}
         </section>
 
-        <!-- Bottom Scoreboards + Manual +/- + Circular Lifelines (SeenJeem Style) -->
+        <!-- Bottom Scoreboards + Centered Big Lammah Logo + Circular Lifelines -->
         <footer class="sj-stadium-bottom">
           <!-- Right: Blue Team Score + Lifelines -->
           <div class="sj-bot-side side-blue">
@@ -676,6 +676,11 @@ window.SeenJeemMode = (function () {
               </div>
             </div>
             ${renderCircularLifelines('blue')}
+          </div>
+
+          <!-- Center: Big Official Lammah Logo -->
+          <div class="sj-bot-brand-center" aria-label="لمّة">
+            <img src="assets/icons/lammah_logo.png" alt="لمّة" style="object-fit: contain" />
           </div>
 
           <!-- Left: Red Team Lifelines + Score -->
