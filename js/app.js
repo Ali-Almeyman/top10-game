@@ -151,6 +151,24 @@ window.App = (function () {
   }
 
   // ==================== SCREEN 1: HOME / LANDING ====================
+  const MODE_FEATURE_TAGS = {
+    top10: [
+      '🎯 نقاط عكسية 100 → 1000',
+      '🚫 6 فخاخ سرية (-200 / -300)',
+      '📱 باركود الحكم + كتابة ذكية'
+    ],
+    seen_jeem: [
+      '🧩 لوحة 6 فئات × 6 أسئلة',
+      '⚡ 4 وسائل مساعدة لكل فريق',
+      '🔤 يشمل حروف + خمن اللاعب'
+    ],
+    charades: [
+      '📱 باركود سري لجوال الممثل',
+      '⏱️ مؤقت جولات حماسي',
+      '🎭 6 فئات تمثيل صامت منوّعة'
+    ]
+  };
+
   function renderHomeModeCards() {
     const grid = document.getElementById('modesHubGrid');
     if (!grid) return;
@@ -158,6 +176,9 @@ window.App = (function () {
     const email = window.StorageService.getCurrentEmail();
     const cats = window.DataLoader.getAllCategories();
     const order = ['top10', 'seen_jeem', 'charades'];
+
+    let totalAllGames = 0;
+    let totalRemGames = 0;
 
     grid.innerHTML = order
       .map((modeKey) => {
@@ -170,6 +191,9 @@ window.App = (function () {
           totalAvail += total;
           totalRemaining += remaining;
         });
+        totalAllGames += totalAvail;
+        totalRemGames += totalRemaining;
+
         const pillClass =
           totalAvail > 0 && totalRemaining === 0
             ? 'completed'
@@ -177,6 +201,9 @@ window.App = (function () {
               ? 'has-progress'
               : '';
         const isFeatured = modeKey === 'top10';
+        const featTags = (MODE_FEATURE_TAGS[modeKey] || [])
+          .map((t) => `<span class="mode-feat-chip">${t}</span>`)
+          .join('');
 
         return `
           <article class="mode-hub-card ${isFeatured ? 'featured' : ''}" data-enter-mode="${modeKey}">
@@ -187,6 +214,7 @@ window.App = (function () {
             <div class="mode-hub-body">
               <h2 class="mode-hub-title">${m.name}</h2>
               <p class="mode-hub-desc">${m.description}</p>
+              <div class="mode-feat-list">${featTags}</div>
               <div class="mode-hub-stats">
                 <span class="played-pill">🎮 ${modeCats.length} فئة</span>
                 <span class="played-pill ${pillClass}">باقي ${totalRemaining} / ${totalAvail}</span>
@@ -208,6 +236,64 @@ window.App = (function () {
         showLobbyView(mode);
       });
     });
+
+    // Render Hero live KPIs
+    const kpiWrap = document.getElementById('homeHeroKpis');
+    if (kpiWrap) {
+      const playedCount = Math.max(0, totalAllGames - totalRemGames);
+      kpiWrap.innerHTML = `
+        <span class="hero-kpi-pill">📚 ${cats.length} فئة</span>
+        <span class="hero-kpi-pill">🎮 ${totalRemGames} لعبة متاحة</span>
+        <span class="hero-kpi-pill">🏆 ${playedCount} مكتملة</span>
+      `;
+    }
+
+    // Render Popular Playable Categories Showcase Strip
+    const showcase = document.getElementById('homeShowcaseChips');
+    if (showcase) {
+      const featuredIds = [
+        'guess-the-player',
+        'el-clasico',
+        'la-liga',
+        'ucl',
+        'premier-league',
+        'world-cup',
+        'huroof',
+        'huroof-anime',
+        'huroof-cars',
+        'quran',
+        'islamic-history',
+        'capitals',
+        'general-knowledge'
+      ];
+      const chipCats = featuredIds
+        .map((id) => window.DataLoader.getCategoryById(id))
+        .filter(Boolean);
+
+      showcase.innerHTML = chipCats
+        .map(
+          (cat) => `
+            <button type="button" class="showcase-cat-chip" data-quick-cat="${cat.id}" title="العب فئة ${cat.name} في سؤال وجواب">
+              ${cat.icon ? `<img src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />` : `<span>${cat.emoji || '⭐'}</span>`}
+              <span>${cat.name}</span>
+            </button>
+          `
+        )
+        .join('');
+
+      showcase.querySelectorAll('[data-quick-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cid = btn.getAttribute('data-quick-cat');
+          window.SoundFX.click();
+          showLobbyView('seen_jeem');
+          if (!selectedCategoryIds.includes(cid) && selectedCategoryIds.length < MAX_SELECTION) {
+            selectedCategoryIds.push(cid);
+            updateSelectionVisualsOnly();
+          }
+          toast(`✨ تمت إضافة «${window.DataLoader.getCategoryById(cid)?.name || cid}» — أكمل اختيار 6 فئات!`);
+        });
+      });
+    }
   }
 
   // ==================== SCREEN 2: COLLAPSIBLE 8-SECTION 6-CATEGORY PICKER ====================
@@ -899,6 +985,7 @@ window.App = (function () {
     hideAllMainViews();
 
     document.getElementById('appShell')?.setAttribute('data-view', 'home');
+    document.getElementById('appShell')?.removeAttribute('data-game-mode');
     const home = document.getElementById('homeView');
     const game = document.getElementById('gameView');
     const homeBrand = document.getElementById('homeBrandPill');
@@ -921,6 +1008,7 @@ window.App = (function () {
     hideAllMainViews();
 
     document.getElementById('appShell')?.setAttribute('data-view', 'lobby');
+    document.getElementById('appShell')?.removeAttribute('data-game-mode');
     const lobby = document.getElementById('lobbyView');
     const game = document.getElementById('gameView');
     const backHome = document.getElementById('backToHomeBtn');
@@ -944,6 +1032,7 @@ window.App = (function () {
     hideAllMainViews();
 
     document.getElementById('appShell')?.setAttribute('data-view', 'setup');
+    document.getElementById('appShell')?.removeAttribute('data-game-mode');
     const setup = document.getElementById('setupView');
     const backCats = document.getElementById('backToCategoriesBtn');
     const centerBrand = document.getElementById('centerBrandWrap');
@@ -962,6 +1051,7 @@ window.App = (function () {
     hideAllMainViews();
 
     document.getElementById('appShell')?.setAttribute('data-view', 'game');
+    document.getElementById('appShell')?.setAttribute('data-game-mode', activeMode);
     const game = document.getElementById('gameView');
     const teams = document.getElementById('headerTeams');
     const centerBrand = document.getElementById('centerBrandWrap');

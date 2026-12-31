@@ -540,34 +540,36 @@ window.SeenJeemMode = (function () {
     });
   }
 
-  function renderLifelinesBar(settings) {
+  function renderCircularLifelines(team) {
     const enabledList = window.LIFELINE_CATALOG.filter((lf) => state.enabledLifelines[lf.id]);
     if (!enabledList.length) return '';
+    const isArmed = (id) => state.armedLifeline && state.armedLifeline.team === team && state.armedLifeline.type === id;
 
-    const isArmed = (team, id) => state.armedLifeline && state.armedLifeline.team === team && state.armedLifeline.type === id;
-    const renderBtns = (team) =>
-      enabledList
-        .map((lf) => {
-          const avail = state.lifelines[team][lf.id];
-          return `<button type="button" class="lifeline-chip ${isArmed(team, lf.id) ? 'armed' : ''}" data-life="${team}:${lf.id}" ${!avail ? 'disabled' : ''}>${lf.icon} ${lf.name}</button>`;
-        })
-        .join('');
+    const btns = enabledList
+      .map((lf) => {
+        const avail = state.lifelines[team][lf.id];
+        return `
+          <button type="button"
+            class="sj-life-circle ${isArmed(lf.id) ? 'armed' : ''}"
+            data-life="${team}:${lf.id}"
+            title="${lf.name}: ${lf.desc}"
+            aria-label="${lf.name}"
+            ${!avail ? 'disabled' : ''}>
+            <span>${lf.icon}</span>
+          </button>
+        `;
+      })
+      .join('');
 
     return `
-      <div class="sj-lifelines-bar">
-        <div class="sj-lifeline-panel panel-blue">
-          <span class="sj-lifeline-title">🔵 ${settings.blueTeamName}</span>
-          <div class="sj-lifeline-btns">${renderBtns('blue')}</div>
-        </div>
-        <div class="sj-lifeline-panel panel-red">
-          <span class="sj-lifeline-title">🔴 ${settings.redTeamName}</span>
-          <div class="sj-lifeline-btns">${renderBtns('red')}</div>
-        </div>
+      <div class="sj-bot-lifelines">
+        <span class="sj-bot-life-lbl">وسائل المساعدة</span>
+        <div class="sj-bot-life-row">${btns}</div>
       </div>
     `;
   }
 
-  function renderTileBtn(colIdx, qIdx, q) {
+  function renderTileBtn(colIdx, qIdx, q, wingSide) {
     if (!q) return '';
     const wonCls = q.answered
       ? q.winner === 'blue'
@@ -576,24 +578,23 @@ window.SeenJeemMode = (function () {
           ? 'won-red'
           : 'won-none'
       : `pts-${q.points}`;
-    const sub = q.answered
-      ? q.winner === 'blue'
-        ? '🔵'
-        : q.winner === 'red'
-          ? '🔴'
-          : '⚪'
-      : q.points === 200
-        ? 'سهل'
-        : q.points === 400
-          ? 'متوسط'
-          : 'صعب';
+    const dot = q.answered
+      ? `<span class="sj-answered-mark">${q.winner === 'blue' ? '🔵' : q.winner === 'red' ? '🔴' : '⚪'}</span>`
+      : '';
 
     return `
-      <button type="button" class="sj-tile ${wonCls}" data-sj-tile="${colIdx}:${qIdx}" ${q.answered ? 'disabled' : ''}>
+      <button type="button" class="sj-tile sj-wing-btn ${wingSide} ${wonCls}" data-sj-tile="${colIdx}:${qIdx}" ${q.answered ? 'disabled' : ''}>
         <span class="sj-tile-pts">${q.points}</span>
-        <span class="sj-tile-sub">${sub}</span>
+        ${dot}
       </button>
     `;
+  }
+
+  function adjustManualScore(team, delta) {
+    window.StorageService.addScore(team, delta);
+    window.App.refreshScoreboard();
+    window.SoundFX.click();
+    render();
   }
 
   function render() {
@@ -601,70 +602,95 @@ window.SeenJeemMode = (function () {
     if (!root || !state) return;
 
     const settings = window.StorageService.getSettings();
+    const scores = window.StorageService.getScores();
     const totalQ = state.columns.reduce((s, c) => s + c.questions.length, 0);
     const doneQ = state.columns.reduce((s, c) => s + c.questions.filter((q) => q.answered).length, 0);
+    const activeName = state.activeTurn === 'blue' ? settings.blueTeamName : settings.redTeamName;
 
-    const columnsHTML = state.columns
+    const podsHTML = state.columns
       .map((col, colIdx) => {
-        const miniIconHTML = col.category.icon
-          ? `<img class="sj-hdr-icon" src="${col.category.icon}" alt="${col.category.name}" style="object-fit: contain" />`
-          : `<span>${col.category.emoji || '⭐'}</span>`;
-
         const bigIconHTML = col.category.icon
-          ? `<img class="sj-center-icon" src="${col.category.icon}" alt="${col.category.name}" style="object-fit: contain" />`
-          : `<div class="sj-center-emoji">${col.category.emoji || '⭐'}</div>`;
+          ? `<img class="sj-pod-icon" src="${col.category.icon}" alt="${col.category.name}" style="object-fit: contain" />`
+          : `<div class="sj-pod-emoji">${col.category.emoji || '⭐'}</div>`;
 
-        // Split the 6 tiles [200, 200, 400, 400, 600, 600] symmetrically into Right (0,2,4) & Left (1,3,5)
         const rightIndices = [0, 2, 4].filter((i) => i < col.questions.length);
         const leftIndices = [1, 3, 5].filter((i) => i < col.questions.length);
 
-        const rightColHTML = rightIndices.map((qi) => renderTileBtn(colIdx, qi, col.questions[qi])).join('');
-        const leftColHTML = leftIndices.map((qi) => renderTileBtn(colIdx, qi, col.questions[qi])).join('');
+        const rightColHTML = rightIndices.map((qi) => renderTileBtn(colIdx, qi, col.questions[qi], 'wing-right')).join('');
+        const leftColHTML = leftIndices.map((qi) => renderTileBtn(colIdx, qi, col.questions[qi], 'wing-left')).join('');
 
         return `
-          <div class="sj-cat-column">
-            <div class="sj-cat-header">
-              ${miniIconHTML}
-              <span>${col.category.name}</span>
+          <div class="sj-pod sj-cat-column">
+            <div class="sj-wing sj-wing-right">${rightColHTML}</div>
+            <div class="sj-pod-center">
+              <div class="sj-pod-art">${bigIconHTML}</div>
+              <div class="sj-pod-label">${col.category.name}</div>
             </div>
-            <div class="sj-card-3col">
-              <div class="sj-pts-col">${rightColHTML}</div>
-              <div class="sj-center-brand">
-                ${bigIconHTML}
-                <div class="sj-center-title">${col.category.name}</div>
-              </div>
-              <div class="sj-pts-col">${leftColHTML}</div>
-            </div>
+            <div class="sj-wing sj-wing-left">${leftColHTML}</div>
           </div>
         `;
       })
       .join('');
 
     root.innerHTML = `
-      <div class="arena-topbar sj-arena-topbar">
-        <div class="arena-topbar-group">
-          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="sjBackBtn">→ خروج للفئات</button>
-          <span class="arena-cat-chip">💬 ${state.matchTitle} (${doneQ}/${totalQ} سؤال)</span>
-        </div>
-
-        <div class="arena-topbar-group">
-          <div class="turn-switcher">
-            <button type="button" class="turn-btn ${state.activeTurn === 'blue' ? 'active-blue' : ''}" id="sjTurnBlue">🔵 ${settings.blueTeamName}</button>
-            <button type="button" class="turn-btn ${state.activeTurn === 'red' ? 'active-red' : ''}" id="sjTurnRed">🔴 ${settings.redTeamName}</button>
+      <div class="sj-stadium">
+        <!-- Slim Single Top Bar (SeenJeem Style in Lammah Palette) -->
+        <header class="sj-stadium-topbar">
+          <div class="sj-top-right">
+            <button type="button" class="sj-top-logo-btn" id="sjLogoHomeBtn" title="العودة للرئيسية">
+              <img src="assets/icons/lammah_logo.png" alt="لمّة" style="object-fit: contain" />
+            </button>
+            <button type="button" class="sj-turn-toggle-pill ${state.activeTurn === 'blue' ? 'turn-blue' : 'turn-red'}" id="sjToggleTurnBtn" title="اضغط لتبديل الدور بين الفريقين">
+              <span>⇄</span>
+              <span>دور فريق: ${activeName}</span>
+            </button>
           </div>
-        </div>
-      </div>
 
-      ${renderLifelinesBar(settings)}
+          <div class="sj-top-center">
+            <span class="sj-top-match-title">${state.matchTitle}</span>
+            <span class="sj-top-progress">${doneQ} / ${totalQ}</span>
+          </div>
 
-      <!-- Full-Width 3×2 Board of 3-Column Category Cards -->
-      <div class="sj-board-grid">
-        ${columnsHTML}
-      </div>
+          <div class="sj-top-left">
+            <button type="button" class="sj-top-action-btn action-finish" id="sjFinishBtn">🏁 انتهاء اللعبة</button>
+            <button type="button" class="sj-top-action-btn" id="sjBackBtn">↩ الرجوع للفئات</button>
+            <button type="button" class="sj-top-action-btn" id="sjExitHomeBtn">🚪 خروج</button>
+          </div>
+        </header>
 
-      <div class="arena-actions-bar">
-        <span style="font-weight:900;font-size:0.95rem;">تمت الإجابة على ${doneQ} من ${totalQ} سؤال</span>
-        <button type="button" class="nb-btn nb-btn-dark" id="sjFinishBtn">🏁 إنهاء المباراة وإعلان الفائز</button>
+        <!-- Full-Viewport 3×2 Winged Category Pods -->
+        <section class="sj-board-grid" aria-label="لوحة أسئلة سؤال وجواب">
+          ${podsHTML}
+        </section>
+
+        <!-- Bottom Scoreboards + Manual +/- + Circular Lifelines (SeenJeem Style) -->
+        <footer class="sj-stadium-bottom">
+          <!-- Right: Blue Team Score + Lifelines -->
+          <div class="sj-bot-side side-blue">
+            <div class="sj-bot-team-box ${state.activeTurn === 'blue' ? 'is-active' : ''}">
+              <button type="button" class="sj-bot-team-name blue" id="sjBotBlueName">${settings.blueTeamName}</button>
+              <div class="sj-bot-score-ctrl">
+                <button type="button" class="sj-score-step" data-score-step="blue:100" title="إضافة 100 نقطة">+</button>
+                <span class="sj-bot-score-val" id="sjBotBlueScore">${scores.blue}</span>
+                <button type="button" class="sj-score-step" data-score-step="blue:-100" title="خصم 100 نقطة">−</button>
+              </div>
+            </div>
+            ${renderCircularLifelines('blue')}
+          </div>
+
+          <!-- Left: Red Team Lifelines + Score -->
+          <div class="sj-bot-side side-red">
+            ${renderCircularLifelines('red')}
+            <div class="sj-bot-team-box ${state.activeTurn === 'red' ? 'is-active' : ''}">
+              <button type="button" class="sj-bot-team-name red" id="sjBotRedName">${settings.redTeamName}</button>
+              <div class="sj-bot-score-ctrl">
+                <button type="button" class="sj-score-step" data-score-step="red:100" title="إضافة 100 نقطة">+</button>
+                <span class="sj-bot-score-val" id="sjBotRedScore">${scores.red}</span>
+                <button type="button" class="sj-score-step" data-score-step="red:-100" title="خصم 100 نقطة">−</button>
+              </div>
+            </div>
+          </div>
+        </footer>
       </div>
     `;
 
@@ -672,19 +698,37 @@ window.SeenJeemMode = (function () {
       cleanup();
       window.App.showLobbyView('seen_jeem');
     });
-    root.querySelector('#sjTurnBlue')?.addEventListener('click', () => {
-      state.activeTurn = 'blue';
-      window.App.setHeaderActiveTurn('blue');
+    root.querySelector('#sjExitHomeBtn')?.addEventListener('click', () => {
+      cleanup();
+      window.App.showHomeView();
+    });
+    root.querySelector('#sjLogoHomeBtn')?.addEventListener('click', () => {
+      cleanup();
+      window.App.showHomeView();
+    });
+    root.querySelector('#sjToggleTurnBtn')?.addEventListener('click', () => {
+      state.activeTurn = state.activeTurn === 'blue' ? 'red' : 'blue';
+      window.App.setHeaderActiveTurn(state.activeTurn);
+      window.SoundFX.click();
       render();
     });
-    root.querySelector('#sjTurnRed')?.addEventListener('click', () => {
-      state.activeTurn = 'red';
-      window.App.setHeaderActiveTurn('red');
-      render();
+    root.querySelector('#sjBotBlueName')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openTeamEditorModal();
+    });
+    root.querySelector('#sjBotRedName')?.addEventListener('click', () => {
+      window.SoundFX.click();
+      window.Modals.openTeamEditorModal();
+    });
+    root.querySelectorAll('[data-score-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [team, deltaStr] = btn.getAttribute('data-score-step').split(':');
+        adjustManualScore(team, Number(deltaStr));
+      });
     });
     root.querySelector('#sjFinishBtn')?.addEventListener('click', () => {
-      const scores = window.StorageService.getScores();
-      if (state.finished) showWinnerModal(scores.blue > scores.red ? 'blue' : scores.red > scores.blue ? 'red' : 'draw', scores);
+      const sc = window.StorageService.getScores();
+      if (state.finished) showWinnerModal(sc.blue > sc.red ? 'blue' : sc.red > sc.blue ? 'red' : 'draw', sc);
       else finishBoard();
     });
 

@@ -98,15 +98,52 @@
       </div>
     </header>
 
-    <!-- ==================== SCREEN 1: HOME / LANDING (3 LARGE 2D CARTOON MODE CARDS — NO TEAM CARDS) ==================== -->
+    <!-- ==================== SCREEN 1: HOME / LANDING (RICH FULL-WIDTH LAMMAH HUB — NO TEAM CARDS) ==================== -->
     <main id="homeView">
       <div class="home-intro-bar">
-        <span class="home-intro-badge">🎯 اختر وضع اللعب للبدء</span>
-        <p class="home-intro-text">ثلاثة أوضاع جماعية مستقلة لليالي الاستراحة — اختر الوضع ثم حدد 6 فئات وابدأ التحدي!</p>
+        <div class="home-intro-right">
+          <span class="home-intro-badge">🎯 اختر وضع اللعب للبدء</span>
+          <p class="home-intro-text">ثلاثة أوضاع جماعية مستقلة لليالي الاستراحة — اختر الوضع ثم حدد 6 فئات وابدأ التحدي!</p>
+        </div>
+        <div class="home-hero-kpis" id="homeHeroKpis"></div>
       </div>
 
       <section class="modes-hub-grid" id="modesHubGrid" aria-label="أوضاع اللعب الرئيسية">
-        <!-- Rendered dynamically from GAME_MODES using official 2D cartoon PNG artwork -->
+        <!-- Rendered dynamically from GAME_MODES using official mascot PNG artwork -->
+      </section>
+
+      <!-- Popular Playable Categories Quick Showcase -->
+      <section class="home-showcase-strip" aria-label="أشهر الفئات الجاهزة للعب">
+        <div class="home-showcase-header">
+          <span class="home-showcase-title">🔥 أشهر فئات «لمّة» الجاهزة للعب الآن</span>
+          <span class="home-showcase-sub">اضغط على أي فئة للدخول مباشرةً مع اختيارها تلقائياً</span>
+        </div>
+        <div class="home-showcase-chips" id="homeShowcaseChips"></div>
+      </section>
+
+      <!-- 3-Step How It Works Strip -->
+      <section class="home-steps-strip" aria-label="كيف تبدأ اللعب في 3 خطوات">
+        <div class="home-step-pill">
+          <span class="home-step-num">1</span>
+          <div>
+            <strong>اختر الوضع المناسب لجلستكم</strong>
+            <span>توب 10، سؤال وجواب، أو ولا كلمة بالباركود</span>
+          </div>
+        </div>
+        <div class="home-step-pill">
+          <span class="home-step-num">2</span>
+          <div>
+            <strong>حدّد 6 فئات أو جرّب العشوائي</strong>
+            <span>3 فئات لفريقك و3 للفريق المنافس من 8 أقسام</span>
+          </div>
+        </div>
+        <div class="home-step-pill">
+          <span class="home-step-num">3</span>
+          <div>
+            <strong>اضبط الفرق وابدأ التحدي فوراً</strong>
+            <span>وسائل مساعدة، مؤقت، وحفظ دائم لتقدّم حسابك</span>
+          </div>
+        </div>
       </section>
     </main>
 
