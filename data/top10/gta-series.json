@@ -145,6 +145,139 @@
           "note": "سلسلة عالم مفتوح من 2K وليست GTA"
         }
       ]
+    },
+    {
+      "id": "gta-series-t10-2",
+      "title": "أشهر 10 شخصيات وأبطال وخصوم أيقونيين في سلسلة ألعاب GTA",
+      "subtitle": "أبطال وخصوم خُلدت حواراتهم في عالم روكستار — 100 إلى 1000 نقطة",
+      "items": [
+        {
+          "rank": 1,
+          "points": 100,
+          "answer": "كارل جونسون (CJ)",
+          "aliases": [
+            "سي جي",
+            "CJ",
+            "كارل جونسون"
+          ],
+          "stat": "بطل GTA San Andreas وأشهر شخصية في السلسلة"
+        },
+        {
+          "rank": 2,
+          "points": 200,
+          "answer": "تريفور فيليبس",
+          "aliases": [
+            "تريفور"
+          ],
+          "stat": "أجنّ وأشهر أبطال GTA V"
+        },
+        {
+          "rank": 3,
+          "points": 300,
+          "answer": "مايكل دي سانتا",
+          "aliases": [
+            "مايكل"
+          ],
+          "stat": "اللص المتقاعد وأحد أبطال GTA V"
+        },
+        {
+          "rank": 4,
+          "points": 400,
+          "answer": "فرانكلين كلينتون",
+          "aliases": [
+            "فرانكلين"
+          ],
+          "stat": "الشاب الطموح في لوس سانتوس بـ GTA V"
+        },
+        {
+          "rank": 5,
+          "points": 500,
+          "answer": "نيكو بيليك",
+          "aliases": [
+            "نيكو"
+          ],
+          "stat": "بطل GTA IV القادم من أوروبا الشرقية إلى ليبرتي سيتي"
+        },
+        {
+          "rank": 6,
+          "points": 600,
+          "answer": "تومي فيرسيتي",
+          "aliases": [
+            "تومي"
+          ],
+          "stat": "بطل GTA Vice City بقميصه الأزرق الشهير"
+        },
+        {
+          "rank": 7,
+          "points": 700,
+          "answer": "بيغ سموك",
+          "aliases": [
+            "بيج سموك",
+            "ميلفن هاريس"
+          ],
+          "stat": "صاحب الطلب الشهير والخائن الأبرز في San Andreas"
+        },
+        {
+          "rank": 8,
+          "points": 800,
+          "answer": "الشرطي تينبيني",
+          "aliases": [
+            "فرانك تينبيني",
+            "تينبيني"
+          ],
+          "stat": "الشرطي الفاسد وشرير San Andreas الرئيسي"
+        },
+        {
+          "rank": 9,
+          "points": 900,
+          "answer": "ليستر كريست",
+          "aliases": [
+            "ليستر"
+          ],
+          "stat": "العقل التقني المدبر لكل سرقات GTA V و Online"
+        },
+        {
+          "rank": 10,
+          "points": 1000,
+          "answer": "رايدر",
+          "aliases": [
+            "لانس ويلسون"
+          ],
+          "stat": "صديق سي جي المتمرد في غروف ستريت بـ San Andreas"
+        }
+      ],
+      "forbidden_words": [
+        {
+          "name": "آرثر مورغان",
+          "penalty": 200,
+          "note": "بطل Red Dead Redemption 2 وليس GTA"
+        },
+        {
+          "name": "جون مارستون",
+          "penalty": 200,
+          "note": "بطل Red Dead Redemption وليس GTA"
+        },
+        {
+          "name": "ماكس باين",
+          "penalty": 200,
+          "note": "بطل سلسلة Max Payne وليس GTA"
+        },
+        {
+          "name": "إيزيو أوديتوري",
+          "penalty": 300,
+          "note": "بطل Assassin's Creed"
+        },
+        {
+          "name": "كريتوس",
+          "penalty": 300,
+          "note": "بطل God of War"
+        },
+        {
+          "name": "سوليد سنيك",
+          "penalty": 300,
+          "note": "بطل Metal Gear Solid"
+        }
+      ]
     }
   ]
 }
