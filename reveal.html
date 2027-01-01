@@ -195,7 +195,8 @@
             w: found.word,
             c: catObj ? catObj.name : catId,
             h: found.hint || '',
-            d: found.difficulty || 'متوسط'
+            d: found.difficulty || 'متوسط',
+            p: found.points || (found.difficulty === 'صعب' ? 600 : found.difficulty === 'سهل' ? 200 : 400)
           };
         }
       }
@@ -230,6 +231,7 @@
             <div class="meta-row">
               <span class="pill">الفئة: ${card.c || 'ولا كلمة'}</span>
               <span class="pill">الصعوبة: ${card.d || 'متوسط'}</span>
+              ${card.p ? `<span class="pill" style="background:#F5B731;">⭐ ${card.p} نقطة</span>` : ''}
             </div>
           `;
           btn.className = 'btn btn-gold';
@@ -240,6 +242,7 @@
             <div class="meta-row">
               <span class="pill">الفئة: ${card.c || 'ولا كلمة'}</span>
               <span class="pill">الصعوبة: ${card.d || 'متوسط'}</span>
+              ${card.p ? `<span class="pill" style="background:#F5B731;">⭐ ${card.p} نقطة</span>` : ''}
             </div>
             <div class="word-text">${card.w}</div>
             ${card.h ? `<div class="hint-box">💡 تلميح للممثل: ${card.h}</div>` : ''}

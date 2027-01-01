@@ -331,7 +331,7 @@ window.App = (function () {
     const existingIdx = selectedCategoryIds.indexOf(catId);
     if (existingIdx !== -1) {
       selectedCategoryIds.splice(existingIdx, 1);
-      window.SoundFX.click();
+      window.SoundFX.deselectCat();
     } else {
       if (selectedCategoryIds.length >= MAX_SELECTION) {
         window.SoundFX.wrong();
@@ -339,9 +339,9 @@ window.App = (function () {
         return;
       }
       selectedCategoryIds.push(catId);
-      window.SoundFX.reveal();
+      window.SoundFX.selectCat();
       if (selectedCategoryIds.length === MAX_SELECTION) {
-        toast('🎉 اكتمل اختيار 6 فئات (6/6)! اضغط «اذهب إلى إعداد اللعبة» بالأسفل');
+        toast('🎉 اكتمل اختيار 6 فئات (6/6)! اضغط «ابدأ إعداد اللعبة» بالأسفل');
       }
     }
     updateSelectionVisualsOnly();
