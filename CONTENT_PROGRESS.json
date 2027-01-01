@@ -1,36 +1,35 @@
 {
-  "version": "3.0",
-  "milestone": "ALL CATEGORIES EXPANDED ACROSS ALL 3 MODES (+130 Top 10 lists -> 196, +147 Charades games -> 245, +168 Seen Jeem games -> 572)",
-  "last_completed_batch": 9,
+  "version": "3.1",
+  "milestone": "ALL 56 SEEN JEEM CATEGORIES AT 10-13 GAMES (Smart-merged +110 clean spoiler-free games from lamma_new_seen_jeem_pack.json; grand total 1,123 games across all 3 modes)",
+  "last_completed_batch": 10,
   "totals": {
     "top10_games": 196,
     "top10_answers": 1960,
     "top10_traps": 1176,
-    "seen_jeem_games": 572,
-    "seen_jeem_questions": 3432,
+    "seen_jeem_games": 682,
+    "seen_jeem_questions": 4092,
     "charades_games": 245,
     "charades_cards": 1470,
-    "grand_total_games": 1013
+    "grand_total_games": 1123
   },
-  "factual_policy": "All questions and Top 10 lists are anchored strictly to verified historical/canonical facts or explicit date-bounded records (up to 2025/2026 verified events, never guessing unverified results).",
+  "factual_policy": "All questions and Top 10 lists are anchored strictly to verified historical/canonical facts or explicit date-bounded records, with 0 self-leaks and 0 same-game spoilers on all merged packs.",
   "top10": {
     "categories": 49,
     "empty_categories": [],
-    "all_at_4_games": 49,
-    "next_goal": "Optional Batch 10+: Expand Top 10 categories from 4 -> 6+ games (cap 20)"
+    "all_at_4_games": 49
   },
   "seen_jeem": {
     "playable_categories": 56,
     "empty_categories": [],
-    "at_6_games": 22,
-    "at_12_games": 2,
-    "at_13_games": 32,
-    "next_goal": "Optional Batch 10+: Bring the 22 six-game categories to 10-13 games (cap 20)"
+    "under_10_games": 0,
+    "at_10_games": 4,
+    "at_11_games": 14,
+    "at_12_games": 6,
+    "at_13_games": 32
   },
   "charades": {
     "categories": 49,
     "empty_categories": [],
-    "all_at_5_games": 49,
-    "next_goal": "Optional Batch 10+: Expand Charades categories from 5 -> 8+ games (cap 20)"
+    "all_at_5_games": 49
   }
 }
