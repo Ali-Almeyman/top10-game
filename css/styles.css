@@ -6871,3 +6871,179 @@ button, input, textarea, select {
     padding: 6px 18px;
   }
 }
+
+/* ==========================================================================
+   SEAMLESS HERO ZOOM-TO-VIDEO + CARTOON WAVE WIPE (TOP 10 & FUTURE VIDEO MODES)
+   ========================================================================== */
+
+/* Seamless Frame-0 Top 10 Home Card presentation */
+.mode-hub-card[data-enter-mode="top10"] .mode-hub-artwork {
+  background: #EFEAD3 !important;
+  border-bottom: 2px solid rgba(30, 86, 78, 0.14);
+}
+
+.mode-hub-card[data-enter-mode="top10"] .mode-hub-img {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 295px;
+  object-fit: contain !important;
+  border-radius: 12px;
+}
+
+.ct-overlay:has(.ct-video-stage) {
+  background: transparent;
+}
+
+.ct-video-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ct-video-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #EFEAD3;
+  opacity: 0;
+  transition: opacity 0.36s ease-out;
+  z-index: 1;
+}
+
+.ct-video-backdrop.is-visible {
+  opacity: 1;
+}
+
+.ct-video-stage.is-revealing .ct-video-backdrop,
+.ct-video-stage.is-revealing .ct-video-hero-box,
+.ct-video-stage.is-revealing .ct-video-caption,
+.ct-video-stage.is-revealing .ct-video-skip,
+.ct-video-stage.is-revealing .ct-video-entry-wave {
+  opacity: 0 !important;
+  transition: opacity 0.08s linear;
+}
+
+/* Subtle decorative emerald/gold wave accent peeking on entry without covering zoom */
+.ct-video-entry-wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 76px;
+  z-index: 4;
+  pointer-events: none;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.ct-video-entry-wave.is-visible {
+  transform: translateY(42%);
+  opacity: 0.9;
+}
+
+/* Hero Zoom Container: expands seamlessly from exact Home card rect -> 100vw × 100vh */
+.ct-video-hero-box {
+  position: fixed;
+  z-index: 3;
+  overflow: hidden;
+  background: #EFEAD3;
+  box-shadow: 0 14px 40px rgba(30, 86, 78, 0.25);
+  transition:
+    left 0.50s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.50s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.50s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.50s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.50s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.50s ease;
+  will-change: left, top, width, height;
+}
+
+.ct-video-hero-box.is-expanded {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.ct-video-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  z-index: 1;
+}
+
+.ct-video-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.ct-video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.08s linear;
+}
+
+.ct-video-el.is-playing {
+  opacity: 1;
+}
+
+.ct-video-caption {
+  z-index: 6;
+  top: 24px;
+}
+
+.ct-video-skip {
+  z-index: 7;
+  bottom: 24px;
+  left: 28px;
+}
+
+/* 3-Layer Cartoon Wave Wipe (In & Out at end of video!) */
+.ct-wave-wipe {
+  position: fixed;
+  left: -4%;
+  width: 108%;
+  height: 124vh;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  transform: translateY(112vh);
+  will-change: transform;
+}
+
+.ct-wave-wipe-crest {
+  width: 100%;
+  height: 140px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ct-wave-wipe-fill {
+  flex: 1;
+  background: #1E564E;
+}
+
+.ct-wave-wipe.wipe-in {
+  transition: transform 0.40s cubic-bezier(0.32, 0.08, 0.24, 1);
+  transform: translateY(-14vh);
+}
+
+.ct-wave-wipe.wipe-out {
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(114vh);
+}

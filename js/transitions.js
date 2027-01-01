@@ -14,12 +14,41 @@
 window.CartoonTransitions = (function () {
   let activeTimer = null;
   let activeCleanup = null;
+  const videoCache = {};
+
+  function getSettings() {
+    if (window.StorageService && typeof window.StorageService.getSettings === 'function') {
+      return window.StorageService.getSettings();
+    }
+    return { transitionsEnabled: true, sfxEnabled: true, masterVolume: 0.45 };
+  }
 
   function isEnabled() {
-    if (window.StorageService && typeof window.StorageService.getSettings === 'function') {
-      return window.StorageService.getSettings().transitionsEnabled !== false;
-    }
-    return true;
+    return getSettings().transitionsEnabled !== false;
+  }
+
+  function preloadVideo(src) {
+    if (!src || typeof document === 'undefined') return null;
+    if (videoCache[src]) return videoCache[src];
+    const v = document.createElement('video');
+    v.src = src;
+    v.preload = 'auto';
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.muted = true;
+    v.load();
+    videoCache[src] = v;
+    return v;
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+      const modes = window.GAME_MODES || {};
+      Object.values(modes).forEach((m) => {
+        if (m && m.transitionVideo) preloadVideo(m.transitionVideo);
+      });
+    });
   }
 
   function getOverlay() {
@@ -275,6 +304,217 @@ window.CartoonTransitions = (function () {
     activeTimer = setTimeout(() => complete(false), durationMs);
   }
 
+  // ==================== SEAMLESS HERO ZOOM-TO-VIDEO + CARTOON WAVE WIPE ====================
+  function playVideoTransition({ videoSrc, posterSrc, caption, sourceEl, onDone }) {
+    if (!isEnabled()) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+
+    if (activeCleanup) activeCleanup(true);
+
+    const overlay = getOverlay();
+    const s = getSettings();
+    let finished = false;
+    let wipeStarted = false;
+    let onDoneCalled = false;
+    let zoomTimer = null;
+    let safetyTimer = null;
+    let wipeMidTimer = null;
+    let wipeEndTimer = null;
+
+    if (window.SoundFX) window.SoundFX.duckBgm(true);
+
+    // Measure exact Home card image rect for seamless Hero Zoom-In
+    let startRect = null;
+    if (sourceEl && typeof sourceEl.getBoundingClientRect === 'function') {
+      const r = sourceEl.getBoundingClientRect();
+      if (r.width > 40 && r.height > 40) {
+        startRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+      }
+    }
+
+    overlay.innerHTML = `
+      <div class="ct-video-stage">
+        <div class="ct-video-backdrop"></div>
+
+        <!-- Subtle decorative entry wave ribbon along bottom edge -->
+        <svg class="ct-video-entry-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,78 Q240,28 480,78 T960,78 T1440,78 L1440,120 L0,120 Z" fill="#F2B705"/>
+          <path d="M0,92 Q240,48 480,92 T960,92 T1440,92 L1440,120 L0,120 Z" fill="#1E564E"/>
+        </svg>
+
+        <!-- Hero Zoom Box: Starts at exact Home card rect -> smoothly expands to 100vw × 100vh! -->
+        <div class="ct-video-hero-box" id="ctVideoHeroBox">
+          <img class="ct-video-poster" src="${posterSrc}" alt="" />
+          <div class="ct-video-mount" id="ctVideoMount"></div>
+        </div>
+
+        <!-- Cartoon 3-Layer Wave Wipe (sweeps up at end of video, switches screen, then recedes!) -->
+        <div class="ct-wave-wipe" id="ctWaveWipe" aria-hidden="true">
+          <svg class="ct-wave-wipe-crest" viewBox="0 0 1440 160" preserveAspectRatio="none">
+            <path d="M0,82 Q180,10 360,82 T720,82 T1080,82 T1440,82 L1440,160 L0,160 Z" fill="#F2B705"/>
+            <path d="M0,102 Q180,30 360,102 T720,102 T1080,102 T1440,102 L1440,160 L0,160 Z" fill="#1E564E"/>
+            <path d="M0,114 Q180,44 360,114 T720,114 T1080,114 T1440,114" fill="none" stroke="#FAF6EE" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <div class="ct-wave-wipe-fill"></div>
+        </div>
+
+        ${caption ? `<div class="ct-caption-pill ct-video-caption">${caption}</div>` : ''}
+        <button type="button" class="ct-skip-pill ct-video-skip">اضغط في أي مكان للتخطي ⏭</button>
+      </div>
+    `;
+
+    const heroBox = overlay.querySelector('#ctVideoHeroBox');
+    const videoMount = overlay.querySelector('#ctVideoMount');
+    const waveWipe = overlay.querySelector('#ctWaveWipe');
+
+    // Reuse preloaded video element so Frame 0 is already decoded in memory!
+    const videoEl = preloadVideo(videoSrc) || document.createElement('video');
+    videoEl.className = 'ct-video-el';
+    videoEl.playsInline = true;
+    videoEl.setAttribute('playsinline', '');
+    videoEl.setAttribute('webkit-playsinline', '');
+    videoEl.preload = 'auto';
+    videoEl.loop = false;
+    videoEl.controls = false;
+    try {
+      videoEl.pause();
+      videoEl.currentTime = 0;
+    } catch (_) {}
+
+    const shouldMute = !s.sfxEnabled || (typeof s.masterVolume === 'number' && s.masterVolume <= 0.01);
+    videoEl.muted = shouldMute;
+    videoEl.volume = Math.max(0, Math.min(1, typeof s.masterVolume === 'number' ? s.masterVolume : 0.45));
+    videoMount.appendChild(videoEl);
+
+    // Position Hero Box at exact clicked Home card artwork rect (or centered fallback)
+    if (startRect) {
+      heroBox.style.left = `${startRect.left}px`;
+      heroBox.style.top = `${startRect.top}px`;
+      heroBox.style.width = `${startRect.width}px`;
+      heroBox.style.height = `${startRect.height}px`;
+      heroBox.style.borderRadius = '18px';
+    } else {
+      heroBox.style.left = '15vw';
+      heroBox.style.top = '15vh';
+      heroBox.style.width = '70vw';
+      heroBox.style.height = '70vh';
+      heroBox.style.borderRadius = '18px';
+    }
+
+    overlay.hidden = false;
+    void overlay.offsetWidth;
+    overlay.classList.add('is-active');
+
+    const fireOnDoneOnce = () => {
+      if (onDoneCalled) return;
+      onDoneCalled = true;
+      if (typeof onDone === 'function') onDone();
+    };
+
+    const cleanupNow = (wasCancelled = false) => {
+      if (finished) return;
+      finished = true;
+      [zoomTimer, safetyTimer, wipeMidTimer, wipeEndTimer, activeTimer].forEach((t) => {
+        if (t) clearTimeout(t);
+      });
+      zoomTimer = safetyTimer = wipeMidTimer = wipeEndTimer = activeTimer = null;
+
+      videoEl.removeEventListener('timeupdate', onTimeUpdate);
+      videoEl.removeEventListener('ended', onVideoEnded);
+      videoEl.removeEventListener('error', onVideoError);
+      overlay.removeEventListener('click', handleSkip);
+      document.removeEventListener('keydown', handleKey);
+
+      try {
+        videoEl.pause();
+        videoEl.currentTime = 0;
+      } catch (_) {}
+
+      overlay.classList.remove('is-active');
+      overlay.hidden = true;
+      overlay.innerHTML = '';
+      activeCleanup = null;
+      if (window.SoundFX) window.SoundFX.duckBgm(false);
+
+      if (!wasCancelled) fireOnDoneOnce();
+    };
+
+    const startWaveWipeOut = () => {
+      if (wipeStarted || finished) return;
+      wipeStarted = true;
+      // Phase 1: Wave sweeps UP covering screen (0.40s)
+      waveWipe?.classList.add('wipe-in');
+      wipeMidTimer = setTimeout(() => {
+        if (finished) return;
+        // Screen fully covered by emerald/gold wave -> swap seamlessly to Lobby!
+        try { videoEl.pause(); } catch (_) {}
+        const stage = overlay.querySelector('.ct-video-stage');
+        if (stage) stage.classList.add('is-revealing');
+        fireOnDoneOnce();
+        // Phase 2: Wave recedes downward revealing Category Picker (0.44s)
+        waveWipe?.classList.remove('wipe-in');
+        waveWipe?.classList.add('wipe-out');
+        wipeEndTimer = setTimeout(() => cleanupNow(false), 450);
+      }, 410);
+    };
+
+    const onTimeUpdate = () => {
+      if (wipeStarted || finished) return;
+      if (videoEl.duration && Number.isFinite(videoEl.duration)) {
+        const remaining = videoEl.duration - videoEl.currentTime;
+        if (remaining <= 0.45) {
+          startWaveWipeOut();
+        }
+      }
+    };
+
+    const onVideoEnded = () => startWaveWipeOut();
+    const onVideoError = () => startWaveWipeOut();
+
+    const handleSkip = () => cleanupNow(false);
+    const handleKey = (e) => {
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') cleanupNow(false);
+    };
+
+    videoEl.addEventListener('timeupdate', onTimeUpdate);
+    videoEl.addEventListener('ended', onVideoEnded);
+    videoEl.addEventListener('error', onVideoError);
+    overlay.addEventListener('click', handleSkip);
+    document.addEventListener('keydown', handleKey);
+    activeCleanup = cleanupNow;
+
+    // Trigger smooth Hero Zoom-In to 100vw × 100vh on next animation frame
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (finished) return;
+        heroBox.classList.add('is-expanded');
+        overlay.querySelector('.ct-video-backdrop')?.classList.add('is-visible');
+        overlay.querySelector('.ct-video-entry-wave')?.classList.add('is-visible');
+      });
+    });
+
+    // The instant the Hero Zoom finishes (~480ms), reveal & play video seamlessly from Frame 0!
+    zoomTimer = setTimeout(() => {
+      if (finished) return;
+      videoEl.classList.add('is-playing');
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // If browser blocks unmuted autoplay, retry muted cleanly with zero console error
+          videoEl.muted = true;
+          videoEl.play().catch(() => startWaveWipeOut());
+        });
+      }
+    }, 480);
+
+    // Safety fallback in case video stalls or codec unavailable
+    safetyTimer = setTimeout(() => {
+      if (!finished && !wipeStarted) startWaveWipeOut();
+    }, 12000);
+  }
+
   return {
     playStartGame(onDone) {
       playScene({
@@ -285,7 +525,17 @@ window.CartoonTransitions = (function () {
         onDone
       });
     },
-    playCharades(onDone) {
+    playCharades(onDone, opts = {}) {
+      const m = window.GAME_MODES?.charades;
+      if (m && m.transitionVideo) {
+        return playVideoTransition({
+          videoSrc: m.transitionVideo,
+          posterSrc: m.image,
+          caption: '🤫 ولا كلمة — مثّلها صح!',
+          sourceEl: opts.sourceEl,
+          onDone
+        });
+      }
       playScene({
         html: buildCharadesHTML(),
         durationMs: 2600,
@@ -293,7 +543,17 @@ window.CartoonTransitions = (function () {
         onDone
       });
     },
-    playSeenJeem(onDone) {
+    playSeenJeem(onDone, opts = {}) {
+      const m = window.GAME_MODES?.seen_jeem;
+      if (m && m.transitionVideo) {
+        return playVideoTransition({
+          videoSrc: m.transitionVideo,
+          posterSrc: m.image,
+          caption: '💬 سؤال وجواب!',
+          sourceEl: opts.sourceEl,
+          onDone
+        });
+      }
       playScene({
         html: buildSeenJeemHTML(),
         durationMs: 2550,
@@ -301,7 +561,17 @@ window.CartoonTransitions = (function () {
         onDone
       });
     },
-    playTop10(onDone) {
+    playTop10(onDone, opts = {}) {
+      const m = window.GAME_MODES?.top10;
+      if (m && m.transitionVideo) {
+        return playVideoTransition({
+          videoSrc: m.transitionVideo,
+          posterSrc: m.image || 'assets/characters/top10-card-frame0.png',
+          caption: '🏆 توب 10 — احذر من الكلمات المحجوبة!',
+          sourceEl: opts.sourceEl,
+          onDone
+        });
+      }
       playScene({
         html: buildTop10HTML(),
         durationMs: 2600,
@@ -309,10 +579,10 @@ window.CartoonTransitions = (function () {
         onDone
       });
     },
-    playForMode(mode, onDone) {
-      if (mode === 'charades') return this.playCharades(onDone);
-      if (mode === 'seen_jeem') return this.playSeenJeem(onDone);
-      if (mode === 'top10') return this.playTop10(onDone);
+    playForMode(mode, onDone, opts = {}) {
+      if (mode === 'charades') return this.playCharades(onDone, opts);
+      if (mode === 'seen_jeem') return this.playSeenJeem(onDone, opts);
+      if (mode === 'top10') return this.playTop10(onDone, opts);
       if (typeof onDone === 'function') onDone();
     }
   };
