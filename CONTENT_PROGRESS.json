@@ -1,0 +1,91 @@
+{
+  "version": "1.0",
+  "strategy": "Quota-safe checkpoint batches (zero heavy multi-agent workflows). Each batch updates 10 Top 10 + 5 Seen Jeem + 5 Charades categories directly, validates 100%, syncs bundle.js, and commits.",
+  "last_completed_batch": 1,
+  "checkpoint_notes": "All time-sensitive records include explicit year/context clarifications (e.g., John Cena 17 world titles at WrestleMania 41 in 2025, NBA all-time scoring up to 2024-2025).",
+  "top10": {
+    "completed_in_batch_1": [
+      "haramain",
+      "saudi-regions",
+      "saudi-restaurants",
+      "riyadh-season",
+      "al-hilal",
+      "al-nassr",
+      "al-ittihad",
+      "al-ahli",
+      "nba",
+      "one-piece"
+    ],
+    "remaining_empty": [
+      "aot",
+      "aviation",
+      "bleach",
+      "conan",
+      "dc",
+      "dragon-ball",
+      "flags",
+      "foreign-series",
+      "formula1",
+      "gta-series",
+      "gulf-series",
+      "islamic-history",
+      "marvel",
+      "naruto",
+      "padel",
+      "sahaba",
+      "saudi-brands",
+      "saudi-dialect",
+      "saudi-heritage",
+      "seerah",
+      "silent-anime",
+      "tech",
+      "tennis",
+      "ufc",
+      "video-games",
+      "world-history",
+      "wrestling"
+    ]
+  },
+  "seen_jeem": {
+    "upgraded_in_batch_1_to_3_games": [
+      "wrestling",
+      "one-piece",
+      "saudi-general",
+      "saudi-dialect",
+      "saudi-heritage"
+    ],
+    "remaining_under_3_games": [
+      "padel",
+      "riyadh-season",
+      "saudi-brands",
+      "saudi-league",
+      "saudi-regions",
+      "saudi-restaurants",
+      "tech",
+      "tennis",
+      "ufc",
+      "video-games"
+    ]
+  },
+  "charades": {
+    "upgraded_in_batch_1_to_2_games": [
+      "saudi-general",
+      "wrestling",
+      "nba",
+      "al-hilal",
+      "gulf-series"
+    ],
+    "next_batch_candidates": [
+      "al-nassr",
+      "al-ittihad",
+      "al-ahli",
+      "one-piece",
+      "naruto",
+      "marvel",
+      "dc",
+      "foreign-series",
+      "gta-series",
+      "video-games"
+    ]
+  }
+}
