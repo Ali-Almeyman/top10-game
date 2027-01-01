@@ -278,6 +278,138 @@
           "note": "بطل Metal Gear Solid"
         }
       ]
+    },
+    {
+      "id": "gta-series-t10-3",
+      "title": "أشهر 10 مدن ومناطق وأحياء خيالية في عالم ألعاب GTA",
+      "subtitle": "خريطة الجريمة والانطلاق التي يحفظها اللاعبون شارعاً بشارع — 100 إلى 1000 نقطة",
+      "items": [
+        {
+          "rank": 1,
+          "points": 100,
+          "answer": "لوس سانتوس",
+          "aliases": [
+            "Los Santos"
+          ],
+          "stat": "المدينة الرئيسية في GTA V و San Andreas المستوحاة من لوس أنجلوس"
+        },
+        {
+          "rank": 2,
+          "points": 200,
+          "answer": "فايس سيتي",
+          "aliases": [
+            "Vice City"
+          ],
+          "stat": "المدينة الساحلية الساحرة المستوحاة من ميامي"
+        },
+        {
+          "rank": 3,
+          "points": 300,
+          "answer": "ليبرتي سيتي",
+          "aliases": [
+            "Liberty City"
+          ],
+          "stat": "مدينة GTA III و GTA IV المستوحاة من نيويورك"
+        },
+        {
+          "rank": 4,
+          "points": 400,
+          "answer": "غروف ستريت",
+          "aliases": [
+            "Grove Street",
+            "شارع غروف"
+          ],
+          "stat": "الحي الأسطوري لسي جي وعصابة Families في San Andreas"
+        },
+        {
+          "rank": 5,
+          "points": 500,
+          "answer": "سان فييرو",
+          "aliases": [
+            "San Fierro"
+          ],
+          "stat": "المدينة الثانية في San Andreas المستوحاة من سان فرانسيسكو"
+        },
+        {
+          "rank": 6,
+          "points": 600,
+          "answer": "لاس فينتوراس",
+          "aliases": [
+            "Las Venturas"
+          ],
+          "stat": "مدينة الكازينوهات في San Andreas المستوحاة من لاس فيغاس"
+        },
+        {
+          "rank": 7,
+          "points": 700,
+          "answer": "جبل تشيلياد",
+          "aliases": [
+            "Mount Chiliad",
+            "تشيلياد"
+          ],
+          "stat": "أعلى قمة جبلية وأكثر مكان للأسرار والألغاز في GTA V"
+        },
+        {
+          "rank": 8,
+          "points": 800,
+          "answer": "بلين كاونتي",
+          "aliases": [
+            "Blaine County",
+            "ساندي شورز"
+          ],
+          "stat": "المنطقة الصحراوية وموطن تريفور في GTA V"
+        },
+        {
+          "rank": 9,
+          "points": 900,
+          "answer": "فاينوود",
+          "aliases": [
+            "Vinewood"
+          ],
+          "stat": "نسخة GTA من هوليوود بلافتتها الشهيرة على التل"
+        },
+        {
+          "rank": 10,
+          "points": 1000,
+          "answer": "جزيرة كايو بيريكو",
+          "aliases": [
+            "Cayo Perico"
+          ],
+          "stat": "جزيرة السطو الأشهر في GTA Online"
+        }
+      ],
+      "forbidden_words": [
+        {
+          "name": "نايت سيتي",
+          "penalty": 200,
+          "note": "مدينة لعبة Cyberpunk 2077 وليست في GTA"
+        },
+        {
+          "name": "غوثام سيتي",
+          "penalty": 200,
+          "note": "مدينة باتمان وليست في GTA"
+        },
+        {
+          "name": "سانت دينيس",
+          "penalty": 200,
+          "note": "مدينة في Red Dead Redemption 2 وليست في GTA"
+        },
+        {
+          "name": "راكون سيتي",
+          "penalty": 300,
+          "note": "مدينة Resident Evil وليست في GTA"
+        },
+        {
+          "name": "وايت ران",
+          "penalty": 300,
+          "note": "مدينة في لعبة Skyrim"
+        },
+        {
+          "name": "ميدغار",
+          "penalty": 300,
+          "note": "مدينة في Final Fantasy VII"
+        }
+      ]
     }
   ]
 }
