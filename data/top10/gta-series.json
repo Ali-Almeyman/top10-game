@@ -2,5 +2,149 @@
   "mode": "top10",
   "categoryId": "gta-series",
   "targetGames": 20,
-  "games": []
+  "games": [
+    {
+      "id": "gta-series-t10-1",
+      "title": "أشهر 10 ألعاب وإصدارات في سلسلة Grand Theft Auto (GTA)",
+      "subtitle": "من كلاسيكيات روكستار حتى الأجزاء الأسطورية — 100 إلى 1000 نقطة",
+      "items": [
+        {
+          "rank": 1,
+          "points": 100,
+          "answer": "GTA V",
+          "aliases": [
+            "قراند 5",
+            "جي تي اي 5",
+            "gta 5"
+          ],
+          "stat": "ثاني أكثر لعبة مبيعاً في التاريخ بأكثر من 200 مليون نسخة"
+        },
+        {
+          "rank": 2,
+          "points": 200,
+          "answer": "GTA: San Andreas",
+          "aliases": [
+            "سان اندرياس",
+            "قراند سان اندرياس",
+            "san andreas"
+          ],
+          "stat": "أسطورة كارل جونسون (CJ) وغروف ستريت"
+        },
+        {
+          "rank": 3,
+          "points": 300,
+          "answer": "GTA: Vice City",
+          "aliases": [
+            "فايس سيتي",
+            "vice city"
+          ],
+          "stat": "أجواء ميامي الثمانينيات وتومي فيرسيتي"
+        },
+        {
+          "rank": 4,
+          "points": 400,
+          "answer": "GTA IV",
+          "aliases": [
+            "قراند 4",
+            "جي تي اي 4",
+            "gta 4"
+          ],
+          "stat": "قصة نيكو بيليك في ليبرتي سيتي (2008)"
+        },
+        {
+          "rank": 5,
+          "points": 500,
+          "answer": "GTA VI",
+          "aliases": [
+            "قراند 6",
+            "جي تي اي 6",
+            "gta 6"
+          ],
+          "stat": "الجزء المنتظر في ولاية ليونيدا"
+        },
+        {
+          "rank": 6,
+          "points": 600,
+          "answer": "GTA III",
+          "aliases": [
+            "قراند 3",
+            "gta 3"
+          ],
+          "stat": "الجزء الثوري الأول ثلاثي الأبعاد عام 2001"
+        },
+        {
+          "rank": 7,
+          "points": 700,
+          "answer": "GTA Online",
+          "aliases": [
+            "قراند اونلاين",
+            "gta online"
+          ],
+          "stat": "عالم اللعب الجماعي الضخم المستمر"
+        },
+        {
+          "rank": 8,
+          "points": 800,
+          "answer": "GTA: Liberty City Stories",
+          "aliases": [
+            "ليبرتي سيتي ستوريز",
+            "liberty city stories"
+          ],
+          "stat": "إصدار PSP وPS2 الشهير لتوني سيبرياني"
+        },
+        {
+          "rank": 9,
+          "points": 900,
+          "answer": "GTA: Vice City Stories",
+          "aliases": [
+            "فايس سيتي ستوريز",
+            "vice city stories"
+          ],
+          "stat": "بطولة فيك فانس قبل أحداث فايس سيتي"
+        },
+        {
+          "rank": 10,
+          "points": 1000,
+          "answer": "GTA: Chinatown Wars",
+          "aliases": [
+            "تشاينا تاون وورز",
+            "chinatown wars"
+          ],
+          "stat": "إصدار المنظور العلوي الذكي على DS وPSP"
+        }
+      ],
+      "forbidden_words": [
+        {
+          "name": "ريد ديد ريدمبشن",
+          "penalty": 200,
+          "note": "من نفس الشركة (روكستار) لكنها سلسلة منفصلة"
+        },
+        {
+          "name": "بولي (Bully)",
+          "penalty": 200,
+          "note": "لعبة روكستار المدرسية وليست GTA"
+        },
+        {
+          "name": "ووتش دوغز",
+          "penalty": 200,
+          "note": "من يوبيسوفت وليست من سلسلة GTA"
+        },
+        {
+          "name": "ساينتس رو",
+          "penalty": 300,
+          "note": "سلسلة منافسة وليست GTA"
+        },
+        {
+          "name": "ماكس باين",
+          "penalty": 300,
+          "note": "سلسلة أكشن مستقلة من روكستار"
+        },
+        {
+          "name": "مافيا",
+          "penalty": 300,
+          "note": "سلسلة عالم مفتوح من 2K وليست GTA"
+        }
+      ]
+    }
+  ]
 }
