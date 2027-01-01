@@ -1,33 +1,36 @@
 {
-  "version": "2.0",
-  "milestone": "100% ZERO-EMPTY COVERAGE ACROSS ALL 3 MODES (Top 10: 49/49, Seen Jeem: 56/56 all >=3 games, Charades: 49/49)",
-  "last_completed_batch": 3,
+  "version": "3.0",
+  "milestone": "ALL CATEGORIES EXPANDED ACROSS ALL 3 MODES (+130 Top 10 lists -> 196, +147 Charades games -> 245, +168 Seen Jeem games -> 572)",
+  "last_completed_batch": 9,
   "totals": {
-    "top10_games": 49,
-    "top10_traps": 294,
-    "seen_jeem_games": 404,
-    "seen_jeem_questions": 2424,
-    "charades_games": 72,
-    "charades_cards": 432,
-    "grand_total_games": 525
+    "top10_games": 196,
+    "top10_answers": 1960,
+    "top10_traps": 1176,
+    "seen_jeem_games": 572,
+    "seen_jeem_questions": 3432,
+    "charades_games": 245,
+    "charades_cards": 1470,
+    "grand_total_games": 1013
   },
-  "factual_policy": "All questions and Top 10 lists are anchored strictly to verified historical/canonical facts or explicit date-bounded records (never guessing/fabricating post-cutoff results).",
+  "factual_policy": "All questions and Top 10 lists are anchored strictly to verified historical/canonical facts or explicit date-bounded records (up to 2025/2026 verified events, never guessing unverified results).",
   "top10": {
+    "categories": 49,
     "empty_categories": [],
-    "at_1_game": 49,
-    "next_goal": "Batch 4+: Expand Top 10 categories from 1 game -> 2-3 games in chunks of 10-12 categories per batch"
+    "all_at_4_games": 49,
+    "next_goal": "Optional Batch 10+: Expand Top 10 categories from 4 -> 6+ games (cap 20)"
   },
   "seen_jeem": {
+    "playable_categories": 56,
     "empty_categories": [],
-    "under_3_games": [],
-    "at_3_to_9_games": 24,
-    "at_10_games": 32,
-    "next_goal": "Batch 4+: Optional expansion of remaining 24 categories from 3 games -> 5-10 games"
+    "at_6_games": 22,
+    "at_12_games": 2,
+    "at_13_games": 32,
+    "next_goal": "Optional Batch 10+: Bring the 22 six-game categories to 10-13 games (cap 20)"
   },
   "charades": {
+    "categories": 49,
     "empty_categories": [],
-    "at_2_games": 23,
-    "at_1_game": 26,
-    "next_goal": "Batch 4+: Expand remaining 26 Charades categories from 1 -> 2 games (6 cards 200/400/600 each)"
+    "all_at_5_games": 49,
+    "next_goal": "Optional Batch 10+: Expand Charades categories from 5 -> 8+ games (cap 20)"
   }
 }
