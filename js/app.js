@@ -29,12 +29,21 @@ window.App = (function () {
     }
   };
 
-  function toast(message) {
+  function ico(name, size = 18) {
+    return window.LammaIcons ? window.LammaIcons.svg(name, { size }) : '';
+  }
+
+  function toast(message, iconName = null) {
     const container = document.getElementById('toastContainer');
     if (!container) return;
     const el = document.createElement('div');
     el.className = 'toast';
-    el.textContent = message;
+    if (iconName && window.LammaIcons) {
+      el.innerHTML = `${window.LammaIcons.svg(iconName, { size: 18 })}<span></span>`;
+      el.querySelector('span').textContent = message;
+    } else {
+      el.textContent = message;
+    }
     container.appendChild(el);
     setTimeout(() => {
       el.style.opacity = '0';
@@ -53,20 +62,21 @@ window.App = (function () {
       }
       return `<img class="setup-cat-icon" src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />`;
     }
+    const key = cat.iconKey || cat.emoji || 'star';
     if (size === 'card') {
-      return `<div class="category-emoji-medallion" style="background:${cat.color || '#F5B731'};">${cat.emoji || '⭐'}</div>`;
+      return `<div class="category-emoji-medallion" style="background:${cat.color || '#F5B731'};">${ico(key, 40)}</div>`;
     }
     if (size === 'dock') {
-      return `<span style="font-size:1.15rem;flex-shrink:0;">${cat.emoji || '⭐'}</span>`;
+      return `<span style="display:inline-flex;flex-shrink:0;">${ico(key, 20)}</span>`;
     }
-    return `<div style="width:52px;height:52px;border-radius:11px;border:2.5px solid #11372F;background:${cat.color || '#F5B731'};display:flex;align-items:center;justify-content:center;font-size:1.5rem;">${cat.emoji || '⭐'}</div>`;
+    return `<div style="width:52px;height:52px;border-radius:11px;border:2.5px solid #11372F;background:${cat.color || '#F5B731'};display:flex;align-items:center;justify-content:center;">${ico(key, 28)}</div>`;
   }
 
   function renderSectionIconHTML(sec, cls = 'section-header-icon') {
     if (sec.sectionIcon) {
       return `<img class="${cls}" src="${sec.sectionIcon}" alt="${sec.title}" style="object-fit: contain" />`;
     }
-    return `<span style="font-size:1.25rem;">${sec.emoji || '⭐'}</span>`;
+    return `<span style="display:inline-flex;align-items:center;">${ico(sec.iconKey || sec.emoji || 'star', 22)}</span>`;
   }
 
   function refreshAccountHeader() {
@@ -154,19 +164,19 @@ window.App = (function () {
   // ==================== SCREEN 1: HOME / LANDING ====================
   const MODE_FEATURE_TAGS = {
     top10: [
-      '🎯 نقاط عكسية 100 → 1000',
-      '🚫 6 فخاخ سرية (-200 / -300)',
-      '📱 باركود الحكم + كتابة ذكية'
+      { icon: 'target', text: 'نقاط عكسية 100 → 1000' },
+      { icon: 'ban', text: '6 فخاخ سرية (-200 / -300)' },
+      { icon: 'mobile', text: 'باركود الحكم + كتابة ذكية' }
     ],
     seen_jeem: [
-      '🧩 لوحة 6 فئات × 6 أسئلة',
-      '⚡ 4 وسائل مساعدة لكل فريق',
-      '🔤 يشمل حروف + خمن اللاعب'
+      { icon: 'puzzle', text: 'لوحة 6 فئات × 6 أسئلة' },
+      { icon: 'bolt', text: '4 وسائل مساعدة لكل فريق' },
+      { icon: 'letters', text: 'يشمل حروف + خمن اللاعب' }
     ],
     charades: [
-      '📱 باركود سري لجوال الممثل',
-      '⏱️ مؤقت جولات حماسي',
-      '🎭 6 فئات تمثيل صامت منوّعة'
+      { icon: 'mobile', text: 'باركود سري لجوال الممثل' },
+      { icon: 'timer', text: 'مؤقت جولات حماسي' },
+      { icon: 'masks', text: '6 فئات تمثيل صامت منوّعة' }
     ]
   };
 
@@ -203,7 +213,7 @@ window.App = (function () {
               : '';
         const isFeatured = modeKey === 'top10';
         const featTags = (MODE_FEATURE_TAGS[modeKey] || [])
-          .map((t) => `<span class="mode-feat-chip">${t}</span>`)
+          .map((t) => `<span class="mode-feat-chip">${ico(t.icon, 16)} ${t.text}</span>`)
           .join('');
 
         return `
@@ -217,13 +227,13 @@ window.App = (function () {
               <p class="mode-hub-desc">${m.description}</p>
               <div class="mode-feat-list">${featTags}</div>
               <div class="mode-hub-stats">
-                <span class="played-pill">🎮 ${modeCats.length} فئة</span>
+                <span class="played-pill">${ico('gamepad', 16)} ${modeCats.length} فئة</span>
                 <span class="played-pill ${pillClass}">باقي ${totalRemaining} / ${totalAvail}</span>
               </div>
             </div>
             <button type="button" class="mode-hub-cta" data-enter-mode-btn="${modeKey}">
               <span>ابدأ وضع ${m.name}</span>
-              <span class="play-tri" aria-hidden="true">▶</span>
+              <span class="play-tri" aria-hidden="true">${ico('play', 14)}</span>
             </button>
           </article>
         `;
@@ -247,9 +257,9 @@ window.App = (function () {
     if (kpiWrap) {
       const playedCount = Math.max(0, totalAllGames - totalRemGames);
       kpiWrap.innerHTML = `
-        <span class="hero-kpi-pill">📚 ${cats.length} فئة</span>
-        <span class="hero-kpi-pill">🎮 ${totalRemGames} لعبة متاحة</span>
-        <span class="hero-kpi-pill">🏆 ${playedCount} مكتملة</span>
+        <span class="hero-kpi-pill">${ico('books', 17)} ${cats.length} فئة</span>
+        <span class="hero-kpi-pill">${ico('gamepad', 17)} ${totalRemGames} لعبة متاحة</span>
+        <span class="hero-kpi-pill">${ico('trophy', 17)} ${playedCount} مكتملة</span>
       `;
     }
 
@@ -279,7 +289,7 @@ window.App = (function () {
         .map(
           (cat) => `
             <button type="button" class="showcase-cat-chip" data-quick-cat="${cat.id}" title="العب فئة ${cat.name} في سؤال وجواب">
-              ${cat.icon ? `<img src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />` : `<span>${cat.emoji || '⭐'}</span>`}
+              ${cat.icon ? `<img src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />` : `<span>${ico(cat.iconKey || cat.emoji || 'star', 18)}</span>`}
               <span>${cat.name}</span>
             </button>
           `
@@ -295,7 +305,7 @@ window.App = (function () {
             selectedCategoryIds.push(cid);
             updateSelectionVisualsOnly();
           }
-          toast(`✨ تمت إضافة «${window.DataLoader.getCategoryById(cid)?.name || cid}» — أكمل اختيار 6 فئات!`);
+          toast(`تمت إضافة «${window.DataLoader.getCategoryById(cid)?.name || cid}» — أكمل اختيار 6 فئات!`, 'sparkles');
         });
       });
     }
@@ -312,7 +322,7 @@ window.App = (function () {
       sections.unshift({
         id: 'custom',
         title: 'فئاتك المخصصة',
-        emoji: '⭐',
+        iconKey: 'star',
         defaultOpen: true,
         categories: customCats
       });
@@ -335,13 +345,13 @@ window.App = (function () {
     } else {
       if (selectedCategoryIds.length >= MAX_SELECTION) {
         window.SoundFX.wrong();
-        toast('⚠️ تم اختيار 6 فئات بالفعل — أزل فئة أو اضغط «اذهب إلى إعداد اللعبة»');
+        toast('تم اختيار 6 فئات بالفعل — أزل فئة أو اضغط «اذهب إلى إعداد اللعبة»', 'warning');
         return;
       }
       selectedCategoryIds.push(catId);
       window.SoundFX.selectCat();
       if (selectedCategoryIds.length === MAX_SELECTION) {
-        toast('🎉 اكتمل اختيار 6 فئات (6/6)! اضغط «ابدأ إعداد اللعبة» بالأسفل');
+        toast('اكتمل اختيار 6 فئات (6/6)! اضغط «ابدأ إعداد اللعبة» بالأسفل', 'celebrate');
       }
     }
     updateSelectionVisualsOnly();
@@ -403,7 +413,7 @@ window.App = (function () {
         if (cat) {
           circles += `
             <button type="button" class="dock-avatar-circle filled" data-remove-cat="${cat.id}" title="إزالة ${cat.name}">
-              ${cat.icon ? `<img src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />` : `<span>${cat.emoji || '⭐'}</span>`}
+              ${cat.icon ? `<img src="${cat.icon}" alt="${cat.name}" style="object-fit: contain" />` : `<span>${ico(cat.iconKey || cat.emoji || 'star', 20)}</span>`}
               <span class="dock-avatar-x" aria-hidden="true">×</span>
             </button>
           `;
@@ -524,7 +534,7 @@ window.App = (function () {
             const statusCls = total === 0 ? 'status-empty' : remaining === 0 ? 'status-done' : '';
 
             const deleteBtn = cat.custom
-              ? `<button type="button" class="custom-delete-btn" data-del-cat="${cat.id}" title="حذف الفئة المخصصة">✕</button>`
+              ? `<button type="button" class="custom-delete-btn" data-del-cat="${cat.id}" title="حذف الفئة المخصصة">${ico('close', 13)}</button>`
               : '';
 
             const resetInline =
@@ -539,7 +549,7 @@ window.App = (function () {
                   ${resetInline}
                 </div>
                 <button type="button" class="cat-info-btn" data-info-cat="${cat.id}" title="تفاصيل فئة ${cat.name}" aria-label="تفاصيل ${cat.name}">i</button>
-                ${isSelected ? `<span class="selected-check-badge" title="مختار #${selIdx + 1}">✓</span>` : deleteBtn}
+                ${isSelected ? `<span class="selected-check-badge" title="مختار #${selIdx + 1}">${ico('check', 14)}</span>` : deleteBtn}
                 <div class="card-icon-wrap">
                   ${renderCatIconHTML(cat, 'card')}
                 </div>
@@ -569,9 +579,9 @@ window.App = (function () {
                   <span>${sec.title}</span>
                 </span>
                 <span class="cat-section-badges">
-                  ${selectedInSec > 0 ? `<span class="sec-sel-pill">✓ ${selectedInSec}</span>` : ''}
+                  ${selectedInSec > 0 ? `<span class="sec-sel-pill">${ico('check', 13)} ${selectedInSec}</span>` : ''}
                   <span class="sec-count-pill">${sec.categories.length} فئات</span>
-                  <span class="sec-chevron" aria-hidden="true">${isCollapsed ? '◂' : '▾'}</span>
+                  <span class="sec-chevron" aria-hidden="true">${ico(isCollapsed ? 'chevronLeft' : 'chevronDown', 15)}</span>
                 </span>
               </button>
             </div>
@@ -609,7 +619,7 @@ window.App = (function () {
         const cat = window.DataLoader.getCategoryById(catId);
         const { total, remaining } = getCategoryCounts(activeMode, catId, email);
         window.SoundFX.click();
-        toast(`ℹ️ ${cat?.name || catId}: ${total > 0 ? `${total} ألعاب متاحة (متبقي ${remaining})` : 'بانتظار إضافة الأسئلة قريباً'}`);
+        toast(`${cat?.name || catId}: ${total > 0 ? `${total} ألعاب متاحة (متبقي ${remaining})` : 'بانتظار إضافة الأسئلة قريباً'}`, 'info');
       });
     });
 
@@ -628,7 +638,7 @@ window.App = (function () {
         window.StorageService.removeCustomCategory(catId);
         window.DataLoader.invalidateCache();
         refreshAll();
-        toast('🗑️ تم حذف الفئة المخصصة');
+        toast('تم حذف الفئة المخصصة', 'trash');
       });
     });
 
@@ -663,7 +673,7 @@ window.App = (function () {
           badge.className = 'selected-check-badge';
           card.appendChild(badge);
         }
-        badge.textContent = '✓';
+        badge.innerHTML = ico('check', 14);
         badge.title = `مختار #${selIdx + 1}`;
       } else if (badge) {
         badge.remove();
@@ -682,9 +692,9 @@ window.App = (function () {
         const isCol = secEl.classList.contains('collapsed');
         const visibleCards = secEl.querySelectorAll('.category-card[data-cat-id]').length;
         badgesWrap.innerHTML = `
-          ${selCount > 0 ? `<span class="sec-sel-pill">✓ ${selCount}</span>` : ''}
+          ${selCount > 0 ? `<span class="sec-sel-pill">${ico('check', 13)} ${selCount}</span>` : ''}
           <span class="sec-count-pill">${visibleCards} فئات</span>
-          <span class="sec-chevron" aria-hidden="true">${isCol ? '◂' : '▾'}</span>
+          <span class="sec-chevron" aria-hidden="true">${ico(isCol ? 'chevronLeft' : 'chevronDown', 15)}</span>
         `;
       }
     });
@@ -716,7 +726,7 @@ window.App = (function () {
     const playableVisibleCards = allVisibleCards.filter((c) => c.getAttribute('data-has-games') !== '0');
     const candidateCards = playableVisibleCards.length >= MAX_SELECTION ? playableVisibleCards : allVisibleCards;
     if (candidateCards.length < MAX_SELECTION) {
-      toast('⚠️ يرجى مسح البحث لتتوفر 6 فئات على الأقل للاختيار العشوائي');
+      toast('يرجى مسح البحث لتتوفر 6 فئات على الأقل للاختيار العشوائي', 'warning');
       return;
     }
 
@@ -728,7 +738,7 @@ window.App = (function () {
         allVisibleCards.forEach((c) => c.classList.remove('random-highlight'));
         isPickingRandom = false;
         window.SoundFX.win();
-        toast('🎲 تم اختيار 6 فئات عشوائياً بنجاح! انتقل الآن إلى إعداد اللعبة');
+        toast('تم اختيار 6 فئات عشوائياً بنجاح! انتقل الآن إلى إعداد اللعبة', 'dice');
         return;
       }
 
@@ -841,7 +851,7 @@ window.App = (function () {
         <button type="button" class="lifeline-toggle-card ${enabled ? 'enabled' : ''}" data-setup-life="${lf.id}">
           <div class="lifeline-toggle-top">
             <span>${lf.icon} ${lf.name}</span>
-            <span>${enabled ? '✅ مفعّل' : '⛔ معطّل'}</span>
+            <span>${enabled ? `${ico('checkCircle', 16)} مفعّل` : `${ico('ban', 16)} معطّل`}</span>
           </div>
           <div class="lifeline-toggle-desc">${lf.desc}</div>
         </button>
@@ -853,7 +863,7 @@ window.App = (function () {
       .map(
         (sec) => `
           <button type="button" class="timer-choice-btn ${setupDraft.roundTimerSec === sec ? 'active' : ''}" data-setup-timer="${sec}">
-            ⏱️ ${sec} ثانية
+            ${ico('timer', 16)} ${sec} ثانية
           </button>
         `
       )
@@ -867,7 +877,7 @@ window.App = (function () {
             <img src="${modeMeta.image}" alt="${modeMeta.name}" style="width:42px;height:28px;object-fit:contain;" />
             <span>إعداد مباراة «${modeMeta.name}» — الفئات الـ 6 المختارة</span>
           </div>
-          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="setupEditCatsBtn">✏️ تعديل الفئات</button>
+          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="setupEditCatsBtn">${ico('edit', 16)} تعديل الفئات</button>
         </div>
         <div class="setup-selected-grid">${summaryHTML}</div>
       </section>
@@ -875,7 +885,7 @@ window.App = (function () {
       <!-- 2. Match Name + Two Team Names -->
       <section class="setup-card">
         <div class="setup-card-header">
-          <div class="setup-card-title">🏷️ اسم الجلسة وأسماء الفريقين</div>
+          <div class="setup-card-title">${ico('tag', 19)} اسم الجلسة وأسماء الفريقين</div>
         </div>
 
         <div class="form-group">
@@ -885,11 +895,11 @@ window.App = (function () {
 
         <div class="form-grid-2">
           <div class="setup-team-box blue-box">
-            <label class="form-label" for="setupBlueName">🔵 اسم الفريق الأول (فئات 1 - 3)</label>
+            <label class="form-label" for="setupBlueName">${ico('teamBlue', 16)} اسم الفريق الأول (فئات 1 - 3)</label>
             <input type="text" id="setupBlueName" class="form-input" value="${settings.blueTeamName}" placeholder="الفريق الأزرق" />
           </div>
           <div class="setup-team-box red-box">
-            <label class="form-label" for="setupRedName">🔴 اسم الفريق الثاني (فئات 4 - 6)</label>
+            <label class="form-label" for="setupRedName">${ico('teamRed', 16)} اسم الفريق الثاني (فئات 4 - 6)</label>
             <input type="text" id="setupRedName" class="form-input" value="${settings.redTeamName}" placeholder="الفريق الأحمر" />
           </div>
         </div>
@@ -898,14 +908,14 @@ window.App = (function () {
       <!-- 3. Lifelines + Round Timer -->
       <section class="setup-card">
         <div class="setup-card-header">
-          <div class="setup-card-title">⚡ وسائل المساعدة المتاحة لكل فريق ووقت الجولة</div>
+          <div class="setup-card-title">${ico('bolt', 19)} وسائل المساعدة المتاحة لكل فريق ووقت الجولة</div>
         </div>
 
         <div class="lifelines-toggle-grid">${lifelinesHTML}</div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:6px;">
           <div>
-            <div class="form-label" style="margin-bottom:6px;">⏱️ وقت الجولة / السؤال:</div>
+            <div class="form-label" style="margin-bottom:6px;">${ico('timer', 16)} وقت الجولة / السؤال:</div>
             <div class="timer-pills-row">${timerHTML}</div>
           </div>
 
@@ -913,17 +923,17 @@ window.App = (function () {
             activeMode === 'top10'
               ? `
                 <div class="setup-trap-panel">
-                  <div class="form-label" style="margin-bottom:6px;">🚫 خصم الكلمة المحظورة (الفخ) ونظام النقاط:</div>
+                  <div class="form-label" style="margin-bottom:6px;">${ico('ban', 16)} خصم الكلمة المحظورة (الفخ) ونظام النقاط:</div>
                   <div class="timer-pills-row" style="margin-bottom:8px;">
-                    <button type="button" class="timer-choice-btn ${setupDraft.forbiddenPenalty === 200 ? 'active' : ''}" data-setup-penalty="200">🚫 -200 نقطة</button>
-                    <button type="button" class="timer-choice-btn ${setupDraft.forbiddenPenalty === 300 ? 'active' : ''}" data-setup-penalty="300">🚫 -300 نقطة</button>
+                    <button type="button" class="timer-choice-btn ${setupDraft.forbiddenPenalty === 200 ? 'active' : ''}" data-setup-penalty="200">${ico('ban', 15)} -200 نقطة</button>
+                    <button type="button" class="timer-choice-btn ${setupDraft.forbiddenPenalty === 300 ? 'active' : ''}" data-setup-penalty="300">${ico('ban', 15)} -300 نقطة</button>
                   </div>
                   <label style="display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:0.86rem;cursor:pointer;">
                     <input type="checkbox" id="setupAllowNeg" ${setupDraft.allowNegativeScore ? 'checked' : ''} style="width:18px;height:18px;" />
                     <span>السماح بنزول النقاط تحت الصفر (سالب) عند الوقوع في الفخ</span>
                   </label>
                   <div style="margin-top:6px;font-size:0.82rem;font-weight:800;color:#2B534A;">
-                    🏆 نظام النقاط العكسي مفعّل تلقائياً: المركز 1 = 100 نقطة حتى المركز 10 = 1000 نقطة (+ باركود الحكم السري قبل الجولة 1).
+                    ${ico('trophy', 16)} نظام النقاط العكسي مفعّل تلقائياً: المركز 1 = 100 نقطة حتى المركز 10 = 1000 نقطة (+ باركود الحكم السري قبل الجولة 1).
                   </div>
                 </div>
               `
@@ -934,7 +944,7 @@ window.App = (function () {
 
       <!-- 4. Launch Match CTA -->
       <button type="button" class="setup-start-btn" id="setupLaunchMatchBtn">
-        ابدأ اللعب ▶
+        ابدأ اللعب ${ico('play', 18)}
       </button>
     `;
 
@@ -1109,7 +1119,7 @@ window.App = (function () {
 
   function showSetupView() {
     if (selectedCategoryIds.length !== MAX_SELECTION) {
-      toast(`⚠️ يرجى اختيار ${MAX_SELECTION} فئات أولاً`);
+      toast(`يرجى اختيار ${MAX_SELECTION} فئات أولاً`, 'warning');
       return;
     }
     hideAllMainViews();
@@ -1169,14 +1179,14 @@ window.App = (function () {
     if (bgmBtn) {
       bgmBtn.classList.toggle('is-muted', !s.bgmEnabled);
       bgmBtn.setAttribute('aria-pressed', String(!!s.bgmEnabled));
-      const ico = bgmBtn.querySelector('span[aria-hidden]');
-      if (ico) ico.textContent = s.bgmEnabled ? '🎵' : '🔇';
+      const icoEl = bgmBtn.querySelector('span[aria-hidden]');
+      if (icoEl) icoEl.innerHTML = ico(s.bgmEnabled ? 'music' : 'musicOff', 17);
     }
     if (sfxBtn) {
       sfxBtn.classList.toggle('is-muted', !s.sfxEnabled);
       sfxBtn.setAttribute('aria-pressed', String(!!s.sfxEnabled));
-      const ico = sfxBtn.querySelector('span[aria-hidden]');
-      if (ico) ico.textContent = s.sfxEnabled ? '🔊' : '🔕';
+      const icoEl = sfxBtn.querySelector('span[aria-hidden]');
+      if (icoEl) icoEl.innerHTML = ico(s.sfxEnabled ? 'volume' : 'volumeOff', 17);
     }
   }
 
@@ -1184,12 +1194,12 @@ window.App = (function () {
     document.getElementById('quickBgmBtn')?.addEventListener('click', () => {
       const on = window.SoundFX.toggleBgm();
       refreshAudioQuickButtons();
-      toast(on ? '🎵 تم تشغيل موسيقى الجاز الكرتونية' : '🔇 تم كتم الموسيقى الخلفية');
+      toast(on ? 'تم تشغيل موسيقى الجاز الكرتونية' : 'تم كتم الموسيقى الخلفية', on ? 'music' : 'musicOff');
     });
     document.getElementById('quickSfxBtn')?.addEventListener('click', () => {
       const on = window.SoundFX.toggleSfx();
       refreshAudioQuickButtons();
-      toast(on ? '🔊 تم تفعيل المؤثرات الصوتية' : '🔕 تم كتم المؤثرات الصوتية');
+      toast(on ? 'تم تفعيل المؤثرات الصوتية' : 'تم كتم المؤثرات الصوتية', on ? 'volume' : 'volumeOff');
     });
 
     document.getElementById('accountBtn')?.addEventListener('click', () => {
@@ -1266,7 +1276,7 @@ window.App = (function () {
       selectedCategoryIds = [];
       window.SoundFX.click();
       updateSelectionVisualsOnly();
-      toast('🗑️ تم مسح جميع الفئات المختارة');
+      toast('تم مسح جميع الفئات المختارة', 'trash');
     });
 
     document.getElementById('goToSetupBtn')?.addEventListener('click', () => {

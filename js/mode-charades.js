@@ -11,6 +11,10 @@ window.CharadesMode = (function () {
   let state = null;
   let qTimer = null;
 
+  function ico(name, size = 18) {
+    return window.LammaIcons ? window.LammaIcons.svg(name, { size }) : '';
+  }
+
   function stopQuestionTimer() {
     if (qTimer) {
       clearInterval(qTimer);
@@ -149,7 +153,7 @@ window.CharadesMode = (function () {
       state.armedLifeline = { team, type };
       window.SoundFX.lifeline();
       const meta = window.LIFELINE_CATALOG.find((x) => x.id === type);
-      window.App.toast(`⚡ تم تجهيز «${meta?.name || type}» لـ ${tName} للتمثيل القادم!`);
+      window.App.toast(`تم تجهيز «${meta?.name || type}» لـ ${tName} للتمثيل القادم!`, meta?.iconKey || 'bolt');
     }
     render();
   }
@@ -169,7 +173,7 @@ window.CharadesMode = (function () {
     const armed = state.armedLifeline;
     const initialTime = state.roundTimerSec + (armed && armed.type === 'call' ? 30 : 0);
     let timeLeft = initialTime;
-    let timerRunning = false; // Actor scans QR first, then clicks ▶ ابدأ التمثيل!
+    let timerRunning = false; // Actor scans QR first, then clicks Start Acting
     let wordShownOnMain = false;
 
     const bluePts = armed && armed.type === 'double' && armed.team === 'blue' ? card.points * 2 : card.points;
@@ -179,19 +183,19 @@ window.CharadesMode = (function () {
     if (armed) {
       const armedTeamName = armed.team === 'blue' ? settings.blueTeamName : settings.redTeamName;
       if (armed.type === 'double') {
-        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-gold">⚡ <strong>دبل النقاط ×2 مفعّل لـ ${armedTeamName}!</strong> يحصل على <strong>${card.points * 2} نقطة</strong> عند التخمين الصحيح!</div>`;
+        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-gold">${ico('bolt', 18)} <strong>دبل النقاط ×2 مفعّل لـ ${armedTeamName}!</strong> يحصل على <strong>${card.points * 2} نقطة</strong> عند التخمين الصحيح!</div>`;
       } else if (armed.type === 'pit') {
-        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-red">🕳️ <strong>حفرة الخصم مفعّلة لـ ${armedTeamName}!</strong> عند التخمين الصحيح يُخصم ${Math.round(card.points / 2)} نقطة من المنافس!</div>`;
+        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-red">${ico('pit', 18)} <strong>حفرة الخصم مفعّلة لـ ${armedTeamName}!</strong> عند التخمين الصحيح يُخصم ${Math.round(card.points / 2)} نقطة من المنافس!</div>`;
       } else if (armed.type === 'call') {
-        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-mint">📞 <strong>وقت إضافي لـ ${armedTeamName}!</strong> أُضيفت +30 ثانية تلقائياً لوقت التمثيل!</div>`;
+        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-mint">${ico('phone', 18)} <strong>وقت إضافي لـ ${armedTeamName}!</strong> أُضيفت +30 ثانية تلقائياً لوقت التمثيل!</div>`;
       } else if (armed.type === 'two_answers') {
-        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-blue">✌️ <strong>جاوب جوابين مفعّلة لـ ${armedTeamName}!</strong> يحق للفريق محاولتان للتخمين!</div>`;
+        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-blue">${ico('two', 18)} <strong>جاوب جوابين مفعّلة لـ ${armedTeamName}!</strong> يحق للفريق محاولتان للتخمين!</div>`;
       }
     }
 
     const catIconHTML = col.category.icon
       ? `<img class="sj-fs-cat-icon" src="${col.category.icon}" alt="${col.category.name}" style="object-fit: contain" />`
-      : `<span>${col.category.emoji || '🤫'}</span>`;
+      : `<span>${ico(col.category.iconKey || col.category.emoji || 'shush', 20)}</span>`;
 
     const revealUrl = buildRevealUrl(col, card, cIdx);
     const qrSvg = window.LocalQRCode ? window.LocalQRCode.renderSVG(revealUrl) : '';
@@ -215,17 +219,17 @@ window.CharadesMode = (function () {
 
         <div class="sj-fs-timer-group">
           <div class="sj-fs-timer-pill" id="chQTimerBox">
-            <span class="sj-fs-timer-icon" aria-hidden="true">⏱️</span>
+            <span class="sj-fs-timer-icon" aria-hidden="true">${ico('timer', 22)}</span>
             <span class="sj-fs-timer-val" id="chQTimerVal">${formatMMSS(timeLeft)}</span>
           </div>
-          <button type="button" class="sj-fs-icon-btn ch-timer-play-btn" id="chQTimerToggle" title="بدء / إيقاف المؤقت">▶ ابدأ التمثيل</button>
+          <button type="button" class="sj-fs-icon-btn ch-timer-play-btn" id="chQTimerToggle" title="بدء / إيقاف المؤقت">${ico('play', 15)} ابدأ التمثيل</button>
           <button type="button" class="sj-fs-icon-btn" id="chQTimerReset" title="إعادة ضبط المؤقت">↻</button>
           <button type="button" class="sj-fs-icon-btn sj-fs-boost-btn" id="chQCallBoost" title="إضافة 30 ثانية">+30ث</button>
         </div>
 
         <div class="sj-fs-header-left">
           <button type="button" class="sj-fs-close-btn" id="chFsCloseBtn">
-            <span class="sj-fs-close-x" aria-hidden="true">✕</span>
+            <span class="sj-fs-close-x" aria-hidden="true">${ico('close', 16)}</span>
             <span>إغلاق</span>
           </button>
         </div>
@@ -238,25 +242,25 @@ window.CharadesMode = (function () {
         <div class="sj-fs-question-card ch-qr-stage-card">
           <div class="ch-qr-stage-layout">
             <div class="ch-qr-code-column">
-              <span class="ch-diff-pill ${diffBadgeCls}">🤫 ${card.difficulty} — ${card.points} نقطة</span>
+              <span class="ch-diff-pill ${diffBadgeCls}">${ico('shush', 17)} ${card.difficulty} — ${card.points} نقطة</span>
               <div class="ch-qr-frame" id="chQrFrame">${qrSvg}</div>
-              <div class="ch-qr-scan-note">📱 وجّه كاميرا جوال <strong>الممثّل فقط</strong> لمسح الباركود</div>
+              <div class="ch-qr-scan-note">${ico('mobile', 17)} وجّه كاميرا جوال <strong>الممثّل فقط</strong> لمسح الباركود</div>
             </div>
 
             <div class="ch-qr-info-column">
               <img class="ch-stage-mascot" src="assets/characters/shush.png" alt="ولا كلمة" style="object-fit: contain" />
               <h2 class="ch-stage-heading">امسح الباركود وابدأ التمثيل الصامت!</h2>
-              <p class="ch-stage-sub">ممنوع الكلام أو الإشارة للحروف — الإيماءات والحركات فقط. بعد ما يمسح الممثل الباركود اضغط «▶ ابدأ التمثيل».</p>
+              <p class="ch-stage-sub">ممنوع الكلام أو الإشارة للحروف — الإيماءات والحركات فقط. بعد ما يمسح الممثل الباركود اضغط «ابدأ التمثيل».</p>
 
               <div class="sj-fs-answer-box ch-secret-reveal-box" id="chSecretBox" hidden>
                 <div class="sj-fs-answer-lbl">الكلمة / المشهد السري</div>
                 <div class="sj-fs-answer-val">${card.word}</div>
-                ${card.hint ? `<div class="ch-secret-hint">💡 تلميح التمثيل: ${card.hint}</div>` : ''}
+                ${card.hint ? `<div class="ch-secret-hint">${ico('lightbulb', 17)} تلميح التمثيل: ${card.hint}</div>` : ''}
               </div>
 
               <div class="ch-stage-tools">
-                <button type="button" class="sj-fs-hint-btn" id="chToggleSecretBtn">👁️ كشف الكلمة على الشاشة</button>
-                <a class="sj-fs-hint-btn ch-open-link" href="${revealUrl}" target="_blank" rel="noopener">📲 فتح صفحة الممثل</a>
+                <button type="button" class="sj-fs-hint-btn" id="chToggleSecretBtn">${ico('eye', 17)} كشف الكلمة على الشاشة</button>
+                <a class="sj-fs-hint-btn ch-open-link" href="${revealUrl}" target="_blank" rel="noopener">${ico('mobile', 17)} فتح صفحة الممثل</a>
               </div>
             </div>
           </div>
@@ -267,15 +271,15 @@ window.CharadesMode = (function () {
       <footer class="sj-fs-footer">
         <button type="button" class="sj-fs-award-btn award-blue" id="chAwardBlue">
           <span class="team-dot dot-blue" aria-hidden="true"></span>
-          <span>🎉 ${settings.blueTeamName} عرفها (+${bluePts})</span>
+          <span>${ico('celebrate', 18)} ${settings.blueTeamName} عرفها (+${bluePts})</span>
         </button>
         <button type="button" class="sj-fs-award-btn award-red" id="chAwardRed">
           <span class="team-dot dot-red" aria-hidden="true"></span>
-          <span>🎉 ${settings.redTeamName} عرفها (+${redPts})</span>
+          <span>${ico('celebrate', 18)} ${settings.redTeamName} عرفها (+${redPts})</span>
         </button>
         <button type="button" class="sj-fs-award-btn award-none" id="chAwardNone">
           <span class="team-dot dot-none" aria-hidden="true"></span>
-          <span>⏭️ لا أحد عرفها</span>
+          <span>${ico('skip', 16)} لا أحد عرفها</span>
         </button>
       </footer>
     `;
@@ -301,8 +305,8 @@ window.CharadesMode = (function () {
           stopQuestionTimer();
           timerRunning = false;
           window.SoundFX.timeout();
-          if (toggleBtn) toggleBtn.textContent = '▶ إعادة البدء';
-          window.App.toast('⏰ انتهى وقت التمثيل!');
+          if (toggleBtn) toggleBtn.innerHTML = `${ico('play', 15)} إعادة البدء`;
+          window.App.toast('انتهى وقت التمثيل!', 'alarm');
         }
       }, 1000);
     };
@@ -314,7 +318,7 @@ window.CharadesMode = (function () {
         timerBoxEl?.classList.remove('urgent');
       }
       timerRunning = !timerRunning;
-      toggleBtn.textContent = timerRunning ? '⏸ إيقاف' : '▶ متابعة';
+      toggleBtn.innerHTML = timerRunning ? `${ico('pause', 15)} إيقاف` : `${ico('play', 15)} متابعة`;
       if (timerRunning) startTick();
       else stopQuestionTimer();
       window.SoundFX.click();
@@ -326,7 +330,7 @@ window.CharadesMode = (function () {
       timeLeft = initialTime;
       if (timerValEl) timerValEl.textContent = formatMMSS(timeLeft);
       timerBoxEl?.classList.remove('urgent');
-      if (toggleBtn) toggleBtn.textContent = '▶ ابدأ التمثيل';
+      if (toggleBtn) toggleBtn.innerHTML = `${ico('play', 15)} ابدأ التمثيل`;
       window.SoundFX.click();
     });
 
@@ -335,7 +339,7 @@ window.CharadesMode = (function () {
       if (timerValEl) timerValEl.textContent = formatMMSS(timeLeft);
       timerBoxEl?.classList.remove('urgent');
       window.SoundFX.lifeline();
-      window.App.toast('📞 +30 ثانية إضافية!');
+      window.App.toast('+30 ثانية إضافية!', 'phone');
     });
 
     overlay.querySelector('#chToggleSecretBtn')?.addEventListener('click', () => {
@@ -343,7 +347,7 @@ window.CharadesMode = (function () {
       const box = overlay.querySelector('#chSecretBox');
       const btn = overlay.querySelector('#chToggleSecretBtn');
       if (box) box.hidden = !wordShownOnMain;
-      if (btn) btn.textContent = wordShownOnMain ? '🙈 إخفاء الكلمة' : '👁️ كشف الكلمة على الشاشة';
+      if (btn) btn.innerHTML = wordShownOnMain ? `${ico('eyeOff', 17)} إخفاء الكلمة` : `${ico('eye', 17)} كشف الكلمة على الشاشة`;
       window.SoundFX.click();
     });
 
@@ -369,16 +373,16 @@ window.CharadesMode = (function () {
           const opp = winnerTeam === 'blue' ? 'red' : 'blue';
           const pen = Math.round(card.points / 2);
           window.StorageService.addScore(opp, -pen);
-          window.App.toast(`🕳️ حفرة ناجحة! خُصم ${pen} نقطة من المنافس!`);
+          window.App.toast(`حفرة ناجحة! خُصم ${pen} نقطة من المنافس!`, 'pit');
         }
 
         window.App.refreshScoreboard();
         window.SoundFX.reveal();
         const tName = winnerTeam === 'blue' ? settings.blueTeamName : settings.redTeamName;
-        window.App.toast(`🎉 +${gained} نقطة لـ ${tName}! (${card.word})`);
+        window.App.toast(`+${gained} نقطة لـ ${tName}! (${card.word})`, 'celebrate');
       } else {
         window.SoundFX.wrong();
-        window.App.toast(`⏭️ الكلمة كانت: ${card.word}`);
+        window.App.toast(`الكلمة كانت: ${card.word}`, 'skip');
       }
 
       state.armedLifeline = null;
@@ -428,32 +432,32 @@ window.CharadesMode = (function () {
     const settings = window.StorageService.getSettings();
     const headline =
       winner === 'blue'
-        ? `👑 بطل «${state.matchTitle}»: ${settings.blueTeamName}!`
+        ? `${ico('crown', 22)} بطل «${state.matchTitle}»: ${settings.blueTeamName}!`
         : winner === 'red'
-          ? `👑 بطل «${state.matchTitle}»: ${settings.redTeamName}!`
-          : `🤝 تعادل مثير في «${state.matchTitle}»!`;
+          ? `${ico('crown', 22)} بطل «${state.matchTitle}»: ${settings.redTeamName}!`
+          : `${ico('handshake', 22)} تعادل مثير في «${state.matchTitle}»!`;
 
     window.Modals.open({
-      title: '🏁 النتيجة النهائية — ولا كلمة',
+      title: `${ico('flag', 20)} النتيجة النهائية — ولا كلمة`,
       bodyHTML: `
         <div class="winner-trophy-box">
-          <div class="winner-emoji">${winner === 'blue' ? '🔵🤫' : winner === 'red' ? '🔴🤫' : '🤝'}</div>
+          <div class="winner-emoji">${winner === 'blue' ? `${ico('teamBlue', 36)}${ico('shush', 44)}` : winner === 'red' ? `${ico('teamRed', 36)}${ico('shush', 44)}` : ico('handshake', 46)}</div>
           <div class="winner-headline">${headline}</div>
         </div>
         <div class="form-grid-2">
           <div class="stat-kpi" style="background:#E8F1FF;">
             <div class="stat-kpi-val" style="color:#2E6CD1;">${scores.blue}</div>
-            <div class="stat-kpi-lbl">🔵 ${settings.blueTeamName}</div>
+            <div class="stat-kpi-lbl">${ico('teamBlue', 15)} ${settings.blueTeamName}</div>
           </div>
           <div class="stat-kpi" style="background:#FFECEA;">
             <div class="stat-kpi-val" style="color:#C84032;">${scores.red}</div>
-            <div class="stat-kpi-lbl">🔴 ${settings.redTeamName}</div>
+            <div class="stat-kpi-lbl">${ico('teamRed', 15)} ${settings.redTeamName}</div>
           </div>
         </div>
       `,
       footerHTML: `
-        <button type="button" class="nb-btn nb-btn-cream" id="chWinHome">🏠 الرئيسية</button>
-        <button type="button" class="nb-btn nb-btn-gold" id="chWinNew">🎮 مباراة جديدة</button>
+        <button type="button" class="nb-btn nb-btn-cream" id="chWinHome">${ico('home', 17)} الرئيسية</button>
+        <button type="button" class="nb-btn nb-btn-gold" id="chWinNew">${ico('gamepad', 18)} مباراة جديدة</button>
       `,
       onMount(dialog) {
         dialog.querySelector('#chWinHome')?.addEventListener('click', () => {
@@ -507,7 +511,7 @@ window.CharadesMode = (function () {
           : 'won-none'
       : `pts-${card.points}`;
     const dot = card.answered
-      ? `<span class="sj-answered-mark">${card.winner === 'blue' ? '🔵' : card.winner === 'red' ? '🔴' : '⚪'}</span>`
+      ? `<span class="sj-answered-mark">${ico(card.winner === 'blue' ? 'teamBlue' : card.winner === 'red' ? 'teamRed' : 'teamNeutral', 16)}</span>`
       : '';
 
     return `
@@ -539,7 +543,7 @@ window.CharadesMode = (function () {
       .map((col, colIdx) => {
         const bigIconHTML = col.category.icon
           ? `<img class="sj-pod-icon" src="${col.category.icon}" alt="${col.category.name}" style="object-fit: contain" />`
-          : `<div class="sj-pod-emoji">${col.category.emoji || '🤫'}</div>`;
+          : `<div class="sj-pod-emoji">${ico(col.category.iconKey || col.category.emoji || 'shush', 44)}</div>`;
 
         const rightIndices = [0, 2, 4].filter((i) => i < col.cards.length);
         const leftIndices = [1, 3, 5].filter((i) => i < col.cards.length);
@@ -575,14 +579,14 @@ window.CharadesMode = (function () {
           </div>
 
           <div class="sj-top-center">
-            <span class="sj-top-match-title">🤫 ${state.matchTitle}</span>
+            <span class="sj-top-match-title">${ico('shush', 19)} ${state.matchTitle}</span>
             <span class="sj-top-progress">${doneC} / ${totalC}</span>
           </div>
 
           <div class="sj-top-left">
-            <button type="button" class="sj-top-action-btn action-finish" id="chFinishBtn">🏁 انتهاء اللعبة</button>
-            <button type="button" class="sj-top-action-btn" id="chBackBtn">↩ الرجوع للفئات</button>
-            <button type="button" class="sj-top-action-btn" id="chExitHomeBtn">🚪 خروج</button>
+            <button type="button" class="sj-top-action-btn action-finish" id="chFinishBtn">${ico('flag', 16)} انتهاء اللعبة</button>
+            <button type="button" class="sj-top-action-btn" id="chBackBtn">${ico('back', 16)} الرجوع للفئات</button>
+            <button type="button" class="sj-top-action-btn" id="chExitHomeBtn">${ico('exit', 16)} خروج</button>
           </div>
         </header>
 

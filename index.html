@@ -32,7 +32,7 @@
         </div>
 
         <button class="account-pill" id="accountBtn" type="button" title="تغيير الحساب أو تسجيل الدخول بالإيميل">
-          <span class="account-icon" aria-hidden="true">👤</span>
+          <span class="account-icon" data-icon="user" data-icon-size="18" aria-hidden="true"></span>
           <span class="account-label" id="accountLabel">تسجيل الدخول</span>
         </button>
       </div>
@@ -55,44 +55,44 @@
       <div class="header-left">
         <div class="quick-audio-bar" id="quickAudioBar" aria-label="التحكم السريع بالصوت">
           <button class="audio-pill-btn" id="quickBgmBtn" type="button" title="تشغيل / كتم موسيقى الجاز الخلفية">
-            <span aria-hidden="true">🎵</span>
+            <span data-icon="music" data-icon-size="17" aria-hidden="true"></span>
             <span class="audio-pill-txt">الموسيقى</span>
           </button>
           <button class="audio-pill-btn" id="quickSfxBtn" type="button" title="تشغيل / كتم المؤثرات الصوتية">
-            <span aria-hidden="true">🔊</span>
+            <span data-icon="volume" data-icon-size="17" aria-hidden="true"></span>
             <span class="audio-pill-txt">المؤثرات</span>
           </button>
         </div>
 
         <div class="home-header-actions" id="homeHeaderActions">
           <button class="header-util-btn util-cream" id="howToPlayBtn" type="button">
-            <span aria-hidden="true">❓</span>
+            <span data-icon="question" data-icon-size="18" aria-hidden="true"></span>
             <span>كيف تلعب؟</span>
           </button>
 
           <button class="header-util-btn util-cream" id="statsBtn" type="button">
-            <span aria-hidden="true">📊</span>
+            <span data-icon="stats" data-icon-size="18" aria-hidden="true"></span>
             <span>الإحصائيات</span>
           </button>
 
           <button class="header-util-btn util-gold" id="addCustomBtn" type="button">
-            <span aria-hidden="true">➕</span>
+            <span data-icon="plus" data-icon-size="17" aria-hidden="true"></span>
             <span>أضف فئة مخصصة</span>
           </button>
 
           <button class="header-util-btn util-cream" id="settingsBtn" type="button">
-            <span aria-hidden="true">⚙️</span>
+            <span data-icon="settings" data-icon-size="17" aria-hidden="true"></span>
             <span>إعدادات اللعبة</span>
           </button>
         </div>
 
         <button class="account-pill" id="backToHomeBtn" type="button" hidden title="العودة إلى الصفحة الرئيسية">
-          <span aria-hidden="true">↩</span>
+          <span data-icon="back" data-icon-size="17" aria-hidden="true"></span>
           <span>العودة للرئيسية</span>
         </button>
 
         <button class="account-pill" id="backToCategoriesBtn" type="button" hidden title="الرجوع لتعديل الفئات المختارة">
-          <span aria-hidden="true">✏️</span>
+          <span data-icon="edit" data-icon-size="17" aria-hidden="true"></span>
           <span>تعديل الفئات</span>
         </button>
       </div>
@@ -123,7 +123,7 @@
     <main id="homeView">
       <div class="home-intro-bar">
         <div class="home-intro-right">
-          <span class="home-intro-badge">🎯 اختر وضع اللعب للبدء</span>
+          <span class="home-intro-badge"><span data-icon="target" data-icon-size="18" aria-hidden="true"></span> اختر وضع اللعب للبدء</span>
           <p class="home-intro-text">ثلاثة أوضاع جماعية مستقلة لليالي الاستراحة — اختر الوضع ثم حدد 6 فئات وابدأ التحدي!</p>
         </div>
         <div class="home-hero-kpis" id="homeHeroKpis"></div>
@@ -136,7 +136,7 @@
       <!-- Popular Playable Categories Quick Showcase -->
       <section class="home-showcase-strip" aria-label="أشهر الفئات الجاهزة للعب">
         <div class="home-showcase-header">
-          <span class="home-showcase-title">🔥 أشهر فئات «لمّة» الجاهزة للعب الآن</span>
+          <span class="home-showcase-title"><span data-icon="fire" data-icon-size="20" aria-hidden="true"></span> أشهر فئات «لمّة» الجاهزة للعب الآن</span>
           <span class="home-showcase-sub">اضغط على أي فئة للدخول مباشرةً مع اختيارها تلقائياً</span>
         </div>
         <div class="home-showcase-chips" id="homeShowcaseChips"></div>
@@ -174,13 +174,13 @@
       <section class="control-bar lobby-toolbar" aria-label="شريط البحث والاختيار العشوائي">
         <div class="control-random-wrap">
           <button class="btn-random" id="randomPickBtn" type="button" title="يختار عشوائياً 6 فئات (أو يكمل الخانات المتبقية حتى 6)">
-            <span class="btn-icon" aria-hidden="true">🎲</span>
+            <span class="btn-icon" data-icon="dice" data-icon-size="20" aria-hidden="true"></span>
             <span>اختيار عشوائي</span>
           </button>
         </div>
 
         <div class="control-search-wrap">
-          <span class="search-icon" aria-hidden="true">🔍</span>
+          <span class="search-icon" data-icon="search" data-icon-size="18" aria-hidden="true"></span>
           <input type="search" id="categorySearchInput" class="search-input" placeholder="ابحث باسم الفئة" autocomplete="off" />
         </div>
 
@@ -212,7 +212,7 @@
 
       <!-- Empty Search State -->
       <div class="empty-state" id="emptySearchState" hidden>
-        <div class="empty-emoji">🔍</div>
+        <div class="empty-emoji" data-icon="search" data-icon-size="44"></div>
         <div class="empty-title">لم نجد فئة مطابقة لبحثك</div>
         <button class="nb-btn nb-btn-gold" id="clearSearchBtn" type="button">إظهار جميع الفئات</button>
       </div>
@@ -263,6 +263,7 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Scripts -->
+  <script src="js/icons.js"></script>
   <script src="data/bundle.js"></script>
   <script src="js/categories.js"></script>
   <script src="js/storage.js"></script>

@@ -124,30 +124,43 @@
       color: #2B534A;
       line-height: 1.5;
     }
+    .lamma-ico {
+      display: inline-block;
+      vertical-align: -0.2em;
+      flex-shrink: 0;
+    }
+    .big-emoji {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
   <main class="reveal-shell">
     <img src="assets/icons/lammah_logo.png" alt="لمّة" style="height:50px;width:auto;object-fit:contain;" />
-    <div class="badge">🤫 ولا كلمة — شاشة الممثل السرية</div>
+    <div class="badge"><span data-icon="shush" data-icon-size="18"></span> ولا كلمة — شاشة الممثل السرية</div>
 
     <div class="secret-stage" id="stage">
-      <div class="big-emoji">🔒🤫</div>
+      <div class="big-emoji"><span data-icon="lock" data-icon-size="40"></span><span data-icon="shush" data-icon-size="40"></span></div>
       <h1 style="font-size:1.35rem;font-weight:900;">تأكد أن لا أحد ينظر لشاشتك!</h1>
       <p class="rule-note">هذه البطاقة خاصة بالممثّل فقط. اضغط الزر بالأسفل لكشف الكلمة المطلوب تمثيلها بدون أي كلام.</p>
     </div>
 
-    <button class="btn btn-gold" id="toggleBtn" type="button">👁️ اضغط لكشف الكلمة السرية</button>
+    <button class="btn btn-gold" id="toggleBtn" type="button"><span data-icon="eye" data-icon-size="19"></span> اضغط لكشف الكلمة السرية</button>
 
     <div class="rule-note">
-      🚫 ممنوع الكلام أو الإشارة للحروف أو إصدار الأصوات — التمثيل بالإيماءات فقط!
+      <span data-icon="ban" data-icon-size="16"></span> ممنوع الكلام أو الإشارة للحروف أو إصدار الأصوات — التمثيل بالإيماءات فقط!
     </div>
   </main>
 
+  <script src="js/icons.js"></script>
   <script src="data/bundle.js"></script>
   <script src="js/categories.js"></script>
   <script>
     (async function () {
+      const ico = (name, size = 18) => (window.LammaIcons ? window.LammaIcons.svg(name, { size }) : '');
       function decodeBase64Url(str) {
         const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
         const binary = atob(padded);
@@ -212,7 +225,7 @@
 
       if (!card || !card.w) {
         stage.innerHTML = `
-          <div class="big-emoji">⚠️</div>
+          <div class="big-emoji">${ico('warning', 44)}</div>
           <h1 style="font-size:1.25rem;font-weight:900;">لم يتم العثور على بطاقة صالحة</h1>
           <p class="rule-note">امسح باركوداً جديداً من شاشة لعبة «ولا كلمة» الرئيسية.</p>
         `;
@@ -226,29 +239,29 @@
         if (!revealed) {
           stage.classList.remove('is-revealed');
           stage.innerHTML = `
-            <div class="big-emoji">🔒🤫</div>
+            <div class="big-emoji">${ico('lock', 40)}${ico('shush', 40)}</div>
             <h1 style="font-size:1.35rem;font-weight:900;">تأكد أن لا أحد ينظر لشاشتك!</h1>
             <div class="meta-row">
               <span class="pill">الفئة: ${card.c || 'ولا كلمة'}</span>
               <span class="pill">الصعوبة: ${card.d || 'متوسط'}</span>
-              ${card.p ? `<span class="pill" style="background:#F5B731;">⭐ ${card.p} نقطة</span>` : ''}
+              ${card.p ? `<span class="pill" style="background:#F5B731;">${ico('star', 16)} ${card.p} نقطة</span>` : ''}
             </div>
           `;
           btn.className = 'btn btn-gold';
-          btn.textContent = '👁️ اضغط لكشف الكلمة السرية';
+          btn.innerHTML = `${ico('eye', 19)} اضغط لكشف الكلمة السرية`;
         } else {
           stage.classList.add('is-revealed');
           stage.innerHTML = `
             <div class="meta-row">
               <span class="pill">الفئة: ${card.c || 'ولا كلمة'}</span>
               <span class="pill">الصعوبة: ${card.d || 'متوسط'}</span>
-              ${card.p ? `<span class="pill" style="background:#F5B731;">⭐ ${card.p} نقطة</span>` : ''}
+              ${card.p ? `<span class="pill" style="background:#F5B731;">${ico('star', 16)} ${card.p} نقطة</span>` : ''}
             </div>
             <div class="word-text">${card.w}</div>
-            ${card.h ? `<div class="hint-box">💡 تلميح للممثل: ${card.h}</div>` : ''}
+            ${card.h ? `<div class="hint-box">${ico('lightbulb', 18)} تلميح للممثل: ${card.h}</div>` : ''}
           `;
           btn.className = 'btn btn-dark';
-          btn.textContent = '🙈 إخفاء الكلمة مجدداً';
+          btn.innerHTML = `${ico('eyeOff', 19)} إخفاء الكلمة مجدداً`;
         }
       }
 

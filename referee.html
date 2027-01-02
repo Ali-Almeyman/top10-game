@@ -427,20 +427,27 @@
       flex-direction: column;
       gap: 10px;
     }
+    .lamma-ico {
+      display: inline-block;
+      vertical-align: -0.2em;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
   <main class="ref-shell" id="refShell">
     <div class="error-card">
-      <div style="font-size:2.2rem;">⏳</div>
+      <div data-icon="hourglass" data-icon-size="38"></div>
       <div style="font-weight:900;">جاري تحميل جولات الحكم...</div>
     </div>
   </main>
 
+  <script src="js/icons.js"></script>
   <script src="data/bundle.js"></script>
   <script src="js/categories.js"></script>
   <script>
     (function () {
+      const ico = (name, size = 18) => (window.LammaIcons ? window.LammaIcons.svg(name, { size }) : '');
       function decodeB64Url(str) {
         try {
           const pad = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
@@ -500,10 +507,10 @@
         if (!gParam) {
           shell.innerHTML = `
             <div class="error-card">
-              <div style="font-size:2.6rem;">🧑‍⚖️⚠️</div>
+              <div style="display:flex;justify-content:center;gap:8px;">${ico('gavel', 40)}${ico('warning', 40)}</div>
               <h1 style="font-size:1.25rem;font-weight:900;">رابط شاشة الحكم غير مكتمل</h1>
               <p style="font-size:0.9rem;font-weight:700;color:#2B534A;">
-                امسح «باركود الحكم» الذي يظهر في وضع توب 10 قبل الجولة الأولى أو من زر «📱 باركود الحكم» بالأعلى.
+                امسح «باركود الحكم» الذي يظهر في وضع توب 10 قبل الجولة الأولى أو من زر «${ico('mobile', 16)} باركود الحكم» بالأعلى.
               </p>
             </div>
           `;
@@ -533,7 +540,7 @@
         if (!rounds.length) {
           shell.innerHTML = `
             <div class="error-card">
-              <div style="font-size:2.6rem;">⚠️</div>
+              <div>${ico('warning', 42)}</div>
               <h1 style="font-size:1.25rem;font-weight:900;">تعذر تحميل بيانات الجولات</h1>
               <p style="font-size:0.88rem;font-weight:700;color:#2B534A;">تأكد من اتصال الإنترنت أو مسح الباركود مجدداً.</p>
             </div>
@@ -568,7 +575,7 @@
           render();
         }
 
-        function renderTrapSection(traps, penalty, title, cls, emoji) {
+        function renderTrapSection(traps, penalty, title, cls, iconName) {
           const hitSet = getHitTrapSet(currentIdx);
           const listHTML = traps
             .map((tr, i) => {
@@ -577,8 +584,8 @@
               return `
                 <button type="button" class="trap-item ${isHit ? 'hit' : ''}" data-toggle-trap="${key}">
                   <span class="trap-left-wrap">
-                    <span class="ans-check" style="width:22px;height:22px;font-size:0.8rem;">${isHit ? '✕' : ''}</span>
-                    <span class="trap-word">${emoji} ${tr.name}</span>
+                    <span class="ans-check" style="width:22px;height:22px;font-size:0.8rem;">${isHit ? ico('close', 13) : ''}</span>
+                    <span class="trap-word">${ico(iconName, 17)} ${tr.name}</span>
                   </span>
                   ${tr.note ? `<span class="trap-note">${tr.note}</span>` : ''}
                 </button>
@@ -629,7 +636,7 @@
               const aliases = Array.isArray(it.aliases) ? it.aliases.filter(Boolean) : [];
               return `
                 <button type="button" class="ans-row ${isChecked ? 'checked' : ''}" data-toggle-rank="${rank}">
-                  <span class="ans-check" aria-hidden="true">${isChecked ? '✓' : ''}</span>
+                  <span class="ans-check" aria-hidden="true">${isChecked ? ico('check', 14) : ''}</span>
                   <span class="ans-rank">${rank}</span>
                   <div class="ans-body">
                     <div class="ans-name">${it.answer}</div>
@@ -647,11 +654,11 @@
             trapsBlocksHTML = `
               <section class="trap-box trap-box-300">
                 <div class="trap-box-header">
-                  <span class="trap-box-title">🚫 الكلمات المحظورة (الفخ)</span>
+                  <span class="trap-box-title">${ico('ban', 18)} الكلمات المحظورة (الفخ)</span>
                 </div>
                 <div class="trap-list">
                   <div class="trap-empty-notice">
-                    ⚠️ لم تُعبّأ كلمات محظورة (فخ) لهذه الجولة بعد.<br>
+                    ${ico('warning', 17)} لم تُعبّأ كلمات محظورة (فخ) لهذه الجولة بعد.<br>
                     يمكنك إكمال الجولة بدون فخ أو تشغيل <code>scripts/add_forbidden_words.js</code> لاحقاً.
                   </div>
                 </div>
@@ -662,18 +669,18 @@
               trapsBlocksHTML += renderTrapSection(
                 traps200,
                 200,
-                `🚫 فخاخ (-200 نقطة) — ${traps200.length} كلمات`,
+                `${ico('ban', 18)} فخاخ (-200 نقطة) — ${traps200.length} كلمات`,
                 'trap-box-200',
-                '🚫'
+                'ban'
               );
             }
             if (traps300.length) {
               trapsBlocksHTML += renderTrapSection(
                 traps300,
                 300,
-                `🔥 فخاخ ثقيلة (-300 نقطة) — ${traps300.length} كلمات`,
+                `${ico('fire', 18)} فخاخ ثقيلة (-300 نقطة) — ${traps300.length} كلمات`,
                 'trap-box-300',
-                '🔥'
+                'fire'
               );
             }
           }
@@ -681,12 +688,12 @@
           shell.innerHTML = `
             <header class="ref-header">
               <img src="assets/icons/lammah_logo.png" alt="لمّة" style="height:48px;width:auto;object-fit:contain;margin:0 auto 4px;" />
-              <span class="secret-badge">🧑‍⚖️ شاشة الحكم السرية — لا تُرِها للفرق!</span>
+              <span class="secret-badge">${ico('gavel', 17)} شاشة الحكم السرية — لا تُرِها للفرق!</span>
               <h1 class="match-title">${matchTitle}</h1>
               <div class="teams-row">
-                <span class="team-chip blue">🔵 ${blueTeam}</span>
+                <span class="team-chip blue">${ico('teamBlue', 15)} ${blueTeam}</span>
                 <span style="font-weight:900;">ضد</span>
-                <span class="team-chip red">🔴 ${redTeam}</span>
+                <span class="team-chip red">${ico('teamRed', 15)} ${redTeam}</span>
               </div>
             </header>
 
@@ -708,8 +715,8 @@
 
             <section class="answers-card">
               <div class="section-bar">
-                <span class="section-bar-title">✅ الإجابات الـ 10 الصحيحة (اضغط لوضع علامة ✓)</span>
-                <button type="button" class="mini-reset-btn" id="resetChecksBtn">تصفير ✓</button>
+                <span class="section-bar-title">${ico('checkCircle', 18)} الإجابات الـ 10 الصحيحة (اضغط لوضع علامة)</span>
+                <button type="button" class="mini-reset-btn" id="resetChecksBtn">تصفير ${ico('check', 13)}</button>
               </div>
               ${answersHTML}
             </section>

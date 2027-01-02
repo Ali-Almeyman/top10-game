@@ -15,6 +15,10 @@ window.SeenJeemMode = (function () {
   let qTimer = null;
   let escHandler = null;
 
+  function ico(name, size = 18) {
+    return window.LammaIcons ? window.LammaIcons.svg(name, { size }) : '';
+  }
+
   function stopQuestionTimer() {
     if (qTimer) {
       clearInterval(qTimer);
@@ -116,7 +120,7 @@ window.SeenJeemMode = (function () {
       state.armedLifeline = { team, type };
       window.SoundFX.lifeline();
       const meta = window.LIFELINE_CATALOG.find((x) => x.id === type);
-      window.App.toast(`⚡ تم تجهيز «${meta?.name || type}» لـ ${tName} للسؤال القادم!`);
+      window.App.toast(`تم تجهيز «${meta?.name || type}» لـ ${tName} للسؤال القادم!`, meta?.iconKey || 'bolt');
     }
     render();
   }
@@ -146,19 +150,19 @@ window.SeenJeemMode = (function () {
     if (armed) {
       const armedTeamName = armed.team === 'blue' ? settings.blueTeamName : settings.redTeamName;
       if (armed.type === 'double') {
-        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-gold">⚡ <strong>دبل النقاط ×2 مفعّل لـ ${armedTeamName}!</strong> يحصل على <strong>${q.points * 2} نقطة</strong> عند الإجابة الصحيحة (والخصم على ${q.points} نقطة).</div>`;
+        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-gold">${ico('bolt', 18)} <strong>دبل النقاط ×2 مفعّل لـ ${armedTeamName}!</strong> يحصل على <strong>${q.points * 2} نقطة</strong> عند الإجابة الصحيحة (والخصم على ${q.points} نقطة).</div>`;
       } else if (armed.type === 'pit') {
-        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-red">🕳️ <strong>حفرة الخصم مفعّلة لـ ${armedTeamName}!</strong> عند إجابته الصحيحة يُخصم ${Math.round(q.points / 2)} نقطة من المنافس!</div>`;
+        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-red">${ico('pit', 18)} <strong>حفرة الخصم مفعّلة لـ ${armedTeamName}!</strong> عند إجابته الصحيحة يُخصم ${Math.round(q.points / 2)} نقطة من المنافس!</div>`;
       } else if (armed.type === 'call') {
-        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-mint">📞 <strong>تلميح / اتصال بصديق لـ ${armedTeamName}!</strong> أُضيفت +30 ثانية وفُتح التلميح تلقائياً!</div>`;
+        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-mint">${ico('phone', 18)} <strong>تلميح / اتصال بصديق لـ ${armedTeamName}!</strong> أُضيفت +30 ثانية وفُتح التلميح تلقائياً!</div>`;
       } else if (armed.type === 'two_answers') {
-        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-blue">✌️ <strong>جاوب جوابين مفعّلة لـ ${armedTeamName}!</strong> يحق للفريق محاولتان للإجابة!</div>`;
+        lifelineBanner = `<div class="sj-fs-lifeline-banner banner-blue">${ico('two', 18)} <strong>جاوب جوابين مفعّلة لـ ${armedTeamName}!</strong> يحق للفريق محاولتان للإجابة!</div>`;
       }
     }
 
     const catIconHTML = col.category.icon
       ? `<img class="sj-fs-cat-icon" src="${col.category.icon}" alt="${col.category.name}" style="object-fit: contain" />`
-      : `<span>${col.category.emoji || '💬'}</span>`;
+      : `<span>${ico(col.category.iconKey || col.category.emoji || 'chat', 20)}</span>`;
 
     window.SoundFX.click();
 
@@ -178,17 +182,17 @@ window.SeenJeemMode = (function () {
 
         <div class="sj-fs-timer-group">
           <div class="sj-fs-timer-pill" id="sjQTimerBox">
-            <span class="sj-fs-timer-icon" aria-hidden="true">⏱️</span>
+            <span class="sj-fs-timer-icon" aria-hidden="true">${ico('timer', 22)}</span>
             <span class="sj-fs-timer-val" id="sjQTimerVal">${formatMMSS(timeLeft)}</span>
           </div>
           <button type="button" class="sj-fs-icon-btn" id="sjQTimerReset" title="إعادة ضبط المؤقت">↻</button>
-          <button type="button" class="sj-fs-icon-btn" id="sjQTimerPause" title="إيقاف / استئناف المؤقت">⏸</button>
+          <button type="button" class="sj-fs-icon-btn" id="sjQTimerPause" title="إيقاف / استئناف المؤقت">${ico('pause', 16)}</button>
           <button type="button" class="sj-fs-icon-btn sj-fs-boost-btn" id="sjQCallBoost" title="إضافة 30 ثانية">+30ث</button>
         </div>
 
         <div class="sj-fs-header-left">
           <button type="button" class="sj-fs-close-btn" id="sjFsCloseBtn">
-            <span class="sj-fs-close-x" aria-hidden="true">✕</span>
+            <span class="sj-fs-close-x" aria-hidden="true">${ico('close', 16)}</span>
             <span>إغلاق</span>
           </button>
         </div>
@@ -238,8 +242,8 @@ window.SeenJeemMode = (function () {
                     ${
                       q.clues.length > 1
                         ? `
-                          <button type="button" class="nb-btn nb-btn-gold nb-btn-sm" id="gtpNextClueBtn">➕ كشف التلميح التالي (2 / ${q.clues.length})</button>
-                          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="gtpRevealAllCluesBtn">👁️ كشف كل التلميحات</button>
+                          <button type="button" class="nb-btn nb-btn-gold nb-btn-sm" id="gtpNextClueBtn">${ico('plus', 15)} كشف التلميح التالي (2 / ${q.clues.length})</button>
+                          <button type="button" class="nb-btn nb-btn-cream nb-btn-sm" id="gtpRevealAllCluesBtn">${ico('eye', 16)} كشف كل التلميحات</button>
                         `
                         : ''
                     }
@@ -256,7 +260,7 @@ window.SeenJeemMode = (function () {
           }
 
           <div class="sj-fs-hint-box" id="sjHintBox" ${hintShown ? '' : 'hidden'}>
-            💡 تلميح: ${q.hint || 'لا يوجد تلميح لهذا السؤال'}
+            ${ico('lightbulb', 18)} تلميح: ${q.hint || 'لا يوجد تلميح لهذا السؤال'}
           </div>
 
           <div class="sj-fs-answer-box" id="sjAnswerBox" hidden>
@@ -271,12 +275,12 @@ window.SeenJeemMode = (function () {
         </div>
 
         <div class="sj-fs-mid-actions">
-          <button type="button" class="sj-fs-reveal-btn" id="sjRevealAnsBtn">🔑 إظهار الإجابة الصحيحة</button>
-          ${q.hint ? `<button type="button" class="sj-fs-hint-btn" id="sjShowHintBtn">${hintShown ? 'إخفاء التلميح' : '💡 عرض تلميح'}</button>` : ''}
+          <button type="button" class="sj-fs-reveal-btn" id="sjRevealAnsBtn">${ico('key', 18)} إظهار الإجابة الصحيحة</button>
+          ${q.hint ? `<button type="button" class="sj-fs-hint-btn" id="sjShowHintBtn">${hintShown ? 'إخفاء التلميح' : `${ico('lightbulb', 17)} عرض تلميح`}</button>` : ''}
         </div>
 
         <div class="sj-fs-lock-hint" id="sjLockHint">
-          🔒 اضغط «🔑 إظهار الإجابة الصحيحة» أولاً لتفعيل أزرار احتساب النقاط بالأسفل
+          ${ico('lock', 15)} اضغط «إظهار الإجابة الصحيحة» أولاً لتفعيل أزرار احتساب النقاط بالأسفل
         </div>
       </section>
 
@@ -318,7 +322,7 @@ window.SeenJeemMode = (function () {
           stopQuestionTimer();
           timerRunning = false;
           window.SoundFX.timeout();
-          if (pauseBtn) pauseBtn.textContent = '▶';
+          if (pauseBtn) pauseBtn.innerHTML = ico('play', 16);
         }
       }, 1000);
     };
@@ -327,7 +331,7 @@ window.SeenJeemMode = (function () {
     pauseBtn?.addEventListener('click', () => {
       if (timeLeft <= 0) return;
       timerRunning = !timerRunning;
-      pauseBtn.textContent = timerRunning ? '⏸' : '▶';
+      pauseBtn.innerHTML = ico(timerRunning ? 'pause' : 'play', 16);
       if (timerRunning && !qTimer) startTick();
       window.SoundFX.click();
     });
@@ -337,7 +341,7 @@ window.SeenJeemMode = (function () {
       timerRunning = true;
       if (timerValEl) timerValEl.textContent = formatMMSS(timeLeft);
       timerBoxEl?.classList.remove('urgent');
-      if (pauseBtn) pauseBtn.textContent = '⏸';
+      if (pauseBtn) pauseBtn.innerHTML = ico('pause', 16);
       startTick();
       window.SoundFX.click();
     });
@@ -366,7 +370,7 @@ window.SeenJeemMode = (function () {
       hintShown = !hintShown;
       const hb = overlay.querySelector('#sjHintBox');
       if (hb) hb.hidden = !hintShown;
-      e.currentTarget.textContent = hintShown ? 'إخفاء التلميح' : '💡 عرض تلميح';
+      e.currentTarget.innerHTML = hintShown ? 'إخفاء التلميح' : `${ico('lightbulb', 17)} عرض تلميح`;
       window.SoundFX.click();
     });
 
@@ -385,7 +389,7 @@ window.SeenJeemMode = (function () {
           if (nextClueBtn) nextClueBtn.hidden = true;
           if (allCluesBtn) allCluesBtn.hidden = true;
         } else if (nextClueBtn) {
-          nextClueBtn.textContent = `➕ كشف التلميح التالي (${revealedClues + 1} / ${q.clues.length})`;
+          nextClueBtn.innerHTML = `${ico('plus', 15)} كشف التلميح التالي (${revealedClues + 1} / ${q.clues.length})`;
         }
       };
 
@@ -407,7 +411,7 @@ window.SeenJeemMode = (function () {
     overlay.querySelector('#sjRevealAnsBtn')?.addEventListener('click', (e) => {
       stopQuestionTimer();
       timerRunning = false;
-      if (pauseBtn) pauseBtn.textContent = '▶';
+      if (pauseBtn) pauseBtn.innerHTML = ico('play', 16);
       const ab = overlay.querySelector('#sjAnswerBox');
       if (ab) ab.hidden = false;
       const lh = overlay.querySelector('#sjLockHint');
@@ -438,7 +442,7 @@ window.SeenJeemMode = (function () {
           const penalty = Math.round(q.points / 2);
           state.roundRed = Math.max(0, state.roundRed - penalty);
           window.StorageService.addScore('red', -penalty);
-          window.App.toast(`🕳️ حفرة ناجحة! خُصم ${penalty} نقطة من ${settings.redTeamName}`);
+          window.App.toast(`حفرة ناجحة! خُصم ${penalty} نقطة من ${settings.redTeamName}`, 'pit');
         }
         window.SoundFX.reveal();
       } else if (winnerTeam === 'red') {
@@ -449,7 +453,7 @@ window.SeenJeemMode = (function () {
           const penalty = Math.round(q.points / 2);
           state.roundBlue = Math.max(0, state.roundBlue - penalty);
           window.StorageService.addScore('blue', -penalty);
-          window.App.toast(`🕳️ حفرة ناجحة! خُصم ${penalty} نقطة من ${settings.blueTeamName}`);
+          window.App.toast(`حفرة ناجحة! خُصم ${penalty} نقطة من ${settings.blueTeamName}`, 'pit');
         }
         window.SoundFX.reveal();
       } else {
@@ -500,32 +504,32 @@ window.SeenJeemMode = (function () {
     const settings = window.StorageService.getSettings();
     const headline =
       winner === 'blue'
-        ? `👑 بطل «${state.matchTitle}»: ${settings.blueTeamName}!`
+        ? `${ico('crown', 22)} بطل «${state.matchTitle}»: ${settings.blueTeamName}!`
         : winner === 'red'
-          ? `👑 بطل «${state.matchTitle}»: ${settings.redTeamName}!`
-          : `🤝 تعادل مثير في «${state.matchTitle}»!`;
+          ? `${ico('crown', 22)} بطل «${state.matchTitle}»: ${settings.redTeamName}!`
+          : `${ico('handshake', 22)} تعادل مثير في «${state.matchTitle}»!`;
 
     window.Modals.open({
-      title: '🏁 النتيجة النهائية — سؤال وجواب',
+      title: `${ico('flag', 20)} النتيجة النهائية — سؤال وجواب`,
       bodyHTML: `
         <div class="winner-trophy-box">
-          <div class="winner-emoji">${winner === 'blue' ? '🔵🏆' : winner === 'red' ? '🔴🏆' : '🤝'}</div>
+          <div class="winner-emoji">${winner === 'blue' ? `${ico('teamBlue', 36)}${ico('trophy', 44)}` : winner === 'red' ? `${ico('teamRed', 36)}${ico('trophy', 44)}` : ico('handshake', 46)}</div>
           <div class="winner-headline">${headline}</div>
         </div>
         <div class="form-grid-2">
           <div class="stat-kpi" style="background:#E8F1FF;">
             <div class="stat-kpi-val" style="color:#2E6CD1;">${scores.blue}</div>
-            <div class="stat-kpi-lbl">🔵 ${settings.blueTeamName}</div>
+            <div class="stat-kpi-lbl">${ico('teamBlue', 15)} ${settings.blueTeamName}</div>
           </div>
           <div class="stat-kpi" style="background:#FFECEA;">
             <div class="stat-kpi-val" style="color:#C84032;">${scores.red}</div>
-            <div class="stat-kpi-lbl">🔴 ${settings.redTeamName}</div>
+            <div class="stat-kpi-lbl">${ico('teamRed', 15)} ${settings.redTeamName}</div>
           </div>
         </div>
       `,
       footerHTML: `
-        <button type="button" class="nb-btn nb-btn-cream" id="sjWinHome">🏠 الرئيسية</button>
-        <button type="button" class="nb-btn nb-btn-gold" id="sjWinNew">🎮 مباراة جديدة</button>
+        <button type="button" class="nb-btn nb-btn-cream" id="sjWinHome">${ico('home', 17)} الرئيسية</button>
+        <button type="button" class="nb-btn nb-btn-gold" id="sjWinNew">${ico('gamepad', 18)} مباراة جديدة</button>
       `,
       onMount(dialog) {
         dialog.querySelector('#sjWinHome')?.addEventListener('click', () => {
@@ -579,7 +583,7 @@ window.SeenJeemMode = (function () {
           : 'won-none'
       : `pts-${q.points}`;
     const dot = q.answered
-      ? `<span class="sj-answered-mark">${q.winner === 'blue' ? '🔵' : q.winner === 'red' ? '🔴' : '⚪'}</span>`
+      ? `<span class="sj-answered-mark">${ico(q.winner === 'blue' ? 'teamBlue' : q.winner === 'red' ? 'teamRed' : 'teamNeutral', 16)}</span>`
       : '';
 
     return `
@@ -611,7 +615,7 @@ window.SeenJeemMode = (function () {
       .map((col, colIdx) => {
         const bigIconHTML = col.category.icon
           ? `<img class="sj-pod-icon" src="${col.category.icon}" alt="${col.category.name}" style="object-fit: contain" />`
-          : `<div class="sj-pod-emoji">${col.category.emoji || '⭐'}</div>`;
+          : `<div class="sj-pod-emoji">${ico(col.category.iconKey || col.category.emoji || 'star', 44)}</div>`;
 
         const rightIndices = [0, 2, 4].filter((i) => i < col.questions.length);
         const leftIndices = [1, 3, 5].filter((i) => i < col.questions.length);
@@ -652,9 +656,9 @@ window.SeenJeemMode = (function () {
           </div>
 
           <div class="sj-top-left">
-            <button type="button" class="sj-top-action-btn action-finish" id="sjFinishBtn">🏁 انتهاء اللعبة</button>
-            <button type="button" class="sj-top-action-btn" id="sjBackBtn">↩ الرجوع للفئات</button>
-            <button type="button" class="sj-top-action-btn" id="sjExitHomeBtn">🚪 خروج</button>
+            <button type="button" class="sj-top-action-btn action-finish" id="sjFinishBtn">${ico('flag', 16)} انتهاء اللعبة</button>
+            <button type="button" class="sj-top-action-btn" id="sjBackBtn">${ico('back', 16)} الرجوع للفئات</button>
+            <button type="button" class="sj-top-action-btn" id="sjExitHomeBtn">${ico('exit', 16)} خروج</button>
           </div>
         </header>
 

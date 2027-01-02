@@ -323,8 +323,8 @@ window.CartoonTransitions = (function () {
           </g>
         </svg>
 
-        <div class="ct-caption-pill">🌊 تجهّزوا… انطلاق المباراة!</div>
-        <button type="button" class="ct-skip-pill">اضغط في أي مكان للتخطي ⏭</button>
+        <div class="ct-caption-pill">${window.LammaIcons ? window.LammaIcons.svg('wave', { size: 20 }) : ''} تجهّزوا… انطلاق المباراة!</div>
+        <button type="button" class="ct-skip-pill">اضغط في أي مكان للتخطي ${window.LammaIcons ? window.LammaIcons.svg('skip', { size: 15 }) : ''}</button>
       </div>
     `;
   }
@@ -518,7 +518,7 @@ window.CartoonTransitions = (function () {
                 </g>
               </g>
             </svg>
-            <div class="ct-caption-pill">🤫 ولا كلمة — مثّلها صح ولا تنصدم!</div>
+            <div class="ct-caption-pill">${window.LammaIcons ? window.LammaIcons.svg('shush', { size: 20 }) : ''} ولا كلمة — مثّلها صح ولا تنصدم!</div>
           </div>
         </div>
 
@@ -528,7 +528,7 @@ window.CartoonTransitions = (function () {
           <div class="ct-curtain ct-curtain-right">${curtainPanelSVG('right')}</div>
         </div>
 
-        <button type="button" class="ct-skip-pill">اضغط في أي مكان للتخطي ⏭</button>
+        <button type="button" class="ct-skip-pill">اضغط في أي مكان للتخطي ${window.LammaIcons ? window.LammaIcons.svg('skip', { size: 15 }) : ''}</button>
       </div>
     `;
   }
@@ -650,7 +650,7 @@ window.CartoonTransitions = (function () {
                 </g>
               </g>
             </svg>
-            <div class="ct-caption-pill">💬 سؤال وجواب — ثلاث أخطاء وتنفجر اللوحة!</div>
+            <div class="ct-caption-pill">${window.LammaIcons ? window.LammaIcons.svg('chat', { size: 20 }) : ''} سؤال وجواب — ثلاث أخطاء وتنفجر اللوحة!</div>
           </div>
         </div>
 
@@ -695,7 +695,7 @@ window.CartoonTransitions = (function () {
           </svg>
         </div>
 
-        <button type="button" class="ct-skip-pill">اضغط في أي مكان للتخطي ⏭</button>
+        <button type="button" class="ct-skip-pill">اضغط في أي مكان للتخطي ${window.LammaIcons ? window.LammaIcons.svg('skip', { size: 15 }) : ''}</button>
       </div>
     `;
   }
@@ -734,16 +734,28 @@ window.CartoonTransitions = (function () {
 
                 <!-- 3 Sequential Red «محظور! / كلمة محظورة!» Stamps -->
                 <g class="ct-forb-stamp fs1" transform="translate(-18, -110) rotate(-11)">
-                  <rect x="-116" y="-30" width="232" height="60" rx="12" fill="#D94E3B" stroke="#11372F" stroke-width="5"/>
-                  <text x="0" y="10" text-anchor="middle" font-family="Cairo, sans-serif" font-size="27" font-weight="900" fill="#FFFFFF">🚫 محظور! -200</text>
+                  <rect x="-120" y="-30" width="240" height="60" rx="12" fill="#D94E3B" stroke="#11372F" stroke-width="5"/>
+                  <g transform="translate(88, 0)">
+                    <circle cx="0" cy="0" r="13" fill="#FAF6EE" stroke="#11372F" stroke-width="3"/>
+                    <line x1="-8" y1="-8" x2="8" y2="8" stroke="#D94E3B" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+                  <text x="-14" y="10" text-anchor="middle" font-family="Cairo, sans-serif" font-size="27" font-weight="900" fill="#FFFFFF">محظور! -200</text>
                 </g>
                 <g class="ct-forb-stamp fs2" transform="translate(18, 6) rotate(9)">
-                  <rect x="-136" y="-32" width="272" height="64" rx="12" fill="#C93322" stroke="#11372F" stroke-width="5"/>
-                  <text x="0" y="10" text-anchor="middle" font-family="Cairo, sans-serif" font-size="26" font-weight="900" fill="#FFFFFF">🚫 كلمة محظورة! -300</text>
+                  <rect x="-140" y="-32" width="280" height="64" rx="12" fill="#C93322" stroke="#11372F" stroke-width="5"/>
+                  <g transform="translate(110, 0)">
+                    <circle cx="0" cy="0" r="13" fill="#FAF6EE" stroke="#11372F" stroke-width="3"/>
+                    <line x1="-8" y1="-8" x2="8" y2="8" stroke="#C93322" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+                  <text x="-14" y="10" text-anchor="middle" font-family="Cairo, sans-serif" font-size="25" font-weight="900" fill="#FFFFFF">كلمة محظورة! -300</text>
                 </g>
                 <g class="ct-forb-stamp fs3" transform="translate(-8, 120) rotate(-6)">
-                  <rect x="-142" y="-36" width="284" height="72" rx="14" fill="#B51F14" stroke="#F2B705" stroke-width="5.5"/>
-                  <text x="0" y="12" text-anchor="middle" font-family="Cairo, sans-serif" font-size="32" font-weight="900" fill="#FFFFFF">🚫 محظور ×3!</text>
+                  <rect x="-146" y="-36" width="292" height="72" rx="14" fill="#B51F14" stroke="#F2B705" stroke-width="5.5"/>
+                  <g transform="translate(106, 0)">
+                    <circle cx="0" cy="0" r="15" fill="#F2B705" stroke="#11372F" stroke-width="3"/>
+                    <line x1="-9" y1="-9" x2="9" y2="9" stroke="#B51F14" stroke-width="4.5" stroke-linecap="round"/>
+                  </g>
+                  <text x="-16" y="12" text-anchor="middle" font-family="Cairo, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF">محظور ×3!</text>
                 </g>
               </g>
 
@@ -789,17 +801,17 @@ window.CartoonTransitions = (function () {
                 <!-- Orbiting Golden Dizzy Stars after impact -->
                 <g class="ct-dizzy-stars" transform="translate(0, -172)">
                   <ellipse cx="0" cy="0" rx="86" ry="23" fill="none" stroke="#1E564E" stroke-width="3" stroke-dasharray="8 8" opacity="0.55"/>
-                  <text class="ct-star st1" x="-80" y="8" font-size="34" fill="#F2B705" stroke="#1E564E" stroke-width="2">★</text>
-                  <text class="ct-star st2" x="0" y="-16" font-size="38" fill="#F2B705" stroke="#1E564E" stroke-width="2">★</text>
-                  <text class="ct-star st3" x="74" y="10" font-size="32" fill="#F2B705" stroke="#1E564E" stroke-width="2">★</text>
+                  <polygon class="ct-star st1" transform="translate(-72, -2)" points="0,-16 4.5,-5 16,-4 7,4 9.5,15 0,9 -9.5,15 -7,4 -16,-4 -4.5,-5" fill="#F2B705" stroke="#1E564E" stroke-width="2.5" stroke-linejoin="round"/>
+                  <polygon class="ct-star st2" transform="translate(0, -24)" points="0,-18 5,-5.5 18,-4.5 8,4.5 10.5,17 0,10 -10.5,17 -8,4.5 -18,-4.5 -5,-5.5" fill="#F2B705" stroke="#1E564E" stroke-width="2.5" stroke-linejoin="round"/>
+                  <polygon class="ct-star st3" transform="translate(74, 2)" points="0,-15 4,-4.5 15,-3.5 6.5,3.5 9,14 0,8.5 -9,14 -6.5,3.5 -15,-3.5 -4,-4.5" fill="#F2B705" stroke="#1E564E" stroke-width="2.5" stroke-linejoin="round"/>
                 </g>
               </g>
             </svg>
-            <div class="ct-caption-pill">🏆 توب 10 — احذر من الفخوخ الثقيلة!</div>
+            <div class="ct-caption-pill">${window.LammaIcons ? window.LammaIcons.svg('trophy', { size: 20 }) : ''} توب 10 — احذر من الفخوخ الثقيلة!</div>
           </div>
         </div>
 
-        <button type="button" class="ct-skip-pill">اضغط في أي مكان للتخطي ⏭</button>
+        <button type="button" class="ct-skip-pill">اضغط في أي مكان للتخطي ${window.LammaIcons ? window.LammaIcons.svg('skip', { size: 15 }) : ''}</button>
       </div>
     `;
   }

@@ -6809,3 +6809,101 @@ button, input, textarea, select {
     padding: 6px 18px;
   }
 }
+
+/* ============================================================
+   UNIFIED CUSTOM SVG ICON SYSTEM (1930s RETRO + CLEAN LINEAR)
+   ============================================================ */
+.lamma-ico {
+  display: inline-block;
+  vertical-align: -0.2em;
+  flex-shrink: 0;
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-title,
+.home-intro-badge,
+.home-showcase-title,
+.hero-kpi-pill,
+.played-pill,
+.setup-card-title,
+.settings-audio-title,
+.winner-emoji,
+.ct-caption-pill,
+.ct-skip-pill,
+.stat-kpi-lbl,
+.round-score-pill,
+.arena-cat-chip,
+.top10-q-tag,
+.sj-top-match-title,
+.sj-top-action-btn,
+.sj-lifeline-title,
+.ch-diff-pill,
+.ch-qr-scan-note,
+.sj-fs-hint-btn,
+.sj-fs-reveal-btn,
+.sj-fs-lifeline-banner,
+.turn-btn,
+.trap-controls-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sj-fs-lifeline-banner,
+.setup-card-title,
+.settings-audio-title,
+.ch-qr-scan-note {
+  display: flex;
+}
+
+.winner-emoji {
+  justify-content: center;
+  gap: 10px;
+}
+
+.owner-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.selected-check-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-icon-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.custom-icon-opt {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2.5px solid #163B35;
+  background: #FAF6EE;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.custom-icon-opt:hover {
+  transform: translateY(-2px);
+  background: #FFF3CC;
+}
+
+.custom-icon-opt.active {
+  background: #F2B705;
+  box-shadow: 0 3px 0 #163B35;
+}

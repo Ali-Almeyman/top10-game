@@ -44,25 +44,29 @@ window.LIFELINE_CATALOG = [
   {
     id: 'double',
     name: 'دبل النقاط ×2',
-    icon: '⚡',
+    iconKey: 'bolt',
+    get icon() { return window.LammaIcons ? window.LammaIcons.svg(this.iconKey, { size: 18 }) : ''; },
     desc: 'يضاعف نقاط السؤال أو الخانة الحالية إلى الضعف عند الإجابة الصحيحة.'
   },
   {
     id: 'pit',
     name: 'حفرة الخصم',
-    icon: '🕳️',
+    iconKey: 'pit',
+    get icon() { return window.LammaIcons ? window.LammaIcons.svg(this.iconKey, { size: 18 }) : ''; },
     desc: 'عند إجابتك الصحيحة يُخصم 50% من قيمة السؤال/الجولة من نقاط الفريق المنافس!'
   },
   {
     id: 'call',
     name: 'تلميح / اتصال بصديق',
-    icon: '📞',
+    iconKey: 'phone',
+    get icon() { return window.LammaIcons ? window.LammaIcons.svg(this.iconKey, { size: 18 }) : ''; },
     desc: 'يمنح فريقك +30 ثانية إضافية على المؤقت أو يفتح التلميح فوراً.'
   },
   {
     id: 'two_answers',
     name: 'جاوب جوابين',
-    icon: '✌️',
+    iconKey: 'two',
+    get icon() { return window.LammaIcons ? window.LammaIcons.svg(this.iconKey, { size: 18 }) : ''; },
     desc: 'يسمح لفريقك بمحاولتين للإجابة في نفس الدور بدون خسارة الدور عند الخطأ الأول!'
   }
 ];
