@@ -233,10 +233,9 @@ window.App = (function () {
     grid.querySelectorAll('[data-enter-mode]').forEach((card) => {
       card.addEventListener('click', () => {
         const mode = card.getAttribute('data-enter-mode');
-        const artImg = card.querySelector('.mode-hub-img');
         window.SoundFX.click();
         if (window.CartoonTransitions) {
-          window.CartoonTransitions.playForMode(mode, () => showLobbyView(mode), { sourceEl: artImg });
+          window.CartoonTransitions.playForMode(mode, () => showLobbyView(mode));
         } else {
           showLobbyView(mode);
         }

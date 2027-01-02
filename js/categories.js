@@ -8,8 +8,7 @@ window.GAME_MODES = {
   top10: {
     id: 'top10',
     name: 'توب 10',
-    image: 'assets/characters/top10-card-frame0.png',
-    transitionVideo: 'assets/transitions/top10.mp4',
+    image: 'assets/icons/mode_top10.png',
     badge: 'الوضع الأساسي',
     description: 'مباراة من 6 جولات — في كل جولة قائمة من 10 إجابات مخفية مرتبة من 1 إلى 10 مع المؤقت والإحصائيات!',
     subtitle: 'تحدي العشرة الأوائل — نسخة الاستراحة',

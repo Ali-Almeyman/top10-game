@@ -418,18 +418,21 @@ window.SoundFX = (function () {
   function transitionTop10() {
     unlock();
     if (!getSettings().sfxEnabled) return;
-    // Stage 1: Eager Big Band swing pickup while pointing at Top 10 board
-    brassNote(392.00, 0.10, 0.11, 0.04);
-    brassNote(523.25, 0.10, 0.12, 0.15);
-    brassNote(659.25, 0.16, 0.13, 0.26);
-    // Stage 2 (0.85s): Red «كلمة محجوبة» block explodes! Alarm buzzer + comic shock boing
-    tone(160, 0.24, 'sawtooth', 0.16, 0.84);
-    tone(125, 0.30, 'square', 0.14, 0.94);
-    glide(620, 210, 0.26, 'sine', 0.15, 0.88);
-    // Stage 3 (1.60s): Angry steam puff hiss + rapid grumpy stomp walk-off
-    noiseBurst(0.32, { filterType: 'highpass', freq: 2400, endFreq: 1400, q: 1.5, volume: 0.14, delay: 1.58 });
-    [1.72, 1.88, 2.04, 2.20, 2.34].forEach((t, idx) => {
-      tone(132 - idx * 5, 0.08, 'triangle', 0.15, t);
+    // 1. Proud Big Band trumpet fanfare
+    brassNote(392.00, 0.11, 0.12, 0.04);
+    brassNote(523.25, 0.11, 0.13, 0.15);
+    brassNote(659.25, 0.12, 0.14, 0.26);
+    brassNote(783.99, 0.28, 0.15, 0.38);
+    // 2. Classic Falling Whistle as giant golden "10" plummets
+    glide(1520, 240, 0.44, 'sine', 0.18, 0.72);
+    // 3. Elastic Cartoon Boing on squash impact + spinning dizzy stars chimes!
+    tone(95, 0.14, 'triangle', 0.24, 1.16);
+    glide(150, 440, 0.16, 'triangle', 0.20, 1.17);
+    glide(440, 210, 0.14, 'triangle', 0.17, 1.33);
+    glide(210, 380, 0.16, 'triangle', 0.14, 1.47);
+    // Spinning dizzy star twinkles
+    [1.36, 1.52, 1.68, 1.84, 2.00].forEach((t, i) => {
+      tone(1046.5 + (i % 3) * 240, 0.11, 'sine', 0.11, t);
     });
   }
 
