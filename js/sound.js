@@ -378,62 +378,82 @@ window.SoundFX = (function () {
     unlock();
     if (!getSettings().sfxEnabled) return;
     // 1. Quick playful swing bounce
-    brassNote(392.00, 0.09, 0.11, 0.04);
-    brassNote(493.88, 0.09, 0.12, 0.14);
-    // 2. Energetic "Siuuu" jump swoosh + landing thump
-    glide(260, 860, 0.28, 'sine', 0.17, 0.38);
-    tone(110, 0.14, 'triangle', 0.22, 0.68);
+    brassNote(392.00, 0.09, 0.10, 0.04);
+    brassNote(493.88, 0.09, 0.11, 0.14);
+    // 2. Energetic "Siuuu!" jump swoosh + landing thump + «سييي!» bubble pop
+    glide(260, 860, 0.28, 'sine', 0.16, 0.34);
+    tone(110, 0.14, 'triangle', 0.20, 0.62);
+    glide(420, 880, 0.08, 'sine', 0.14, 0.58);
     // 3. Comic speech bubble pop ("ميسي!")
-    glide(380, 820, 0.08, 'sine', 0.17, 1.05);
-    // 4. Classic Sad Trombone (Wah-Wah-Wah-Waaaaah) + Cartoon Sigh exhale
-    brassNote(311.13, 0.19, 0.14, 1.34); // Eb4
-    brassNote(293.66, 0.19, 0.14, 1.54); // D4
-    brassNote(277.18, 0.19, 0.14, 1.74); // Db4
-    glide(261.63, 218.0, 0.48, 'sawtooth', 0.10, 1.94); // C4 drooping down
-    // Airy cartoon sigh puff ("هااااه...")
-    noiseBurst(0.50, { filterType: 'bandpass', freq: 1100, endFreq: 420, q: 2.0, volume: 0.13, delay: 1.48 });
+    glide(360, 790, 0.08, 'sine', 0.16, 1.08);
+    // 4. Classic Sad Trombone + Cartoon Sigh exhale ("هااااه...")
+    brassNote(311.13, 0.17, 0.13, 1.32);
+    brassNote(293.66, 0.17, 0.13, 1.50);
+    brassNote(277.18, 0.17, 0.13, 1.68);
+    glide(261.63, 215.0, 0.36, 'sawtooth', 0.09, 1.85);
+    noiseBurst(0.42, { filterType: 'bandpass', freq: 1100, endFreq: 420, q: 2.0, volume: 0.12, delay: 1.44 });
+    // 5. Heavy Theater Curtain swoosh SHUT (1.92s) then grand swoosh OPEN (2.48s)
+    noiseBurst(0.44, { filterType: 'bandpass', freq: 520, endFreq: 260, q: 1.6, volume: 0.16, delay: 1.92 });
+    noiseBurst(0.56, { filterType: 'bandpass', freq: 280, endFreq: 780, q: 1.4, volume: 0.18, delay: 2.48 });
+    brassNote(523.25, 0.12, 0.10, 2.62);
+    brassNote(659.25, 0.18, 0.11, 2.74);
   }
 
   function transitionSeenJeem() {
     unlock();
     if (!getSettings().sfxEnabled) return;
-    // 1. Enthusiastic teacher swing intro + wooden pointer taps on 200 & 400
-    playSwingPickup(0);
-    tone(920, 0.045, 'square', 0.12, 0.44);
-    tone(1060, 0.045, 'square', 0.12, 0.68);
-    // 2. Comic Wrong Answer Buzzer (red X)
-    tone(148, 0.34, 'sawtooth', 0.15, 0.94);
-    tone(156, 0.34, 'sawtooth', 0.15, 0.94);
-    // 3. Snappy cartoon chalkboard smash & splintering wood!
-    noiseBurst(0.28, { filterType: 'bandpass', freq: 1450, endFreq: 380, q: 0.9, volume: 0.28, delay: 1.42 });
-    tone(420, 0.07, 'square', 0.18, 1.43);
-    tone(250, 0.09, 'sawtooth', 0.18, 1.48);
-    tone(610, 0.06, 'triangle', 0.15, 1.53);
-    // 4. Grumpy fast stomp footsteps walking off-screen
-    [1.76, 1.92, 2.08, 2.22].forEach((t, idx) => {
-      tone(135 - idx * 6, 0.08, 'triangle', 0.17, t);
+    // 1. Quick playful teacher pickup
+    brassNote(392.00, 0.08, 0.09, 0.04);
+    brassNote(523.25, 0.08, 0.10, 0.13);
+    // 2. THREE rapid escalating Wrong-Answer Buzzers (0.40s, 0.86s, 1.32s)
+    // Wrong #1
+    tone(155, 0.20, 'sawtooth', 0.12, 0.40);
+    tone(162, 0.20, 'sawtooth', 0.11, 0.40);
+    // Wrong #2 (slightly sharper & louder)
+    tone(145, 0.22, 'sawtooth', 0.14, 0.86);
+    tone(153, 0.22, 'sawtooth', 0.13, 0.86);
+    // Wrong #3 (double rage alarm + steam hiss!)
+    tone(132, 0.26, 'sawtooth', 0.16, 1.32);
+    tone(142, 0.26, 'square', 0.13, 1.32);
+    noiseBurst(0.24, { filterType: 'highpass', freq: 2100, endFreq: 1200, q: 1.4, volume: 0.12, delay: 1.44 });
+    // 3. MASSIVE Full-Screen Cartoon Explosion & Shattering Shards (1.85s!)
+    tone(88, 0.34, 'triangle', 0.28, 1.85);
+    glide(180, 46, 0.38, 'sawtooth', 0.20, 1.85);
+    noiseBurst(0.54, { filterType: 'bandpass', freq: 1650, endFreq: 260, q: 0.8, volume: 0.30, delay: 1.85 });
+    // Flying glass/wood shard crackles
+    [1.88, 1.94, 2.01, 2.09, 2.18].forEach((t, i) => {
+      tone(520 + i * 115, 0.06, 'triangle', 0.13, t);
     });
   }
 
   function transitionTop10() {
     unlock();
     if (!getSettings().sfxEnabled) return;
-    // 1. Proud Big Band trumpet fanfare
-    brassNote(392.00, 0.11, 0.12, 0.04);
-    brassNote(523.25, 0.11, 0.13, 0.15);
-    brassNote(659.25, 0.12, 0.14, 0.26);
-    brassNote(783.99, 0.28, 0.15, 0.38);
-    // 2. Classic Falling Whistle as giant golden "10" plummets
-    glide(1520, 240, 0.44, 'sine', 0.18, 0.72);
-    // 3. Elastic Cartoon Boing on squash impact + spinning dizzy stars chimes!
-    tone(95, 0.14, 'triangle', 0.24, 1.16);
-    glide(150, 440, 0.16, 'triangle', 0.20, 1.17);
-    glide(440, 210, 0.14, 'triangle', 0.17, 1.33);
-    glide(210, 380, 0.16, 'triangle', 0.14, 1.47);
-    // Spinning dizzy star twinkles
-    [1.36, 1.52, 1.68, 1.84, 2.00].forEach((t, i) => {
-      tone(1046.5 + (i % 3) * 240, 0.11, 'sine', 0.11, t);
+    // 1. Confident swing pickup
+    brassNote(392.00, 0.08, 0.09, 0.04);
+    brassNote(523.25, 0.08, 0.10, 0.13);
+    // 2. THREE rapid Forbidden Stamp thumps & buzzers (0.38s, 0.84s, 1.30s)
+    // Forbidden #1
+    tone(175, 0.18, 'square', 0.11, 0.38);
+    tone(110, 0.10, 'triangle', 0.16, 0.38);
+    // Forbidden #2
+    tone(155, 0.20, 'square', 0.13, 0.84);
+    tone(98, 0.12, 'triangle', 0.18, 0.84);
+    // Forbidden #3 (urgent double buzz!)
+    tone(135, 0.24, 'sawtooth', 0.15, 1.30);
+    tone(142, 0.24, 'square', 0.13, 1.30);
+    // 3. Classic Falling Whistle as giant heavy golden "10" plummets (1.56s -> 1.88s)
+    glide(1560, 230, 0.34, 'sine', 0.18, 1.56);
+    // 4. Heavy Cartoon Boing Squash Impact + dizzy stars chimes (1.88s)
+    tone(88, 0.18, 'triangle', 0.26, 1.88);
+    glide(140, 410, 0.16, 'triangle', 0.20, 1.89);
+    glide(410, 195, 0.14, 'triangle', 0.16, 2.04);
+    [1.96, 2.08, 2.20].forEach((t, i) => {
+      tone(1046.5 + i * 240, 0.09, 'sine', 0.10, t);
     });
+    // 5. Heavy downward slide/fold swoosh as the giant "10" drags the whole screen down (2.25s -> 2.95s)
+    glide(540, 95, 0.62, 'triangle', 0.17, 2.25);
+    noiseBurst(0.55, { filterType: 'lowpass', freq: 950, endFreq: 220, q: 1.0, volume: 0.15, delay: 2.25 });
   }
 
   // ==================== PUBLIC API ====================
